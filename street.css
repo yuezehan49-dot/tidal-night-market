@@ -1,0 +1,27 @@
+#game .sheet.wide:has(.st-panel){width:86.4cqw}
+#game .st-panel .action{font-size:1.95cqw;padding:.76cqw 1.36cqw;min-height:5.26cqw;letter-spacing:0}
+#game .st-panel .action small{color:inherit;display:block;font-size:1.67cqw;margin-top:.4cqw;line-height:1.22}
+.st-screen{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:1.68cqw}
+.st-screen figure{position:relative;display:grid;margin:0;padding:.35cqw;background:#341f32;box-shadow:.28cqw .35cqw #b57b52}
+.st-screen canvas{display:block;width:100%;image-rendering:pixelated}
+.st-screen figcaption{color:#fff3bf;font-size:1.69cqw;line-height:1.28;text-align:center;padding:.28cqw}
+#game .st-screen h3{font-size:2.49cqw;color:#993928;margin:.08cqw 0 .68cqw;letter-spacing:.06cqw}
+#game .st-screen p{font-size:1.94cqw;line-height:1.34;margin:0;text-align:justify}
+.st-lines{padding:.4cqw .44cqw .45cqw .1cqw}
+.st-sub{font-size:1.88cqw;color:#0c5557;line-height:1.34;padding:.25cqw 0 .6cqw}
+.st-choices,.st-end,.st-record,.st-reward{display:flex;gap:1.12cqw;margin-top:1.39cqw}
+#game .st-panel .st-choice{display:flex;flex-direction:column;gap:.1cqw;flex:1 1 0;padding:1.09cqw .64cqw;line-height:1.23}
+#game .st-choice b{font-size:2.07cqw}
+.st-end,.st-record{align-items:center;justify-content:flex-end}
+.st-end span,.st-record span{margin-right:auto;color:#6c4334;font-size:1.71cqw}
+.st-record{margin:.06cqw 0 1cqw}
+.st-reward{align-items:center;background:#ffe7ae;border:.25cqw solid #cc8c4e;color:#702820;box-shadow:.34cqw .36cqw #b67b505c;padding:.88cqw .96cqw;font-size:1.91cqw}
+.st-reward span{margin-left:auto;color:#0c5051;text-align:right;font-size:1.79cqw}
+.st-grid,.st-history{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.04cqw}
+#game .st-grid .action{display:flex;flex-direction:column;gap:0;min-height:6.7cqw;padding:.63cqw .34cqw;font-size:1.83cqw}
+#game .st-panel .st-entry{display:grid;align-items:center;justify-content:stretch;gap:.28cqw;text-align:left;padding:1.17cqw 1cqw}
+#game .st-entry span,#game .st-entry small{font-size:1.52cqw;margin:0;color:#ffe4a3}
+#game .st-entry b{font-size:1.84cqw;margin:.44cqw 0}
+.st-poster{display:flex;align-items:center;justify-content:center;gap:5cqw;background:#ffdd962b}
+.st-poster canvas{height:37.4cqw;box-shadow:.48cqw .54cqw #6e3c3bab}
+#game .st-poster .actions{margin-top:2.6cqw}

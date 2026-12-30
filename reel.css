@@ -1,0 +1,81 @@
+.drill-grid.has-tracks .drill-row{grid-template-columns:3.1cqw 1.24fr 1fr 1fr .76fr .73fr;gap:.52cqw;padding-inline:.72cqw}
+.drill-grid.has-tracks .action{padding-inline:.58cqw}
+.drill-grid.has-tracks .drill-row:not(.drill-top)>span{font-size:1.51cqw}
+.sheet.wide:has(#reelPlayer){width:83.5cqw;max-height:53cqw}
+.sheet:has(#reelPlayer) .body{padding:1cqw 1.24cqw 1.2cqw}
+#reelPlayer{font-variant-numeric:tabular-nums}
+.reel-panes{display:grid;grid-template-columns:56cqw 1fr;gap:1cqw}
+.reel-window{position:relative;box-shadow:0 0 0 .18cqw #202643}
+.reel-window canvas{width:100%;display:block}
+.reel-window b,.reel-window span{position:absolute;top:.85cqw;left:1cqw;font-size:1.52cqw;color:#b4fff0;background:#0a243bdb;border:.15cqw solid #7cdec9;padding:.27cqw .69cqw;font-weight:400}
+.reel-window span{right:1cqw;left:auto;color:#ffde80;border-color:#ffc367}
+.reel-panes aside{padding:.69cqw .81cqw .62cqw;display:flex;flex-direction:column;gap:.82cqw;background:#ffd785;color:#3b2938;border:.15cqw solid #a95032}
+.reel-top{display:flex;justify-content:space-between;align-items:center;font-size:1.3cqw}
+.reel-top span{font-size:1.38cqw;color:#183853}
+.reel-panes nav{display:grid;gap:.81cqw}
+.reel-panes nav .action{justify-content:space-between;min-height:3.52cqw;padding:.45cqw .77cqw .55cqw;font-size:1.56cqw}
+.reel-panes nav .action b{font-weight:400}
+.reel-panes nav .action span{font-size:1.38cqw}
+.reel-readout{margin-top:auto;padding:.41cqw .63cqw;color:#fff0c0;background:#4c3240;display:grid;gap:.18cqw;font-size:1.45cqw}
+.reel-readout b{color:#ffe385;font-weight:400;font-size:1.66cqw}
+.reel-panes aside p{font-size:1.35cqw;line-height:1.28;margin:0}
+.reel-slider{display:flex;align-items:center;width:100%;height:4.2cqw;padding:.1cqw .94cqw 0;touch-action:none;cursor:ew-resize}
+.reel-axis{display:block;position:relative;flex:1;height:.9cqw;background:#19314b;box-shadow:0 0 0 .22cqw #35213a}
+.reel-axis>i{position:absolute;inset:0 auto 0 0;width:var(--cursor);background:#10988d}
+#reelMarks i{position:absolute;height:1.4cqw;top:-.25cqw;width:.31cqw;background:#e6b163;outline:.1cqw solid #472331}
+#reelMarks i.done{background:#feea9e}
+.reel-axis>b{position:absolute;top:-.66cqw;left:var(--cursor);width:1.2cqw;height:2.18cqw;transform:translateX(-50%);background:#ff8346;border:.23cqw solid #fff3be;outline:.2cqw solid #422337}
+#reelPlayer .actions{gap:1cqw;flex-wrap:nowrap;margin-top:0;padding:.05cqw .2cqw .44cqw}
+#reelPlayer .actions .action{padding:.64cqw .4cqw .82cqw;min-height:3.8cqw;font-size:1.62cqw}
+
+.reel-moments{display:grid;gap:.23cqw;margin-block:auto}
+.reel-moments button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:3.25cqw;padding:.3cqw .64cqw;color:#203e55;font-size:1.43cqw;background:#fff2c3;border-left:.35cqw solid #977146}
+.reel-moments b{font-weight:400}
+.reel-moments span{font-size:1.31cqw}
+.reel-moments button.just{color:#fef9d9;background:#126e76;border-color:#8ee3c0}
+.reel-moments button:hover{color:#fffada;background:#154059}
+.reel-panes aside:has(.reel-moments) .reel-readout{margin-top:0}
+
+
+#lessonCue{position:absolute;bottom:.71cqw;left:50%;transform:translateX(-50%);background:#08233ef2;color:#ffe991;border:.12cqw solid #efb561;padding:.41cqw .81cqw;white-space:nowrap;font-size:1.68cqw;line-height:1.3}
+
+
+/* 锈潮号受击复盘 */
+.sheet.wide:has(#dodge-room){width:84cqw;max-height:53.6cqw}
+.sheet:has(#dodge-room) .body{padding:1cqw 1.2cqw 1.16cqw}
+#dodge-room{font-variant-numeric:tabular-nums;color:#35223a}
+#dodge-room canvas{touch-action:none;image-rendering:pixelated}
+#dodge-room .reel-window>*:not(canvas){pointer-events:none}
+#dg-help{position:absolute;left:50%;transform:translateX(-50%);bottom:.68cqw;white-space:nowrap;font-size:1.52cqw;padding:.32cqw .71cqw .4cqw;color:#ffe49e;background:#0c243ee8;border:.13cqw solid #5f9396}
+#dodge-room .reel-panes aside{gap:.7cqw;justify-content:space-between}
+.dg-caption,.dg-flip{display:flex;align-items:center;justify-content:space-between;gap:.72cqw}
+.dg-caption b{font-weight:400;color:#5d3b4a}
+#dodge-room .dg-flip .action,#dodge-room [data-dg="assist"]{font-size:1.56cqw;min-height:3.72cqw;flex:1;white-space:nowrap;padding:.46cqw .51cqw .72cqw}
+#dodge-room [data-dg="assist"]{flex:none}
+.dg-injury{background:#512c39;color:#ffecb3;display:grid;gap:.2cqw;padding:.48cqw .73cqw}
+.dg-injury b{font-size:1.72cqw;font-weight:400;color:#ffd591}
+.dg-injury span{font-size:1.41cqw;white-space:nowrap;color:#fff1db}
+#dg-note{font-size:1.62cqw;line-height:1.45;min-height:7cqw}
+#dodge-room .reel-slider:disabled{opacity:1;cursor:default}
+#dodge-room .reel-slider:disabled .reel-axis>i{background:#2678a0}
+#dodge-room .actions{flex-wrap:nowrap;gap:.95cqw;margin-top:0;padding:.04cqw .22cqw .4cqw}
+#dodge-room .actions .action{font-size:1.64cqw;min-height:3.87cqw;white-space:nowrap;padding:.54cqw .42cqw .74cqw}
+
+/* 战斗小结与受击片段同在这次出海中。 */
+.battle-brief{display:grid;gap:1.04cqw;padding:.2cqw .26cqw}
+.bb-tabs,.bb-clips{display:flex;align-items:stretch;gap:.92cqw}
+.bb-tabs .action,.bb-clips .action{flex:1 1 0;min-width:0;padding:.55cqw .4cqw .72cqw;min-height:4.2cqw;font-size:1.63cqw}
+.bb-when{display:flex;align-items:center;gap:2.1cqw;padding:.72cqw 1cqw;background:#17374b;color:#ffefc6;font-size:1.52cqw}
+.bb-when b{font-size:2.18cqw;color:#ffdd78;letter-spacing:.04cqw}
+.bb-when span:last-child{margin-left:auto;color:#9ef1df}
+.bb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.56cqw;color:#683c2b}
+.bb-stats>div{display:grid;gap:.25cqw;text-align:center;background:#ffe5ab;border-bottom:.3cqw solid #e7a05a;padding:.63cqw .26cqw}
+.bb-stats span{font-size:1.57cqw}
+.bb-stats b{color:#174362;font-size:2.24cqw;font-variant-numeric:tabular-nums}
+.bb-main b{color:#13605a}
+.bb-hit b,.bb-cost{color:#8a321c}
+.bb-clean{padding:.94cqw;text-align:center;color:#14565a;background:#cdead0}
+.bb-cost,.bb-tip{font-size:1.52cqw}
+.bb-cost{margin:0 0 -.38cqw}
+.bb-tip{border-left:.38cqw solid #a45e37;padding:.54cqw .76cqw;color:#653527;background:#fce5bd}
+.battle-brief .actions{margin:0;padding:.3cqw 0}

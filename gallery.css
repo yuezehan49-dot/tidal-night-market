@@ -1,0 +1,37 @@
+/* 手记里的画册。图与标题分层，隐藏字条时让画面占满游戏区域。 */
+.print-head,.print-foot{display:flex;align-items:center;gap:1.12cqw;padding:.25cqw .38cqw}
+.print-head span{margin-left:auto;color:#82452a;font-size:1.62cqw}
+.print-head .action,.print-foot .action{font-size:1.66cqw;padding:.52cqw 1.26cqw .72cqw}
+.print-foot{justify-content:space-between;font-size:1.51cqw;color:#744039;line-height:1.4}
+.print-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.18cqw 1.2cqw;padding:1.35cqw .38cqw 1.48cqw}
+.print-grid .print-tile{width:100%;min-width:0;display:grid;place-items:center;padding:0;position:relative;aspect-ratio:16/9;overflow:hidden;background:#123751;border:.18cqw solid #562b37}
+.print-grid .print-tile:disabled{opacity:1;background:repeating-linear-gradient(-45deg,#e6bc79 0 .62cqw,#ecc481 .62cqw 1.24cqw);filter:none}
+.print-blank{font-size:3.3cqw;color:#ab6e36;transform:translateY(-.8cqw)}
+.print-tile b,.print-tile small,.print-tile em{position:absolute;z-index:1;font-weight:400;font-style:normal}
+.print-tile b{bottom:0;left:0;width:100%;background:linear-gradient(transparent,#081d37ed 47%);padding:1.5cqw .22cqw .44cqw;color:#fff0c5;font-size:1.65cqw}
+.print-tile:disabled b{color:#713623;background:linear-gradient(transparent,#ffdd9b 61%);font-size:1.55cqw}
+.print-tile small,.print-tile em{top:.3cqw;background:#072742de;color:#ffe4ad;font-size:1.48cqw;padding:.1cqw .54cqw}
+.print-tile small{left:.34cqw}
+.print-tile em{right:.34cqw;background:#a44824;color:#fff3aa}
+.print-tile canvas,.print-art canvas{image-rendering:auto;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.print-grid.p2 .print-tile:enabled,.print-view.p2{background:radial-gradient(ellipse farthest-side at 51% 47%,#ffdf99,#b37552 63%,#543143)}
+.print-view.p2 .print-art canvas{top:10%;height:77%}
+.print-view.p2.plain .print-art canvas{top:6.5%;height:87%}
+.print-view.p2:before{content:"";position:absolute;inset:2cqw;box-shadow:inset 0 0 0 .14cqw #ffdfa16b,inset 0 0 0 .53cqw #57273c44,inset 0 0 0 .67cqw #ffdfa16b;pointer-events:none}
+#overlay .sheet:has(.print-view){width:100%;height:100%;max-height:none;padding:0;border:none;outline:0;box-shadow:none;background:#102641;animation:none}
+#overlay .sheet:has(.print-view)>header{display:none}
+#overlay .sheet:has(.print-view)>.body{width:100%;height:100%;padding:0;overflow:hidden;touch-action:none}
+.print-view,.print-art{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.print-view{isolation:isolate}
+#overlay .sheet .body .print-art:focus-visible{outline-offset:-.36cqw;outline:.22cqw solid #ffe68b80;box-shadow:none}
+.print-banner,.print-buttons,.print-help{position:absolute;display:flex;align-items:center;color:#fff0c2;line-height:1.26;text-shadow:.12cqw .19cqw #091832}
+.print-banner{left:2.45cqw;top:2.32cqw;align-items:flex-start;flex-direction:column;gap:.26cqw;padding:.86cqw 1.44cqw .97cqw;background:#081b32de;box-shadow:inset .42cqw 0 #f1b557}
+.print-banner span{color:#8ee7d3;font-size:1.47cqw}
+.print-banner strong{font-weight:400;font-size:2.34cqw;letter-spacing:.12cqw}
+.print-buttons{bottom:2.65cqw;right:2.54cqw;gap:1.1cqw}
+.print-buttons button{min-height:4.19cqw;font-size:1.74cqw;padding:.8cqw 1.15cqw 1cqw;text-shadow:none}
+.print-help{bottom:2.52cqw;left:2.48cqw;padding:.64cqw .94cqw;background:#081b32cd;font-size:1.4cqw}
+.print-help,.print-banner{pointer-events:none}
+.print-view.plain>:not(.print-art){display:none}
+.print-view.plain .print-art:focus-visible{outline:none!important}
+.trial-intro:has(.open-prints)>span{flex:1}

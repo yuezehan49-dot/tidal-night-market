@@ -1,0 +1,121 @@
+/* 双灶共用像素厨房的炉架、木台、海港窗景和来客。 */
+.rs-market{pointer-events:auto;position:absolute;z-index:31;inset:0;overflow:hidden;background:#14223c;color:#fff6cf;font-size:1.83cqw;line-height:1.15}
+.rs-market .action{min-height:4.5cqw;padding:.67cqw 1.13cqw .98cqw}
+.rs-market b,.rs-market strong,.rs-market em,.rs-market h2{font-weight:400;font-style:normal}
+.rs-scene{position:absolute;display:block;width:100%;top:6.18cqw;image-rendering:pixelated}
+.rs-board{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:1.33cqw;background:#123450;border-bottom:.3cqw solid #c9874d;inset:0 0 auto;height:6.5cqw;padding:.53cqw 2.22cqw;box-shadow:inset 0 -.26cqw #091631}
+.rs-board span{font-size:2.56cqw;letter-spacing:.15cqw;color:#ffe494;text-shadow:.18cqw .2cqw #a05232}
+.rs-board b{color:#99eed4;font-size:2.05cqw}
+.rs-board #rsMoney{color:#ffd575}
+.rs-board button{font-size:1.72cqw}
+.rs-stations{position:absolute;inset:6.97cqw 0 0;display:grid;grid-template-columns:1fr 1fr}
+.rs-side{position:relative}
+.rs-ticket{position:absolute;top:.5cqw;left:2.5cqw;width:45cqw;min-height:5.61cqw;display:flex;align-items:center;gap:1.2cqw;color:#503041;background:#fff0bb;border:.3cqw solid #e0934b;outline:.23cqw solid #251c31;padding:.6cqw .98cqw;box-shadow:0 .54cqw 0 #3b2535,inset 0 0 0 .2cqw #ffce78}
+.rs-ticket span{font-size:1.6cqw;color:#8b4732}
+.rs-ticket b{font-size:2.15cqw;color:#273953;flex:1}
+.rs-ticket strong{font-size:1.84cqw;background:#1e746f;color:#fffdcc;padding:.55cqw .82cqw}
+.rs-ticket strong.hot{background:#b93332}
+.rs-tools{position:absolute;bottom:0;left:0;width:100%;background:#132b42;border-top:.32cqw solid #fcba5b;padding:.73cqw 2.5cqw 1.46cqw;box-shadow:inset .18cqw .23cqw #2a5368,inset -.18cqw 0 #0b102b}
+.rs-meter{display:flex;gap:.96cqw;align-items:center;height:4.69cqw}
+.rs-meter>div{height:2.32cqw;background:linear-gradient(to right,#91523b 0 34%,#efaa46 34% 54%,#63e8af 54% 76%,#efaa46 76% 92%,#c84d43 92%);box-shadow:0 0 0 .29cqw #081630,inset 0 -.32cqw #371e3240;position:relative;flex:1}
+.rs-meter i{position:absolute;top:-.43cqw;height:3.22cqw;width:.74cqw;transform:translateX(-50%);background:#fffadb;box-shadow:0 0 0 .19cqw #27182b}
+.rs-meter em{font-size:1.78cqw;color:#f9dc94;text-align:center;width:9.8cqw}
+.rs-buttons{display:grid;grid-template-columns:1fr 1fr;gap:1.25cqw;margin:.48cqw 0 0}
+.rs-buttons .action{min-height:5.94cqw;font-size:1.96cqw}
+.rs-ready .rs-meter em{color:#a7f6d8}
+.rs-ready .action.gold{background:#71ebad;box-shadow:inset 0 -.48cqw #319a7c,0 0 0 .29cqw #97ffd9;outline:.28cqw solid #ffe98e}
+.rs-clear .rs-ticket{opacity:.75}
+.rs-paid{position:absolute;left:50%;top:16.5cqw;transform:translateX(-50%);white-space:nowrap;color:#fff0a0;background:#152b44f5;border:.21cqw solid #98efd4;padding:.65cqw 1cqw;box-shadow:0 .31cqw #17152c;font-size:2.05cqw}
+.rs-paid:empty{display:none}
+.rs-back{position:absolute;inset:0;background:#071930a1;display:grid;place-items:center}
+.rs-back[hidden]{display:none}
+.rs-back>div{background:#ffedb8;padding:2cqw 2.8cqw 2.85cqw;border:.35cqw solid #f09945;outline:.25cqw solid #23192d;color:#432841;max-width:62cqw}
+.rs-back h2{margin:.3cqw 0 .8cqw;color:#13465b;font-size:2.54cqw}
+.rs-back .actions{display:flex;gap:1.42cqw}
+.rs-back button{flex:1}
+.double-intro{font-size:1.55cqw;margin-bottom:.84cqw;color:#774630}
+.double-row{display:grid;grid-template-columns:repeat(2,1fr);gap:.54cqw .76cqw}
+.double-row>div{display:flex;align-items:center;gap:.64cqw;padding:.48cqw .67cqw;background:#ffdfa0;color:#1d3d50;box-shadow:inset 0 0 0 .13cqw #c28748}
+.double-row .ic{width:3.43cqw;height:3.43cqw}
+.double-row small{margin-left:auto;font-size:1.42cqw;color:#8d482b}
+.stockline .action{font-size:1.52cqw;min-height:3.19cqw;padding:.45cqw .84cqw .68cqw}
+
+
+/* 自排菜单在开火前完成，整页支持方向键移动与触控。 */
+.set-heading,.set-fish{display:flex;justify-content:space-between;align-items:center;gap:.52cqw;color:#234150}
+.set-heading{font-size:1.58cqw;padding:0 .1cqw .67cqw}
+.set-heading b{font-size:1.76cqw;font-weight:normal}
+.set-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.56cqw .7cqw}
+.set-grid .action,.set-blank{border:0;box-shadow:inset 0 0 0 .15cqw #81452a,inset 0 -.36cqw #d5914c;font-size:1.56cqw;min-height:5.18cqw;position:relative;line-height:1.19;padding:.62cqw .76cqw .73cqw}
+.set-blank{background:#f3db9f;color:#926542;display:grid;place-content:center;border:.15cqw dashed #b8834f;box-shadow:none}
+.set-grid .action.set-ticket{display:block;text-align:left;background:#aedfc2;color:#173d4a;box-shadow:inset 0 0 0 .16cqw #397377,inset 0 -.29cqw #6ab39c;padding-left:1.43cqw}
+.set-grid .action.set-ticket.spicy{background:#ffc08e;color:#702626;box-shadow:inset 0 0 0 .16cqw #9a4f36,inset 0 -.29cqw #d58b61}
+.set-ticket strong{position:absolute;right:.73cqw;top:.81cqw;font-size:1.85cqw;font-weight:normal}
+.set-grid .action small{display:block;font-size:1.34cqw;line-height:1.25;margin-top:.17cqw}
+.set-grid .action.set-dish{justify-content:flex-start;gap:1.02cqw;background:#ffde8b;text-align:left;padding-left:1.09cqw;color:#412f2c}
+.set-grid .action.set-dish .ic{width:4.36cqw;height:4.36cqw}
+.set-grid .action.set-dish:disabled{background:#e5cea0;opacity:.8;box-shadow:inset 0 0 0 .14cqw #ad855d}
+.set-fish{font-size:1.48cqw;padding:.48cqw 1.6cqw;margin:.52cqw 0;border-top:.15cqw dashed #c8864c;border-bottom:.15cqw dashed #c8864c}
+.set-fish .ic{width:2.57cqw;height:2.57cqw;margin-right:.52cqw}
+.set-note{font-size:1.51cqw;text-align:center;line-height:1.3;margin:.8cqw 0 0;color:#674131}
+.set-note.risk{color:#9a3125}
+
+
+/* 先起锅的灶先接新桌。把口味核对、入绿倒计时和双锅余量放在操作处。 */
+.rs-board #rsNext{font-size:1.59cqw;line-height:1.42;min-width:23cqw;text-align:center;color:#ffe3a5;border-left:.16cqw solid #58929c;border-right:.16cqw solid #58929c;padding:0 .91cqw}
+.rs-market .rs-buttons .rs-mismatch{background:#9d452a;color:#ffefc1;border-color:#ffc955;box-shadow:inset 0 -.5cqw #6b2a30,0 0 0 .21cqw #28172d,0 .29cqw 0 .14cqw #11202f;outline:.17cqw dashed #ffbb65;outline-offset:-.58cqw}
+.rs-market .rs-buttons .rs-mismatch:focus-visible{outline:.37cqw solid #fff4a6;outline-offset:.23cqw}
+.rs-buttons .action{font-size:1.85cqw;gap:.61cqw;padding-inline:.68cqw}
+.rs-meter em{font-size:1.66cqw;width:11.1cqw;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rs-late .rs-meter em{color:#ffb79b}
+.rs-link{position:absolute;right:2.51cqw;bottom:14.06cqw;background:#0d3548e8;color:#b7ffcc;font-size:1.49cqw;line-height:1.36;border:.16cqw solid #91eacc;padding:.24cqw .81cqw;box-shadow:0 .23cqw #161327}
+.rs-link:empty{display:none}
+
+
+/* 熟客双灶的到店单，没上桌的鱼仍然留给原客人。 */
+.sheet.wide:has(.tr-lobby,.tr-report){width:82cqw}
+.sheet.wide:has(.tr-lobby) .body{padding:.86cqw 1.48cqw 1.14cqw}
+.tr-lobby{display:grid;gap:.39cqw}
+.tr-top,.tr-supply{display:flex;align-items:center;justify-content:space-between;padding:.43cqw .8cqw;background:#164557;color:#ffe39a;font-size:1.57cqw}
+.tr-top span+span{color:#d9f6de;font-size:1.46cqw}
+.tr-supply{background:#f6d89a;color:#5d3732;border-bottom:.18cqw solid #d39259}
+.tr-supply span{display:flex;align-items:center;gap:.56cqw}
+.tr-supply .ic{width:2.8cqw;height:2.17cqw}
+.tr-lobby .action.tr-diner{display:grid;align-items:center;justify-content:stretch;grid-template-columns:3.3cqw 5.3cqw 19cqw 5cqw 1fr 15.3cqw;gap:.42cqw;
+  min-height:0;height:5.04cqw;min-width:0;padding:.24cqw .7cqw;text-align:left;background:#f9dfae;color:#613830;
+  box-shadow:none;border:.16cqw solid #d9a566;text-shadow:none;opacity:1;filter:none;line-height:1.11;font-size:1.61cqw}
+.tr-diner b,.tr-diner small{display:block;font-weight:400}
+.tr-diner small{color:#81503f;font-size:1.35cqw;margin-top:.23cqw}
+.tr-lobby .action.tr-diner.selected{background:#e4f2cf;border-color:#6da886;color:#163e49}
+.tr-lobby .action.tr-diner:is(:enabled:hover,:focus-visible){background:#ffe994;outline:.2cqw solid #764435;outline-offset:-.26cqw}
+.tr-lobby .action.tr-diner:disabled{background:#ebd1a4;color:#764638;border-color:#d3ae78}
+.tr-diner .ic{width:3.83cqw;height:3.85cqw}
+.tr-diner canvas{width:4.25cqw;height:4.25cqw}
+.tr-number,.tr-diner em{background:#a45735;color:#fff3c3;text-align:center;padding:.49cqw .23cqw;font-style:normal}
+.tr-diner.selected em,.tr-diner.selected .tr-number{background:#206966;color:#ebffda}
+.tr-diner:disabled em,.tr-diner:disabled .tr-number{background:#d7ad76;color:#6d3428}
+.tr-notice{color:#7b3929;font-size:1.42cqw;line-height:1.19;margin:.22cqw .2cqw .03cqw}
+.sheet .tr-lobby .actions{margin:0;padding:.26cqw}
+.tr-lobby .actions .action{padding:.54cqw .51cqw .71cqw;min-height:3.87cqw;font-size:1.7cqw}
+.tr-report article{display:grid;grid-template-columns:4cqw 9cqw 16cqw 11cqw 10cqw 1fr;align-items:center;gap:.49cqw;padding:.22cqw .36cqw;border-bottom:.15cqw dashed #c58957;color:#583539}
+.tr-report article .ic{width:3.1cqw;height:3.1cqw}
+.tr-report article span:nth-of-type(3){color:#a14521}
+.tr-report article small{color:#135353;font-size:1.51cqw}
+
+
+#game.touch-hints .rs-buttons .key{display:none}
+.rs-board button i{font-style:normal}
+#game.touch-hints .rs-buttons .action{font-size:2.07cqw}
+
+/* 暂停和关页重开时，左右两栏与灶位一一对应。 */
+.rs-back.rs-check>div{width:61cqw}
+.rs-check .rs-status{display:grid;grid-template-columns:1fr 1fr;gap:1cqw;margin:1.15cqw 0}
+.rs-check .rs-status span{display:grid;gap:.4cqw;padding:.92cqw 1.13cqw;background:#163959;color:#fff6d4;border:.24cqw solid #11243d;line-height:1.3}
+.rs-check .rs-status b{color:#ffd67a;font-size:1.98cqw}
+.rs-check .rs-status strong{color:#fffdeb}
+.rs-check .rs-status .ready{background:#075246;border-color:#138468}
+.rs-check .rs-status .late{background:#792f32}
+.rs-check .rs-status .empty{background:#374555;color:#f3e7ce}
+.rs-check .rs-status em{color:#a9fad1}
+.rs-check .rs-status .change{color:#fff;background:#ac3d31;padding:0 .6cqw;justify-self:start}
+.rs-check p+p{margin:.88cqw 0 1.3cqw;line-height:1.38}

@@ -1,0 +1,30 @@
+.rl-choices{display:grid;grid-template-columns:1fr 1fr;gap:1.28cqw}
+.rl-choices .rl-card{padding:0 0 .9cqw;display:grid;justify-items:start;text-align:left;white-space:normal;overflow:hidden;gap:.64cqw}
+.rl-choices canvas{width:100%;display:block}
+.rl-card b,.rl-card span{padding:0 1.1cqw;font-weight:400}
+.rl-card b{color:#ffe399;font-size:2.05cqw}
+.rl-card span{color:#e7f0e9;font-size:1.48cqw;line-height:1.39}
+.rl-caption{margin-top:1.42cqw;display:flex;gap:1cqw;align-items:center;justify-content:space-between;font-size:1.42cqw;color:#764032}
+.sheet.wide:has(#rescue-lesson){width:96cqw}
+.sheet:has(#rescue-lesson) .body{padding:1.25cqw}
+#rescue-lesson{display:grid;grid-template-columns:66cqw 1fr;gap:1.42cqw}
+.rl-stage{position:relative;outline:.28cqw solid #132741;background:#092143;text-shadow:0 .17cqw #172037}
+.rl-stage canvas{display:block;width:100%;touch-action:none;cursor:crosshair;aspect-ratio:16/9}
+.rl-hud{position:absolute;left:1cqw;right:1cqw;top:.84cqw;display:flex;justify-content:space-between;pointer-events:none}
+.rl-hud b,#rl-hint{color:#fff2c8;background:#09253fdf;border:.18cqw solid #47878b;font-weight:400;padding:.41cqw .88cqw;font-size:1.65cqw}
+#rl-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:.85cqw;padding:.51cqw 1.78cqw;font-size:1.82cqw;white-space:nowrap;pointer-events:none}
+.avoid #rl-hint{background:#722f2c;border-color:#ff8655}
+.can-hit #rl-hint{background:#185948;border-color:#78f8c9}
+.rl-stop{display:none;position:absolute;inset:0;place-content:center;text-align:center;color:white;background:#092139a9;font-size:2.75cqw}
+.paused .rl-stop{display:grid}
+#rescue-lesson aside{display:flex;flex-flow:column;gap:.92cqw;justify-content:space-between}
+#rl-move{background:#f7d089;color:#603938;font-size:1.7cqw;line-height:1.34;padding:.73cqw .89cqw;min-height:5.96cqw;display:grid;align-items:center}
+#rescue-lesson .action{font-size:1.79cqw;padding:.67cqw .24cqw .85cqw;line-height:1.22;min-height:4.2cqw}
+#rescue-lesson .rl-fire{font-size:2.09cqw;min-height:5.34cqw;touch-action:none}
+#rescue-lesson.can-hit .rl-fire{background:#97efae;color:#123748;outline:.25cqw solid #219067;box-shadow:inset 0 -.44cqw #45b384}
+.rl-pair{display:grid;gap:.75cqw;grid-template-columns:1fr 1fr}
+#rescue-lesson .rl-pair button{font-size:1.55cqw}
+#rescue-lesson aside small{font-size:1.42cqw;line-height:1.24;color:#764032;text-align:center}
+.sonarFoot:has(.rescue-open) .action{font-size:1.52cqw;min-width:8.92cqw;padding-left:.55cqw;padding-right:.55cqw}
+.sonarFoot:has(.rescue-open) span{font-size:1.35cqw}
+

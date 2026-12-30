@@ -1,0 +1,71 @@
+.sheet.wide:has(#pilotMap){width:83.8cqw;max-height:53cqw}
+.sheet:has(#pilotMap) .body{padding:1.13cqw 1.3cqw 1.36cqw}
+#pilotMap[hidden],#pilotDrill[hidden],#ptCurtain[hidden]{display:none}
+#pilotMap b,#pilotDrill b{font-weight:400}
+.pt-top,.pt-foot{display:flex;align-items:center;justify-content:space-between;font-size:1.43cqw;padding:.27cqw .15cqw .54cqw}
+.pt-top b{color:#873b23;font-size:1.85cqw}
+.pt-track{display:grid;grid-template-columns:4.6cqw repeat(14,1fr);gap:.22cqw;padding:.49cqw;background:#0d273e;border:.22cqw solid #36233c}
+.pt-column,.pt-key{display:grid;grid-template-rows:2.89cqw repeat(3,4.1cqw) 2.79cqw;gap:.21cqw;color:#fff2cc;position:relative}
+.pt-column>* , .pt-key>*{display:grid;place-items:center;position:relative}
+.pt-column{background:#123956}
+.pt-column:nth-child(2n){background:#173f5b}
+.pt-column.part{background:#23606b}
+.pt-column.here{outline:.25cqw solid #ffcc64;z-index:1}
+.pt-column:hover,.pt-column:focus-visible{outline:.23cqw solid #89f3de;z-index:2}
+.pt-column span{background:#19778e64}
+.pt-column.part span{background:#27aca663}
+.pt-column.here b{background:#ffc55e;color:#30213d}
+.pt-column small,.pt-key small{font-size:1.28cqw;line-height:1;color:#a5ead7}
+.pt-column.danger small{color:#ffba77}
+.pt-key b{font-size:1.36cqw}
+.pt-water::after{content:"";width:1.53cqw;height:.17cqw;background:#78ddd978}
+.pt-column .pt-rock{color:#ff8465;font-size:2.65cqw;line-height:1}
+.pt-column .pt-rock.hurt{color:#fff6c2;background:#b9342c}
+.pt-column .pt-rock.safe{color:#a3f5f0;background:#286997}
+.pt-cargo i{position:relative;width:2.54cqw;height:1.81cqw;background:#ffdd8d;border:.2cqw solid #a45434;box-shadow:0 0 0 .14cqw #181b31}
+.pt-cargo.letter i:before,.pt-cargo.letter i:after{content:"";position:absolute;top:.43cqw;left:0;width:1.34cqw;height:.23cqw;transform:rotate(30deg);background:#9d4836}
+.pt-cargo.letter i:after{left:auto;right:0;transform:rotate(-30deg)}
+.pt-cargo.mesh i{height:2.28cqw;border-color:#90f4d2;border-top:.41cqw solid #ffd070;background:repeating-linear-gradient(45deg,transparent 0 .48cqw,#8be4da .48cqw .64cqw),repeating-linear-gradient(135deg,transparent 0 .48cqw,#8be4da .48cqw .64cqw)}
+.pt-column .pt-cargo.lost i{opacity:.58;filter:grayscale(.9);outline:.19cqw dashed #ffe3ae;outline-offset:.28cqw}
+.pt-cargo.got:after{content:"";position:absolute;bottom:.15cqw;width:1.24cqw;height:.27cqw;background:#a8ffd7}
+.pt-read{margin:.87cqw 0 .55cqw;padding:.67cqw .96cqw;background:#ffda91;color:#482739;border-left:.45cqw solid #ae4e2b}
+.pt-read b{color:#143e56;font-size:1.87cqw}
+.sheet .pt-read p{margin:.23cqw 0 0;font-size:1.54cqw}
+.pt-foot{color:#804238;font-size:1.41cqw;padding:.4cqw .1cqw .08cqw}
+#pilotMap .actions,#pilotDrill .actions{margin-top:.65cqw;padding-block:.32cqw}
+#pilotMap .action,#pilotDrill .action{min-height:3.85cqw;padding:.5cqw .74cqw .73cqw}
+.pt-sim{display:grid;grid-template-columns:57cqw 1fr;gap:1.14cqw}
+.pt-sim aside{display:flex;flex-direction:column;justify-content:space-between;gap:.61cqw;padding:.44cqw .8cqw .92cqw;background:#ffd589;border:.16cqw solid #b86035}
+.pt-sim strong{font-size:1.57cqw;font-weight:400;text-align:center}
+.pt-prompt{display:grid;background:#103a55;color:#abf8e5;text-align:center;padding:.44cqw .14cqw}
+.pt-prompt span{color:#ffe281;font-size:1.93cqw}
+#ptLanes{display:grid;gap:.89cqw;padding:.18cqw .04cqw}
+#ptLanes button[aria-pressed=true]{background:#087570;color:#fffcc8;border-color:#97efcc}
+.pt-sea{position:relative;outline:.2cqw solid #42243c;align-self:center}
+.pt-sea canvas{display:block;width:100%;touch-action:none}
+#ptCount,#ptHull,#ptAlert,#ptCurtain{position:absolute;top:.83cqw;left:.85cqw;border:.13cqw solid #ffd16b;background:#092746ee;color:#ffe993;padding:.4cqw .72cqw;font-size:1.58cqw;pointer-events:none}
+#ptHull{left:auto;right:.85cqw}#ptAlert{left:50%;transform:translateX(-50%);color:#b9ffe8}
+#ptAlert:empty{display:none}
+#ptCurtain{top:50%;left:50%;transform:translate(-50%,-50%);font-size:2.22cqw;padding:1.15cqw 1.94cqw;white-space:nowrap;box-shadow:0 0 0 .3cqw #17223c}
+#pilotDrill .pt-foot{padding-top:.79cqw}
+
+/* 船停住以后再选航道。卡片中的列按抵达顺序，行顺序和水面相同。 */
+#sailWatch{color:#fef6dc;padding:.78cqw;background:#102c43;border:.29cqw solid #34203b}
+#sailWatch b{font-weight:400}
+.sw-summary{display:flex;justify-content:space-between;padding:.28cqw 1cqw .82cqw;font-size:1.94cqw;color:#ffe496}
+.sw-mid{display:grid;grid-template-columns:1.27fr 1fr;gap:.8cqw}
+.sw-chart,.sw-stats{display:grid;gap:.38cqw}
+.sw-stats{background:#183e57;padding:.64cqw 1.1cqw;align-content:space-evenly;font-size:1.7cqw}
+.sw-stats b{color:#ffda76;font-size:1.83cqw}
+.sw-lane{display:grid;grid-template-columns:10cqw repeat(3,1fr);gap:.38cqw}
+.sw-lane span,.sw-head b{display:grid;place-items:center;line-height:1.15;font-size:1.82cqw}
+.sw-head span,.sw-head b{color:#aedbdb;font-size:1.5cqw;padding:.28cqw 0 .53cqw}
+.sw-lane .sw-dir{min-width:0;padding:.35cqw .25cqw;min-height:4.68cqw;font-size:1.8cqw}
+.sw-water{background:#214e6b;color:#87cad2}
+.sw-parcel{background:#ffdf84;color:#542732}
+.sw-mesh{background:#8cead9;color:#153a4d}
+.sw-rock{background:#a13535;color:#fffbe4}
+.sw-got{background:#15574b;color:#baffea}
+.sw-miss{background:#474a62;color:#f0eacc}
+
+.sw-head .sw-pier{grid-column:span 3}

@@ -1,0 +1,27 @@
+#game .sheet.wide:has(.vo-panel){width:87.3cqw}
+#game .body:has(.vo-panel){padding:1.08cqw 1.34cqw 1.48cqw}
+.vo-head,.vo-order,.vo-stub{display:flex;align-items:center;gap:1.25cqw}
+.vo-head{margin:.12cqw .18cqw 1.28cqw}
+.vo-head section{flex:1;display:flex;flex-direction:column;gap:.56cqw}
+.vo-head b{color:#8a2e23;font-size:2.15cqw}
+.vo-head small{color:#59322c;font-size:1.7cqw}
+.vo-banner{image-rendering:pixelated;width:25cqw;height:auto;border:.23cqw solid #43263a;box-shadow:0 .28cqw #a05731}
+.vo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.16cqw}
+#game .vo-panel .vo-card{display:flex;align-items:center;text-align:left;justify-content:flex-start;gap:.89cqw;min-height:8.27cqw;padding:.55cqw .48cqw .75cqw}
+#game .vo-panel .vo-card>span{display:flex;flex-direction:column;gap:.29cqw;white-space:nowrap}
+.vo-card b{font-size:1.89cqw}
+.vo-card small{font-size:1.53cqw}
+.vo-card canvas,.vo-order canvas{width:6.55cqw;image-rendering:pixelated}
+.vo-card.red small{color:#fffccc}
+.vo-order{margin:1.8cqw .25cqw;gap:2cqw}
+.vo-order canvas{width:12cqw}
+.vo-stub{border-bottom:.18cqw dashed #b59a68;padding:.7cqw 0;display:grid;grid-template-columns:1.28fr 1fr 1fr .89fr .92fr;font-size:1.87cqw}
+.vo-stub b:last-child{text-align:right;color:#135764}
+.vo-msg{background:#f7d690;color:#5b3122;padding:.52cqw .77cqw;font-size:1.8cqw;line-height:1.26;text-align:center;margin-top:1.35cqw}
+#game .vo-panel .actions{margin-top:.7cqw}
+#game .vo-panel .double-row .ic{width:2.78cqw;height:2.78cqw}
+#game .vo-panel .double-row span{font-size:1.87cqw}
+#game .vo-panel .double-row small{font-size:1.68cqw}
+#game .vo-panel .double-row{margin-top:.38cqw}
+#game .rv-panel .rv-sub .vo-direct{min-height:3.64cqw;padding:.45cqw 1.06cqw;font-size:1.66cqw}
+#game .double-intro .vo-direct{min-height:4.05cqw;font-size:1.67cqw}

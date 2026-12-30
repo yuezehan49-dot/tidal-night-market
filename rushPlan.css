@@ -1,0 +1,27 @@
+.sheet .body:has(#supper-list){padding-block:.8cqw 1.05cqw}
+.double-intro.queue-line{display:flex;align-items:center;justify-content:space-between;gap:.74cqw;margin-bottom:.54cqw}
+.queue-line .action,.reserve-rail .queue-back{font-size:1.45cqw;min-height:2.96cqw;padding:.44cqw .72cqw .63cqw}
+.reserve-rail:has(.queue-back){gap:.52cqw}
+.reserve-rail:has(.queue-back) .action{font-size:1.41cqw;padding-inline:.68cqw;white-space:nowrap;min-width:0}
+.sq-head,.sq-note{font-size:1.59cqw;display:flex;align-items:center;justify-content:space-between;padding:.7cqw .85cqw;background:#1b5258;color:#c1fcdf}
+.sq-head b{color:#ffdf88;font-size:1.72cqw;font-weight:400}
+.sq-head .sq-loss{color:#ffdeb7}
+.sq-tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.53cqw .72cqw;margin-top:.63cqw}
+.sq-tickets .action,.sq-free{min-height:4.84cqw;display:flex;justify-content:flex-start;text-align:left;align-items:center;gap:.58cqw;font-size:1.62cqw;line-height:1.05;padding:.45cqw .64cqw .7cqw;white-space:normal}
+.sq-tickets .sq-free{background:#f3d991;color:#8b5845;border:.13cqw dashed #a66d37;justify-content:center}
+.sq-tickets small,.sq-fish small{display:block;font-size:1.35cqw;margin-top:.22cqw}
+.sq-tickets .sq-ticket{display:block;position:relative;padding-left:.9cqw;background:#ace1c5;color:#17454a;box-shadow:inset 0 0 0 .16cqw #275256,inset 0 -.42cqw #60afa7}
+.sq-ticket.spicy{background:#ffbe85;color:#703227;box-shadow:inset 0 0 0 .16cqw #984133,inset 0 -.42cqw #d47153}
+.sq-ticket b{position:absolute;right:.98cqw;top:1.29cqw;font-weight:400;font-size:2cqw}
+.sq-opt .ic{width:3.33cqw;height:3.33cqw}
+.sq-opt:disabled{background:#d9c292;color:#6e4635}
+.sq-fish{margin:.72cqw 0;display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;gap:.52cqw}
+.sq-fish>div,.sq-fish .sq-choose{background:#fff3c2;display:flex;align-items:center;justify-content:center;font-size:1.51cqw;line-height:1.07;min-height:4.08cqw;gap:.55cqw;color:#125859;text-align:left;border:.15cqw solid #c99e60}
+.sq-fish .sq-choose{min-height:5.1cqw;padding:.78cqw .45cqw 1.01cqw;background:#77e9cd;border-color:#144644}
+.sq-fish .sq-choose.blue{background:#28485b;color:#ffeda3}
+.sq-fish>div.sq-lost{color:#923429;background:#ffda95}
+.sq-fish .ic{height:2.72cqw;width:2.72cqw}
+.sq-note{padding:.58cqw .74cqw;margin-top:.64cqw;font-size:1.44cqw;background:#f3da93;color:#6d392b;line-height:1.37}
+.sq-prompt{font-size:1.82cqw;line-height:1.5;padding:2cqw .82cqw;background:#234956;color:#fff3bf}
+#supper-list .actions{margin-top:.13cqw;gap:.58cqw;padding:.49cqw 0 .25cqw;flex-wrap:nowrap}
+#supper-list .actions .action{min-width:0;padding:.69cqw .76cqw .91cqw;font-size:1.57cqw;flex:1 0 auto}

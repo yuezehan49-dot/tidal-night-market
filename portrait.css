@@ -1,0 +1,26 @@
+.sheet.wide:has(.pp-photo,.pp-compare){width:95cqw;color:#fff0c3;background:#102b45;border-color:#7fbcb3;box-shadow:0 .47cqw 0 .21cqw #051a2e,0 1.39cqw 0 #08132e42}
+.sheet.wide:has(.pp-photo,.pp-compare) .body{padding:1.04cqw 1.28cqw 1.25cqw}
+.pp-photo{display:grid;grid-template-columns:64cqw 1fr;align-items:center;gap:1.6cqw}
+.pp-print{position:relative;outline:.18cqw solid #90d6c8;background:#224961;overflow:hidden}
+.pp-print canvas,.pp-compare canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;aspect-ratio:16/9}
+.pp-print b:not([hidden]){position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;background:#0b284353;color:white;font-size:6cqw;text-shadow:.25cqw .26cqw 0 #0b2743;font-weight:400}
+.pp-photo aside{display:flex;flex-direction:column;gap:.88cqw;align-items:stretch}
+.pp-photo strong,.pp-compare b{font-size:2.12cqw;font-weight:400;color:#ffd678;line-height:1.29}
+.pp-photo small{font-size:1.54cqw;text-align:center;color:#c9e3eb;line-height:1.25}
+.pp-photo p{margin:.14cqw 0 .43cqw;color:#f7e6bf;font-size:1.72cqw;line-height:1.33;text-wrap:pretty}
+.pp-photo aside span,.pp-compare span{font-size:1.65cqw;color:#94f3d2}
+.pp-faces,.pp-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65cqw .76cqw}
+.pp-photo .action{min-width:0;padding:.64cqw .27cqw .91cqw;min-height:3.86cqw;font-size:1.69cqw}
+.pp-photo .pp-faces .action{font-size:1.62cqw;min-height:3.45cqw;padding:.43cqw .19cqw .71cqw;white-space:nowrap}
+.pp-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.67cqw;margin-top:1.02cqw}
+.pp-compare{display:grid;grid-template-columns:1fr 1fr;gap:1.5cqw}
+.pp-compare section{display:grid;gap:.8cqw;align-content:start}
+.pp-compare canvas{outline:.15cqw solid #97edc5}
+.pp-compare span{font-size:1.54cqw;line-height:1.54}
+.sheet:has(.pp-compare) .actions{margin-top:1.44cqw}
+.photolab.albumview aside:has(.pier-photo-open){gap:.9cqw}
+.photolab.albumview aside:has(.pier-photo-open) .action{min-height:4cqw;font-size:1.73cqw}
+.photolab.albumview aside:has(.pier-photo-open) p{font-size:1.53cqw}
+.sheet:has(.pier-photo-open) .actions .action{min-width:0;padding-inline:.4cqw;font-size:1.65cqw}
+.sheet .pp-footnote{margin:.7cqw 0 0;color:#ffe09e;font-size:1.53cqw;text-align:center}
+.sheet:has(.pp-footnote) .actions{margin-top:.56cqw}

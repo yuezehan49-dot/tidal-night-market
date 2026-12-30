@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2034">
+<meta name="description" content="白天下海捕鱼，黄昏为街坊开摊。免费游玩五章单人像素冒险《潮汐夜市》，从一条鱼开始重建海边小店。">
+<title>潮汐夜市 · Tidal Night Market</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2309374f'/%3E%3Cpath fill='%23ffc65a' d='M4 7l8 6 5-5h8l5 8-6 7h-8l-4-5-8 6z'/%3E%3Crect x='22' y='12' width='3' height='3'/%3E%3C/svg%3E">
+<link href="art/font/index.css" rel="stylesheet">
+<link href="game.css" rel="stylesheet">
+<link href="gallery.css" rel="stylesheet">
+<link href="diveLog.css" rel="stylesheet">
+<link href="guidebook.css" rel="stylesheet">
+<link href="morningPlan.css" rel="stylesheet">
+<link href="week.css" rel="stylesheet">
+<link href="reel.css" rel="stylesheet">
+<link href="cookbook.css" rel="stylesheet">
+<link href="mealReceipt.css" rel="stylesheet">
+<link href="provision.css" rel="stylesheet">
+<link href="rescueLesson.css" rel="stylesheet">
+<link href="saveBook.css" rel="stylesheet">
+<link href="portrait.css" rel="stylesheet">
+<link href="pilot.css" rel="stylesheet">
+<link href="kitchen.css" rel="stylesheet">
+<link href="rush.css" rel="stylesheet">
+<link href="rushPlan.css" rel="stylesheet">
+<link href="rushCoach.css" rel="stylesheet">
+<link href="escort.css" rel="stylesheet">
+<link href="deep.css" rel="stylesheet">
+<link href="revival.css" rel="stylesheet">
+<link href="bonds.css" rel="stylesheet">
+<link href="visitors.css" rel="stylesheet">
+<link href="street.css" rel="stylesheet">
+</head>
+<body>
+<main id="game" aria-label="潮汐夜市游戏">
+  <div id="scenery"></div>
+  <canvas id="world" width="640" height="360" aria-label="码头与海底"></canvas>
+  <section id="front"></section>
+  <div id="hud"></div>
+  <div id="swimPad" aria-hidden="true"><i></i></div>
+  <div id="message" role="status"></div>
+  <div id="overlay"></div>
+  <div id="kitchen"></div>
+  <input type="file" id="savefile" hidden accept=".json,application/json" aria-label="选择潮汐夜市存档">
+  <div id="curtain"></div>
+</main>
+<div id="portrait"><span>横过屏幕，沿着码头走得更远</span><button type="button" id="turn">锁定竖屏时，点此横向放大</button></div>
+<script src="sprites.js"></script>
+<script src="pictures.js"></script>
+<script src="prints.js"></script>
+<script src="gallery.js"></script>
+<script src="controls.js"></script>
+<script src="playHints.js"></script>
+<script src="chart.js"></script>
+<script src="companion.js"></script>
+<script src="rescue.js"></script>
+<script src="shallow.js"></script>
+<script src="ledger.js"></script>
+<script src="fittings.js"></script>
+<script src="shorts.js"></script>
+<script src="neighbors.js"></script>
+<script src="fieldNotes.js"></script>
+<script src="signature.js"></script>
+<script src="fishBook.js"></script>
+<script src="bondText.js"></script>
+<script src="bonds.js"></script>
+<script src="marketText.js"></script>
+<script src="street.js"></script>
+<script src="revival.js"></script>
+<script src="recovery.js"></script>
+<script src="bondArt.js"></script>
+<script src="recoveryUI.js"></script>
+<script src="bondUI.js"></script>
+<script src="marketArt.js"></script>
+<script src="signatureUI.js"></script>
+<script src="revivalUI.js"></script>
+<script src="deepCatch.js"></script>
+<script src="fishTrail.js"></script>
+<script src="fishTrailUI.js"></script>
+<script src="ingredientRoute.js"></script>
+<script src="freshTrade.js"></script>
+<script src="freshTradeUI.js"></script>
+<script src="deepArt.js"></script>
+<script src="deepWaterUI.js"></script>
+<script src="fishBookUI.js"></script>
+<script src="coast.js"></script>
+<script src="diveLog.js"></script>
+<script src="diveLogUI.js"></script>
+<script src="escort.js"></script>
+<script src="escortArt.js"></script>
+<script src="escortChart.js"></script>
+<script src="migration.js"></script>
+<script src="lens.js"></script>
+<script src="pier.js"></script>
+<script src="shoals.js"></script>
+<script src="castnet.js"></script>
+<script src="heartWake.js"></script>
+<script src="dive.js"></script>
+<script src="slicing.js"></script>
+<script src="stovetop.js"></script>
+<script src="kitchen.js"></script>
+<script src="story.js"></script>
+<script src="drama.js"></script>
+<script src="acts.js"></script>
+<script src="reader.js"></script>
+<script src="episodes.js"></script>
+<script src="voyages.js"></script>
+<script src="navigation.js"></script>
+<script src="salvage.js"></script>
+<script src="gazette.js"></script>
+<script src="living.js"></script>
+<script src="loft.js"></script>
+<script src="regulars.js"></script>
+<script src="counter.js"></script>
+<script src="pierBudget.js"></script>
+<script src="pierBudgetUI.js"></script>
+<script src="visitors.js"></script>
+<script src="visitorArt.js"></script>
+<script src="visitorUI.js"></script>
+<script src="streetArt.js"></script>
+<script src="streetUI.js"></script>
+<script src="rush.js"></script>
+<script src="rushUI.js"></script>
+<script src="rushCoach.js"></script>
+<script src="rushCoachUI.js"></script>
+<script src="rushPlanUI.js"></script>
+<script src="interludeText.js"></script>
+<script src="interludes.js"></script>
+<script src="singleOrder.js"></script>
+<script src="rushResume.js"></script>
+<script src="channel.js"></script>
+<script src="sailLog.js"></script>
+<script src="departure.js"></script>
+<script src="passage.js"></script>
+<script src="pace.js"></script>
+<script src="drills.js"></script>
+<script src="wharf.js"></script>
+<script src="portrait.js"></script>
+<script src="homeward.js"></script>
+<script src="model.js"></script>
+<script src="gearRoute.js"></script>
+<script src="cookbook.js"></script>
+<script src="mealReceipt.js"></script>
+<script src="provision.js"></script>
+<script src="cookbookUI.js"></script>
+<script src="landing.js"></script>
+<script src="journey.js"></script>
+<script src="meetings.js"></script>
+<script src="agenda.js"></script>
+<script src="roomArt.js"></script>
+<script src="walkthrough.js"></script>
+<script src="scenes.js"></script>
+<script src="seaStory.js"></script>
+<script src="casebook.js"></script>
+<script src="caseArt.js"></script>
+<script src="stallArt.js"></script>
+<script src="harbor.js"></script>
+<script src="epilogue.js"></script>
+<script src="finale.js"></script>
+<script src="pilot.js"></script>
+<script src="pilotUI.js"></script>
+<script src="boss.js"></script>
+<script src="dodgeCoach.js"></script>
+<script src="dodgeUI.js"></script>
+<script src="battleBrief.js"></script>
+<script src="tutor.js"></script>
+<script src="reel.js"></script>
+<script src="reelUI.js"></script>
+<script src="archives.js"></script>
+<script src="saveBook.js"></script>
+<script src="saveBookUI.js"></script>
+<script src="neighborsArt.js"></script>
+<script src="interludeArt.js"></script>
+<script src="gazetteArt.js"></script>
+<script src="lensUI.js"></script>
+<script src="reprise.js"></script>
+<script src="repriseArt.js"></script>
+<script src="lunchUI.js"></script>
+<script src="portMenu.js"></script>
+<script src="mailbook.js"></script>
+<script src="manual.js"></script>
+<script src="guidePath.js"></script>
+<script src="guidebook.js"></script>
+<script src="guidebookUI.js"></script>
+<script src="rescueLesson.js"></script>
+<script src="rescueLessonUI.js"></script>
+<script src="portraitArt.js"></script>
+<script src="portraitUI.js"></script>
+<script src="waterAssets.js"></script>
+<script src="harborWeek.js"></script>
+<script src="weekUI.js"></script>
+<script src="morningPlan.js"></script>
+<script src="morningPlanUI.js"></script>
+<script src="safeHome.js"></script>
+<script src="uiDrawer.js"></script>
+<script src="scenesSplit.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

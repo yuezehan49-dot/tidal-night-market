@@ -1,0 +1,62 @@
+#game .sheet.wide:has(.rv-panel){width:83.6cqw;max-height:53cqw}
+#game .body:has(.rv-panel){padding:1.25cqw 1.52cqw 1.42cqw}
+#game .rv-panel{font-size:1.94cqw;line-height:1.3;color:#492c29}
+#game .rv-panel b{font-weight:400}
+#game .rv-panel .ic{width:4.7cqw;height:4.7cqw}
+#game .rv-panel .action{font-size:1.84cqw;min-height:4.67cqw;padding:.7cqw 1.1cqw;line-height:1.15;white-space:normal}
+#game .rv-panel .actions{margin-top:1.04cqw;gap:1.32cqw;flex-wrap:nowrap}
+#game .rv-panel .actions .action{min-height:4.95cqw;min-width:0}
+#game .rv-panel .hint{font-size:1.66cqw;line-height:1.21;margin:.94cqw 0;color:#763d25;padding:.1cqw .25cqw}
+#game .rv-panel h3{font-size:2.24cqw;margin:1cqw 0;line-height:1.17;color:#913923}
+#game .rv-panel p{font-size:1.89cqw;margin:.84cqw .16cqw;line-height:1.42}
+.rv-banner{width:100%;height:auto;image-rendering:pixelated;display:block;border:.27cqw solid #4d272c}
+.rv-tabs,.rv-fields,.rv-dishes,.rv-goals{display:grid;gap:1.15cqw;grid-template-columns:repeat(5,minmax(0,1fr))}
+.rv-sub,.rv-every{display:flex;align-items:center;justify-content:space-between;padding:.64cqw .42cqw;color:#70412a;gap:.76cqw}
+.rv-every{font-size:1.69cqw;margin:.4cqw auto;line-height:1.15}
+.rv-every b,.rv-sub b{color:#0e515a}
+.rv-sub{margin:1cqw 0;font-size:1.88cqw}
+#game .rv-tabs .picked{color:#fff2b7;background:#8b3728;box-shadow:0 0 0 .22cqw #4f2c36,inset 0 -.34cqw #612733}
+.rv-fields{grid-template-columns:repeat(3,minmax(0,1fr));margin:.72cqw 0}
+.rv-fields .action,.rv-goals .action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.38cqw}
+.rv-fields small,.rv-dishes small,.rv-goals small{font-size:1.62cqw;line-height:1.16}
+.rv-fields b,.rv-goals b{font-size:1.98cqw}
+#game .rv-panel .rv-field{padding:.53cqw .36cqw .66cqw}
+.rv-fields span{color:inherit;font-size:1.66cqw;line-height:1.08}
+.rv-goals,.rv-dishes{grid-template-columns:repeat(2,minmax(0,1fr))}
+#game .rv-panel .rv-goals .action{min-height:8.28cqw}
+#game .rv-panel .rv-ticket{display:flex;justify-content:flex-start;align-items:center;gap:1.2cqw;text-align:left;min-height:7.1cqw}
+.rv-ticket>div,.rv-row>div,.rv-prep>div,.rv-prep>section{display:flex;flex-direction:column;gap:.35cqw}
+.rv-row{display:flex;align-items:center;gap:1.2cqw;padding:.68cqw .56cqw;min-height:7.68cqw;border-bottom:.2cqw dashed #b98056}
+.rv-row strong{font-weight:400;font-size:2.27cqw;color:#fff4c7;background:#914030;padding:.7cqw 1.34cqw}
+.rv-row>div{flex:1}
+.rv-row small,.rv-prep small{font-size:1.66cqw;line-height:1.17;color:#713923}
+.rv-row .rv-sample{width:8cqw}
+.rv-prep{display:grid;grid-template-columns:34% 1fr;gap:2cqw;align-items:stretch;font-size:1.91cqw}
+.rv-prep>section{justify-content:center;gap:1.06cqw}
+.rv-prep>section b{color:#0e5053;font-size:2.17cqw}
+.rv-prep>div{align-items:center;justify-content:center;background:linear-gradient(#165e71,#193650);color:#fff6c2;padding:.74cqw .5cqw;font-size:1.72cqw}
+#game .rv-prep .actions{align-items:center;gap:1.6cqw;margin:.17cqw 0}
+#game .rv-prep .actions .action{width:5.4cqw;font-size:2.5cqw;flex:0 0 auto;padding:0;min-height:4.35cqw}
+.rv-sample{width:18cqw;image-rendering:pixelated}
+
+#game .rv-panel .rv-repair .rv-row{padding:.33cqw .5cqw;min-height:6.56cqw}
+#game .rv-panel .rv-repair .rv-row>div{gap:.18cqw}
+
+.sg-top{display:flex;align-items:center;justify-content:space-evenly;gap:.66cqw;padding:.7cqw .4cqw;background:#173d53;border:.18cqw solid #6a392d;color:#d0f8e3;font-size:1.68cqw}
+.sg-top b{color:#ffeba4}.sg-top .need{color:#ffba92}
+.sg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw;margin:1.17cqw .2cqw .16cqw}
+#game .rv-panel .sg-slot{display:flex;gap:.84cqw;min-width:0;min-height:7.67cqw;justify-content:flex-start;text-align:left;padding:.52cqw .7cqw .74cqw;font-size:1.81cqw}
+#game .rv-panel .sg-slot .ic{width:5cqw;height:5cqw}
+#game .rv-panel .sg-slot.sg-empty{justify-content:center;color:#85512c;background:#ffe4ac;border:.21cqw dashed #c17931;box-shadow:none}
+.sg-slot span{display:flex;flex:1;flex-direction:column;gap:.38cqw}
+.sg-slot small{font-size:1.47cqw}
+.sg-slot em{flex-shrink:0;font-style:normal;font-size:1.5cqw;color:#fff4c1;background:#123b55;padding:.42cqw .6cqw}
+.sg-slot .rv-sample{width:7.35cqw;aspect-ratio:120/76;background:#135469}
+.sg-detail{margin:1.38cqw auto}
+#game .rv-panel .sg-detail .ic{width:10cqw;height:10cqw}
+#game .rv-panel .sg-desk .actions .action{font-size:1.76cqw;padding-inline:.45cqw}
+.dp-list.dp-keep{background:#c1ecd5}
+.dp-list.dp-keep small{color:#064f55}
+#game .dp-book .actions .dp-box-dir{flex:0 0 5.2cqw}
+#game .dp-book .actions .dp-queue{flex:1.25}
+#game .dp-book .dp-box~.actions .gold{flex:1.57}

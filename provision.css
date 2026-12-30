@@ -1,0 +1,53 @@
+.sheet.wide:has(#prep-list) .body{padding-top:1.18cqw;padding-bottom:1.26cqw}
+#prep-list{color:#183950}
+.prep-heading{display:flex;align-items:center;gap:.9cqw;padding:.54cqw .9cqw;background:#13545a;color:#f9edd3}
+.prep-heading .ic{width:4.55cqw;height:4.55cqw}
+.prep-heading b{font-size:2.05cqw;font-weight:400;color:#ffe188}
+.prep-heading span{font-size:1.6cqw}
+.prep-heading em{font-style:normal;margin-left:auto;font-size:1.52cqw;color:#c4ebcb}
+.prep-options{display:grid;grid-template-columns:repeat(4,1fr);gap:.83cqw;margin:1.25cqw .1cqw 1cqw}
+.prep-options .action{display:grid;gap:.36cqw;justify-items:center;text-align:center;white-space:normal;padding:.56cqw .35cqw .95cqw;align-content:center;min-height:15cqw}
+.prep-options .action:disabled{filter:saturate(.45);opacity:.74}
+.prep-options .action span{display:flex;align-items:center;gap:.48cqw}
+.prep-options .ic{width:5.32cqw;height:5.32cqw}
+.prep-options .action b{font-size:1.78cqw;font-weight:400}
+.prep-options .action small{font-size:1.37cqw;font-style:normal}
+.prep-options .action em{font-style:normal;font-size:1.4cqw;background:#142d47;color:#ffe18c;line-height:1.24;padding:.19cqw .55cqw}
+.prep-count{display:flex;justify-content:space-between;align-items:center;gap:1cqw;padding:.78cqw 1cqw;background:#ffdc9c;font-size:1.54cqw;border-top:.19cqw solid #9c6531;color:#65382b}
+.prep-count b{font-weight:400;font-size:1.65cqw}
+.prep-count em{font-style:normal;font-size:1.62cqw;color:#196349}
+.prep-count em.need{color:#a63321}
+.prep-desc{font-size:1.46cqw;line-height:1.35;color:#793d2d;margin:.92cqw 0}
+#prep-list .actions{margin:.5cqw 0 .23cqw;gap:.79cqw}
+#prep-list .actions .action{font-size:1.63cqw;padding-inline:.84cqw}
+#recipeDetail .actions:has(.prep-open){gap:.67cqw}
+#recipeDetail .actions:has(.prep-open) .action{font-size:1.51cqw;padding-inline:.38cqw}
+#recipeDetail .actions:has(.prep-open) .prep-open{color:#fff3bd;background:#854020}
+.reserve-rail:has(.prep-open){gap:.58cqw}
+.reserve-rail:has(.prep-open) span{font-size:1.34cqw;white-space:normal;line-height:1.2}
+.reserve-rail:has(.prep-open) .action{font-size:1.48cqw;min-width:7.5cqw;padding-inline:.49cqw}
+
+
+/* 码头按鱼种拆看每一份订单，右侧原有补货操作保留。 */
+#pier-orders .fo-open{background:transparent;border:0;box-shadow:none;margin:0 0 0 .38cqw;padding:.26cqw .3cqw;min-height:4.45cqw;min-width:13.73cqw;justify-content:flex-start;gap:.22cqw;color:#154d53;font-size:1.74cqw;white-space:nowrap}
+#pier-orders .fo-open:hover,#pier-orders .fo-open:focus-visible{background:#ffeba9;outline:.2cqw solid #925433}
+#game #pier-orders .fo-open .ic{margin:0 .39cqw 0 0}
+.sheet.wide:has(#fish-orders){width:82cqw}
+.sheet.wide:has(#fish-orders) .body{padding:1.32cqw 1.65cqw}
+.fo-top{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.85cqw;background:#164a52;color:#fff3c5;padding:.92cqw}
+.fo-top>div{display:grid;grid-column:1/-1;grid-template-columns:repeat(4,1fr);gap:.85cqw}
+.fo-top .fo-tab{background:#245a67;color:#fff3c1;box-shadow:inset 0 0 0 .14cqw #81ac9b;padding:.55cqw;gap:1cqw;font-size:1.82cqw}
+.fo-top .fo-tab.picked{background:#fbd270;color:#163543;box-shadow:inset 0 -.36cqw #cd8338}
+.fo-top .fo-tab .ic{width:4.5cqw;height:4.5cqw}
+.fo-tab span{text-align:left}
+.fo-tab small{display:block;font-size:1.36cqw;white-space:nowrap}
+.fo-top>b{font:inherit;font-size:1.63cqw;white-space:nowrap}
+.fo-top>span{text-align:right;font-size:1.49cqw;color:#b2ead5}
+#fish-orders .row{padding:.64cqw .2cqw}
+#fish-orders .row em{font-style:normal;color:#ac401e}
+#fish-orders .row .action{font-size:1.59cqw;min-height:4.01cqw}
+#fish-orders .row small{font-size:1.53cqw}
+#fish-orders .actions{gap:1cqw;padding:0 .24cqw .31cqw;margin:.58cqw 0 0}
+#fish-orders .hint{font-size:1.5cqw;line-height:1.28;margin:.36cqw 0}
+
+#pier-orders .key,#pier-orders .fo-open{vertical-align:middle}

@@ -1,0 +1,61 @@
+/* 鱼灯引路。投影与提示避开移动区域，普通潜水保留原操作列。 */
+.guide-title,.lantern-label,.lantern-clock,.lantern-controls{display:flex;align-items:center}
+.guide-title{justify-content:space-between;margin:.25cqw 0 1.2cqw}
+.guide-title p{margin:0;font-size:1.98cqw;color:#7b382a}
+.guide-title span{font-size:1.48cqw;color:#276161}
+.guide-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw}
+.guide-cards .guide-card{display:flex;flex-direction:column;gap:.52cqw;justify-content:flex-start;align-items:stretch;min-width:0;padding:.65cqw .65cqw 1cqw;background:#12394a;color:#fff1be;border-color:#337780;box-shadow:inset 0 -.37cqw #061932,0 0 0 .22cqw #231f38,0 .28cqw #813f30;line-height:1.15}
+.guide-cards .guide-card:not(:disabled):hover,.guide-cards .guide-card:not(:disabled):focus-visible{background:#205765;border-color:#ffc967}
+.guide-cards canvas{display:block;width:100%;height:auto;aspect-ratio:272/85;outline:.14cqw solid #235263}
+.guide-card em{font:inherit;font-size:1.38cqw;line-height:1.38;white-space:normal;color:#a3f7da}
+.guide-card b{font-size:1.76cqw;font-weight:400;color:#ffec9c;margin-top:.18cqw}
+.guide-card span{font-size:1.36cqw;color:#fcf3d5}
+.guide-card strong{display:block;margin-top:.65cqw;background:#ffca63;color:#432833;padding:.53cqw;font-size:1.65cqw;font-weight:400;box-shadow:inset 0 -.22cqw #df7738}
+.guide-cards .guide-card:disabled{filter:saturate(.38);opacity:.78}
+.guide-cards .guide-card:disabled em{max-width:16cqw;align-self:center;color:#eee4c4}
+.home-school{display:flex;gap:1.5cqw;background:linear-gradient(0deg,#19435b,#0e696c);padding:.8cqw;justify-content:center}
+.home-school .ic{width:4.4cqw;height:4.4cqw}
+#game.use-pad:has(#guideRibbon):has(#overlay:empty):not(:has(.lantern-ui.arrived)) #swimPad{display:block}
+.lantern-label,.lantern-clock{position:absolute;top:1.55cqw;background:#14213be6;border:.18cqw solid #54848c;box-shadow:0 0 0 .23cqw #0d192a;gap:1cqw;line-height:1.2}
+.lantern-label{left:1.55cqw;padding:.49cqw 1.25cqw .56cqw .65cqw;gap:.67cqw}
+.lantern-label .ic{width:3.55cqw;height:3.55cqw}
+.lantern-label small,.lantern-label b{display:block;text-align:left}
+.lantern-label small{font-size:1.49cqw;color:#b8f2e4;margin-bottom:.1cqw}
+.lantern-label b{font-size:1.78cqw;color:#fff1af;font-weight:400}
+.lantern-clock{right:1.55cqw;padding:.2cqw .19cqw .26cqw 1cqw;font-size:1.73cqw;color:#f9fad3}
+.fry-map{position:absolute;left:26cqw;top:1.5cqw;width:46cqw;height:5.46cqw;background:#132c48;display:flex;align-items:center;border:.2cqw solid #537f8d;padding:.19cqw;box-shadow:0 0 0 .21cqw #0b172a}
+.fry-map span:not(.key){color:#ffde91;display:flex;align-items:center;justify-content:center;flex:1;gap:.38cqw;font-size:1.55cqw}
+#guideRibbon{width:35.2cqw;height:3.91cqw;pointer-events:none}
+.lantern-ui.arrived .fry-map{pointer-events:none}
+.lantern-controls{position:absolute;bottom:1.9cqw;left:18.8cqw;right:2.15cqw;gap:1.2cqw;justify-content:center}
+.lantern-controls button{height:5.15cqw;width:16.9cqw;font-size:1.81cqw;padding:.4cqw .8cqw .7cqw;position:relative}
+.lantern-controls [data-cmd="fryLight"]{width:20cqw}
+.lantern-controls [data-cmd="fryLight"].lit{box-shadow:inset 0 -.37cqw #eb833e,0 0 0 .2cqw #402339,0 0 1.95cqw .25cqw #ffd979b8}
+#fryCharge{position:absolute;bottom:.1cqw;height:.34cqw;background:#247174;left:0;pointer-events:none}
+#guideTip{white-space:nowrap;font-size:1.61cqw;color:#fff7c7;text-shadow:0 .2cqw #142342;padding:.93cqw .3cqw 1.05cqw;text-align:center;background:#0f243dd9;border:.17cqw solid #508583;box-shadow:0 0 0 .2cqw #0a1531;flex:1}
+#game:not(.use-pad) .lantern-controls{left:9cqw;right:9cqw}
+
+#game .lantern-ui.arrived .lantern-controls{left:20cqw;right:20cqw}
+.lantern-ui.arrived .lantern-controls button{display:none}
+.lantern-ui.arrived #guideTip{font-size:2.1cqw;color:#ffefa8;background:#152f44e8;border-color:#ffd392}
+
+/* 回游图仅在引路时可打开，开图后时钟、潮流和水母一起停住。 */
+.sheet.wide:has(#fryChart){width:87.5cqw;max-height:53.4cqw}
+.sheet:has(#fryChart) .body{padding:1cqw 1.24cqw 1.19cqw}
+#fryChart b{font-weight:400}
+.fc-heading,.fc-legend,.fc-cards{display:flex;align-items:center;justify-content:space-between;gap:.54cqw}
+.fc-heading{font-size:1.62cqw;padding:.13cqw .43cqw .82cqw;color:#29676a}
+.fc-heading b{color:#6c3923;font-size:1.83cqw}
+#fryChart canvas{display:block;width:100%;height:auto;image-rendering:pixelated;outline:.28cqw solid #14223d;touch-action:manipulation;cursor:pointer}
+.fc-cards{margin:.96cqw 0 1.07cqw}
+.fc-card{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;gap:.54cqw;min-height:4.42cqw;font-size:1.7cqw;padding:.46cqw .33cqw .68cqw}
+.fc-card b{font-size:1.91cqw}
+.fc-card.lost:not(.gold){background:#a33b38;box-shadow:inset 0 -.36cqw #782a31}
+.fc-card.lost.gold{color:#891f24}
+.fc-card.with:disabled,.fc-card.home:disabled{opacity:1;background:#236557;color:#bdf2cd;box-shadow:inset 0 -.36cqw #164443}
+.fc-card.home:disabled{background:#43495d;color:#dddce6;box-shadow:inset 0 -.36cqw #333145}
+.fc-card.near.blue{background:#1a687e;color:#fff7a4}
+.fc-legend{padding:.76cqw .8cqw;background:#f6da9c;font-size:1.64cqw;line-height:1.26;color:#63322c}
+.fc-legend b{color:#123e53;font-size:1.74cqw}
+#fryChart .actions{margin-top:.57cqw}
+#fryChart .actions .action{font-size:1.87cqw;min-height:4.31cqw}
