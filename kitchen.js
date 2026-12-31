@@ -4,7 +4,11 @@
   const dishes = ['葱香煎鱼','柚子鲷鱼饭','墨汁面','金汤鱼羹','姜汁鱼饭','怪味汤'];
   const prep = ['鱼身划三刀，煎得更香','鲷鱼改刀，留住鲜味','鱿鱼切圈，墨汁留下','鱼肉切丁，慢火煨汤','鱼片切薄，好吸姜汁','切成三刀，别让鱼认出来'];
   const heating = ['翻面','收汁','捞面','关火','收汁','起锅'];
-  function prepFor(dish,fish) {
+  function prepFor(dish,fish,freshName='') {
+    if(freshName){
+      const cut=['划花刀，煎出脆皮','改刀，留住鲜味','切薄片，配热面','切丁，慢火煨汤','切片，拌姜汁','切片，轻轻煨'];
+      return freshName+' · '+cut[dish]
+    }
     if(fish===2) {
       if(dish===0)return '鱿鱼划花刀，煎得更香';
       if(dish===4)return '鱿鱼切薄，好吸姜汁';
@@ -592,7 +596,8 @@
       // The taste clue stays visible at the two choice points.
       bubble.classList.toggle('kt-hidden',step===1||step===3||step===5);
       if(step===0) {
-        note.textContent=prepFor(dish,fish);
+        const fresh=Number.isInteger(guest.fresh)?TideFishBook.list[guest.fresh].name:'';
+        note.textContent=prepFor(dish,fish,fresh);
         detail.innerHTML='<i></i><i></i><i></i><span>0 / 3 刀</span><span class="kt-cut-cue">沿亮线下划</span>';
         actions.innerHTML=button('cut','','切菜'+hotkey);
       } else if(step===1) {

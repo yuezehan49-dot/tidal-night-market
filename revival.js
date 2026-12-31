@@ -163,7 +163,12 @@ function usable(g,i){
 }
 function quote(g,i,item,quality=1,taste=''){
  if(!valid(i,dishes)||!usable(g,i).includes(item)||![1,2,3].includes(quality))return null;
- const d=dishes[i],tag=B.price(g,item).total,base=price(g,d.fee+tag)*(i===3?2:1);
+ return estimate(g,i,B.price(g,item).total,quality,taste)
+}
+// 没有现货时可用常价试算。只有 quote 和 order 接受鲜箱里的真鱼。
+function estimate(g,i,tag,quality,taste){
+ if(!valid(i,dishes)||!Number.isSafeInteger(tag)||tag<=0||![1,2,3].includes(quality))return null;
+ const d=dishes[i],base=price(g,d.fee+tag)*(i===3?2:1);
  const heat=(quality-1)*6,matched=d.fav===taste,flavor=matched?8:0;
  const earned=base+heat+flavor;
  return {tag,base,heat,matched,flavor,earned,quality,taste}
@@ -255,6 +260,6 @@ function read(v,g){
  return r
 }
 const api={M,crops,dishes,plans,prizes,tools,fresh,read,eligible,started,has,beds,holiday,season,rain,join,inspect,sow,water,harvest,buy,
- prepNote,restock,availableParts,craft,peak,note,score,aims,ready,promote,premium,price,priceParts,markup,festival,eventOn,extraTip,access,usable,quote,order,finish};
+ prepNote,restock,availableParts,craft,peak,note,score,aims,ready,promote,premium,price,priceParts,markup,festival,eventOn,extraTip,access,usable,estimate,quote,order,finish};
 if(node)module.exports=api;else root.TideRevival=api
 })(globalThis);

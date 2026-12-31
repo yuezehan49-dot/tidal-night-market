@@ -62,6 +62,17 @@ function open(g,ops,start='people'){
   show(p.code+'　·　'+nick(i),'book',detail+note+secret+gifts+bar(a('返回',leave,'blue'),a('上一位',()=>person((i+11)%12,leave),'blue'),a('下一位',()=>person((i+1)%12,leave),'blue')),leave)
  }
  function greet(i,again){
+  const q=F.greeting(g,i),day=g.day;
+  if(q){
+   ops.choice({who:q.who,text:q.text,aria:q.who+'的问候',back:again,
+    options:q.options.map(({label},index)=>({label,run:()=>{
+     const response=F.answer(g,i,day,index);
+     if(!response){again();return}
+     save('今天向'+nick(i)+'打了招呼','tap');
+     ops.voice(response,again)
+    }}))});
+   return
+  }
   const choices=N.sayings(g,i),line=choices.length?N.voice(g,i,choices[b.people[i].visits%choices.length]):null;
   if(!F.greet(g,i)){again();return}
   save('今天向'+nick(i)+'打了招呼','tap');

@@ -34,7 +34,11 @@ function open(g,ops,start='plan'){
  function join(){
   if(!Y.eligible(g))return;
   if(Y.join(g))save('开垦第一块菜地','stamp');
-  if(start==='prep')prep(back);else garden()
+  if(start==='prep')prep(back);
+  else if(start==='signature')detail(ops.slot,0,back);
+  else if(start==='celebrate')celebrate();
+  else if(start==='workshop')workshop();
+  else garden()
  }
  function gate(){
   const yes=Y.eligible(g);
@@ -115,7 +119,7 @@ function open(g,ops,start='plan'){
   }).join('');
   const repair=TideBonds.goal(g,'keeper').type==='repair';
   show('后院工作台','anchor',(repair?'<div class="rv-repair">'+row(icon('lamp'),'老罗的旧铜怀表','擦净表盘，把齿轮按回去。',a('修旧怀表',()=>visit('repair',workshop)))+rows+'</div>':rows+hint('净海每 2 件、深潜每 3 尾、菜地每 2 批各攒 1 零件。到 4 级可切换高端定价，再加一成。'))+
-   bar(a('返回',back,'blue'),a('查看计划',plan,'teal'),a(r.premium?'恢复常价':'高端定价',()=>{if(Y.premium(g))finish(r.premium?'启用高端定价':'恢复常价',workshop)},'gold',r.level<4)),plan,3)
+   bar(a('返回',back,'blue'),a('装备成长',()=>TideWorkbench.open(g,{...ops,back:workshop,plan}),'gold'),a('查看计划',plan,'teal'),a(r.premium?'恢复常价':'高端定价',()=>{if(Y.premium(g))finish(r.premium?'启用高端定价':'恢复常价',workshop)},'gold',r.level<4)),plan,3)
  }
  const herbs=i=>Y.dishes[i].need.map(id=>Y.crops[id].short).join('、');
  const fresh=i=>{
@@ -178,7 +182,8 @@ function open(g,ops,start='plan'){
     const showScene=q.i===3||q.i===4&&q.quality===3&&q.matched;
     const stars='★'.repeat(q.quality)+'☆'.repeat(3-q.quality);
     show('上桌　·　'+d.name,'dish'+d.kind,(d.fest?edge():'')+'<h3>'+stars+'　'+(q.matched?'正合口味':'下次记得口味')+'　+ '+q.earned+' 枚</h3>'+
-     '<p>菜价 '+q.base+'　火候 +'+q.heat+'　口味 +'+q.flavor+'<br>'+name(q.item)+' '+q.item.cm+' cm　·　'+herbs(q.i)+(d.need.length>1?' 各用一份':' 用一份')+'　·　鲜箱余 '+q.left+' 尾</p>'+
+     '<p>菜价 '+q.base+'　火候 +'+q.heat+'　口味 +'+q.flavor+'<br>'+name(q.item)+' '+q.item.cm+' cm　·　'+herbs(q.i)+(d.need.length>1?'各用一份':'用一份')+'　·　鲜箱余 '+q.left+' 尾</p>'+
+     '<div class="sl-buzz">'+d.guest+' · '+TideBuzz.review(d.name,q.quality,q.matched)+'</div>'+
      (q.reserved?hint('这份已上桌。招牌备菜单还剩 '+r.prep.length+' 份。'):'')+
      (q.favor?hint('海港万人迷　·　街坊送来 2 零件，每次满月一份。'):'')+
      (q.perfect?hint('评鉴满分！海王的珍珠换得 128 枚，另收 3 零件。每届只送一份。'):'')+
@@ -198,13 +203,16 @@ function open(g,ops,start='plan'){
     (done?a('重看',()=>festivalScene(k,celebrate),'blue'):'')+a(today?'备菜':'食材',()=>detail(k+3,0,celebrate),'teal'))
   }).join('');
   const note=active?'今晚已挂灯。两班共十二桌，熟客和双灶基础小费翻倍。':moon?'挂灯后再开灶。上第一道菜才推进到夜晚。':'每 7 天满月，两节同日可先后举办。';
-  show('夜市节庆　·　'+(Y.season(g)||'潮汐表'),'moon',events+hint(note)+
+  const fish=moon?bar(...(king?[14,23,15]:[14,23]).map(id=>
+   a('找'+B.list[id].name+(B.when(g,id)?' ›':' · 夜里'),()=>visit('fish',celebrate,id),'teal'))):'';
+  show('夜市节庆　·　'+(Y.season(g)||'潮汐表'),'moon',events+fish+hint(note)+
    bar(a('返回',back,'blue'),a('看潮',()=>visit('book',celebrate),'teal'),a('休息',()=>wake(celebrate),'blue'),
    active?a('游客双班',()=>visit('visitors',celebrate),'gold'):a(moon?'挂灯开席':'等满月',()=>{if(Y.festival(g))finish('夜市鱼灯已挂起',celebrate,'bell')},'gold',active||!moon)),plan,4)
  }
  if(!begun())gate();
  else if(start==='prep')prep(back,ops.slot);
  else if(start==='soup')detail(5,0,back);
+ else if(start==='signature')detail(ops.slot,0,back);
  else ({plan,garden,workshop,cook,celebrate}[start]||plan)()
 }
 root.TideRevivalUI={open}

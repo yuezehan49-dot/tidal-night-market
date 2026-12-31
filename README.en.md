@@ -14,13 +14,27 @@
 
 <a href="https://yuezehan49-dot.github.io/tidal-night-market/"><img width="100%" src="docs/screenshots/title.png" alt="Play Tidal Night Market, a seaside village at sunset"></a>
 
-[Day one](#first-day) · [Screenshots](#gallery) · [Controls and saves](#controls) · [Build and test](#build) · [Rights](#rights)
+[Market update](#market) · [Day one](#first-day) · [Screenshots](#gallery) · [Controls and saves](#controls) · [Build and test](#build) · [Rights](#rights)
 
 </div>
 
 Grandma’s roof leaks. Do you spend your first coins fixing the upstairs bedroom or lighting the stove downstairs? Once you serve your first plate of scallion fish, a turtle delivers a letter about an old underwater pipeline and a ship called the Rust Tide.
 
 **[Start a full game](https://yuezehan49-dot.github.io/tidal-night-market/)** to save progress in this browser. For a shorter visit, try [the evening stall](https://yuezehan49-dot.github.io/tidal-night-market/try.html#play=C03) or [the Rust Tide showdown](https://yuezehan49-dot.github.io/tidal-night-market/try.html#play=C07). Scene select has 90 temporary starting points and includes spoilers. It leaves your regular saves alone. **The game interface and dialogue are in Simplified Chinese.**
+
+<a id="market"></a>
+## Night at the market · v1.1.0
+
+**[Play the full moon market](https://yuezehan49-dot.github.io/tidal-night-market/try.html#play=H10)** · **[Try the workshop and the two festivals](https://yuezehan49-dot.github.io/tidal-night-market/try.html#play=H04)**
+
+1. In the full moon scene, choose **挂灯开席** (Light the lanterns), then **返回** (Back). Press E at your stall and open **口碑墙** (Review board). Compare all 12 dishes. Each row assumes three stars and a flavor match. It subtracts the fish’s sale price and replacement costs for spices. **估** marks an estimate when the fish is missing.
+2. Choose **街坊口碑 → 恢复常价** (Reputation → Standard pricing), then **招牌菜 → 月华金汤鱼面** (Signature dishes → Moonlight fish noodles). Pick **掌勺** (Cook), cut three times, lift the noodles in the green zone and choose **清淡** (Mild). The guest pays 608 coins. Selling that fish earns 154, and replacing the scallion costs 6, so cooking earns 448 more.
+3. In the two-festival scene, **工作台 → 装备成长** (Workbench → Upgrades) shows suits, air, fishing tools and storage. Tap a fish on the festival page to see its habitat. Back on shore, press **Shift+K**, choose **老摊主** (the vendor) and **问候** (Greet). Pick either reply. Each neighbor counts once a day.
+
+| Compare the fish and the dish | Serve a bowl under the lanterns |
+| --- | --- |
+| ![Signature dish margins at standard pricing](docs/screenshots/prices.png) | ![The lantern keeper pays 608 coins](docs/screenshots/moonlight.png) |
+| ![Gear and upgrade costs](docs/screenshots/workbench.png) | ![The vendor offers two dialogue choices](docs/screenshots/greeting.png) |
 
 <a id="first-day"></a>
 ## Day one · From your first catch to your first customer

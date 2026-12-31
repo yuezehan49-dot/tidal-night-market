@@ -862,7 +862,7 @@ function searchHelp(back=dismiss,state={query:'',group:0,id:''}){
    provision:()=>mode==='harbor'?provisionDesk(again):supplyDesk(again),
    upgrade:()=>gearPlan(goal,again),budget:()=>mode==='dive'?diveBudget(again,goal):quoteAtPier(goal),meet:()=>agenda('meet',0,again),
    evidence:()=>book('clues',again),recipe:()=>book('cook',again),ending:()=>book('ending',again),
-   street:()=>streetBook(again),visitors:()=>visitorBook(again),friends:()=>bondBook(again),renewal:()=>renewal(again),deep:()=>deepBook(again,goal||'book'),trade:()=>deepBook(again,'trade',/送礼/.test(state.query)?3:/降价/.test(state.query)?4:0),album:()=>book('album',again),portrait:()=>pierCam.open(g,again),fish:()=>schoolBook(0,dive.state.zone,again),
+   street:()=>streetBook(again),visitors:()=>visitorBook(again),friends:()=>bondBook(again),renewal:()=>goal==='buzz'?buzz(again,-1):renewal(again,goal||'plan'),deep:()=>deepBook(again,goal||'book'),trade:()=>deepBook(again,'trade',/送礼/.test(state.query)?3:/降价/.test(state.query)?4:0),album:()=>book('album',again),portrait:()=>pierCam.open(g,again),fish:()=>schoolBook(0,dive.state.zone,again),
    trace:()=>{TideDiveLog.watch(dive.state,dive.elapsed);showTrace(TideDiveLog.close(dive.state,'live'),dive.state.zone,again,'live','返回查找')},
    nav:()=>diveChart(again),clean:()=>salvageDesk(undefined,undefined,again),tactic:()=>tactic(boss.state.stage,again,'返回查找')
   };
@@ -1239,6 +1239,8 @@ function portUI(){
  const task=g.sold===1&&goal==='dive'&&E.overnight(g)?'明早再捕一尾，交鱼学菜':label;
  const day=g.period==='night'?'夜市':g.period==='dusk'?'黄昏':'白昼';
  const curPlaces=activePlaces(),zoneMeta=SP.transitionMeta(portZone);
+ const fair=TideRevival.eligible(g)&&TideRevival.season(g);
+ const fairSign=fair?'<button class="moon-fair" data-cmd="fair">'+icon('moon')+fair+'　'+(TideRevival.eventOn(g)?'去备菜':'看节庆')+' ›</button>':'';
  const edgeSign=portZone==='dock'
   ?'<button class="edge-link right" data-scene="market" title="前往潮汐夜市"><span>潮汐夜市</span> ›</button>'
   :'<button class="edge-link left" data-scene="dock" title="前往港湾码头">‹ <span>港湾码头</span></button>';
@@ -1251,7 +1253,7 @@ function portUI(){
    let name=placeName(k),py=a.y;
    html+='<button class="place '+(k===goal?'active':'')+(k===nearest?' near':'')+'" data-go="'+k+'" style="left:'+a.x/6.4+'%;top:'+py/3.6+'%">'+icon(a.icon)+name+'</button>';
   }
-  html+=edgeSign+sceneNavHTML(portZone)+
+  html+=fairSign+edgeSign+sceneNavHTML(portZone)+
    '<div class="dock compact-dock"><button class="hotkey" data-walk="-1" aria-label="向左走">'+icon('left')+'<span class="keys-only"> A</span></button>'+
    '<button class="action gold" data-cmd="use">'+key('E')+' '+(primary.label||placeName(primary.id))+'</button>'+
    '<button class="hotkey" data-walk="1" aria-label="向右走"><span class="keys-only">D </span>'+icon('right')+'</button></div>';
@@ -1263,7 +1265,7 @@ function portUI(){
   let name=placeName(k),py=a.y;
   html+='<button class="place '+(k===goal?'active':'')+'" data-go="'+k+'" style="left:'+a.x/6.4+'%;top:'+py/3.6+'%">'+icon(a.icon)+name+'</button>';
  }
- html+=edgeSign+sceneNavHTML(portZone)+
+ html+=fairSign+edgeSign+sceneNavHTML(portZone)+
  '<div class="dock"><button class="hotkey" data-walk="-1" aria-label="向左走">'+icon('left')+'<span class="keys-only"> A</span></button>'+
  '<button class="action gold" data-cmd="use">'+key('E')+' '+(primary.label||placeName(primary.id))+'</button>'+
  '<button class="hotkey" data-walk="1" aria-label="向右走"><span class="keys-only">D </span>'+icon('right')+'</button></div>'+
@@ -2464,7 +2466,7 @@ function bondBook(back=dismiss,start='people'){
   const jump={story:()=>journey(ch(),again),loft:()=>loft(false,again),ship:()=>go('ship'),chef:()=>go('chef'),chat:()=>neighbors('here',again)};
   (jump[what]||again)()
  };
- TideBondUI.open(g,{action,actLine,icon,hint,panel,player:p=>{modalPlayer=p},rest,visit,waters,sfx,
+ TideBondUI.open(g,{choice:sayChoice,action,actLine,icon,hint,panel,player:p=>{modalPlayer=p},rest,visit,waters,sfx,
   save:(s,tone)=>{P.log(g,s);dirty();save();sfx(tone)},tell:toast,relaxed:prefs.relaxed,steady:prefs.steady,
   night:again=>{const delivery=P.evening(g,'night');dirty();save();sfx('wave');again();if(delivery)toast('阿涛送来三尾鱼，已放进家中鱼篓。')},
   voice:(line,next)=>{dismiss();say([line],next)},
@@ -2505,7 +2507,7 @@ function renewal(back=dismiss,start='plan',slot=-1){
   const jump={story:()=>journey(ch(),again),loft:()=>loft(false,again),rush:()=>rushIntro(again),visitors:()=>visitorBook(again),people:()=>bondBook(again,'stories'),repair:()=>bondBook(again,'repair'),keeper:()=>bondBook(again,'keeper')};
   (jump[what]||again)()
  };
- TideRevivalUI.open(g,{action,actLine,icon,hint,panel,slot,player:p=>{modalPlayer=p},rest,visit,
+ TideRevivalUI.open(g,{confirm:confirmDialog,action,actLine,icon,hint,panel,slot,player:p=>{modalPlayer=p},rest,visit,
   save:(s,tone)=>{P.log(g,s);dirty();save();sfx(tone)},tell:toast,kitchen:runKitchen,steady:prefs.steady,
   say:(event,id,next)=>{dismiss();say(event.lines.map(([n,line],i)=>[n,line,id,i]),next)},back},start)
 }
@@ -3990,6 +3992,11 @@ function stallTakings(days,back){
  const extra=days.length>1?bars:'<div class="ss-first">'+icon('dish0')+'<span>划三刀，等指针进绿区<br>调味时看客人的话</span></div>';
  return '<div class="ss-space"><div class="ss-slip">'+header+'<div class="ss-graph">'+extra+'</div><div class="ss-label">家常和招牌菜　·　小费另计</div></div></div>'
 }
+function buzz(back,fish){
+ TideBuzz.open(g,{action,actLine,panel,icon,back,fish,plan:()=>renewal(back),
+  save:msg=>{P.log(g,msg);dirty();save();sfx('coin')},
+  recipe:(special,row,again)=>special?renewal(again,'signature',row.i):recipePage(row.i,again,row.fish,false,true)})
+}
 function stall(preferred=-1,focus=-1){
  const {dishes,wanted,current,held,guest,soup}=TideCookbook.board(g,preferred);
  const again=()=>stall(wanted);
@@ -4023,7 +4030,7 @@ function stall(preferred=-1,focus=-1){
  desk+=crewPickup(again);
  if(P.roofOrder(g)?.ready)desk+=roofRow(again);
  desk+=sideHere('shop',again);
- const extras=g.served?[action('招牌菜 R',()=>renewal(again,'cook'),'gold ss-recipe'),action('布置 V',()=>furnish(again),'teal ss-decor')]:[];
+ const extras=g.served?[action('口碑墙',()=>buzz(again,wanted),'gold ss-buzz'),action('招牌菜 R',()=>renewal(again,'cook'),'gold ss-recipe'),action('布置 V',()=>furnish(again),'teal ss-decor')]:[];
  if(!sum())extras.push(action('去面摊',()=>go('chef'),'blue'));
  if(g.sold>=2)extras.push(action('清单 O',()=>agenda('now',0,again),'teal ss-agenda'));
  const footer=actLine(...extras,action('下海备货',()=>go('dive'),'blue'),action('去老屋休息',()=>go('house'),'blue'),action('收摊',dismiss,'teal'));
@@ -4116,8 +4123,8 @@ function orderDish(i,gift=false,job='',dailyOrder=false,booking=null,returnToBoo
     }
     const booked=result.booked?'<p class="reg-note">'+icon('book')+' '+name+'明晚点了 '+bookingLabel(result.booked)+'</p>':'';
     const slip=TideMealReceipt.single(result,{dish:i,fish:used,client:name});
-    const review=i===5&&!booking?(taste==='spicy'?'这下可睡不着了！':'下回我得自己带辣椒。'):result.matched?(quality===3?'这口味、这火候，明晚还来！':'就想吃这一口。'):(fav==='light'?'嚯，够辣！下回给我做清淡点。':'下回多放辣，明儿再来试试。');
-    const show=()=>panel('上菜 · '+P.food[i],'dish'+i,row('dish'+i,'<span class="stars">'+'★'.repeat(quality)+'☆'.repeat(3-quality)+'</span>　'+(taste==='light'?'清淡':'香辣'),name+' · '+review)+
+    const review=TideBuzz.review(P.food[i],quality,result.matched);
+    const show=()=>panel('上菜 · '+P.food[i],'dish'+i,row('dish'+i,'<span class="stars">'+'★'.repeat(quality)+'☆'.repeat(3-quality)+'</span>　'+(taste==='light'?'清淡':'香辣'),name+' · '+review)+(result.matched?'':hint(fav==='light'?'下回记得做清淡。':'下次请多放辣。'))+
     '<p>'+TideMealReceipt.explain(result.quote)+(booking?'　赏钱 +'+result.tip:'')+'</p>'+booked+stockReceipt(result)+receiptHeading('收款 '+result.earned+' 枚　·　余鱼 '+sum()+' 尾',slip,show)+
     actLine(action(first||firstSoup?'继续':booking?(booking.fromPier?'看看其他人':booking.fromList?'返回清单':booking.fromFish?'返回分鱼明细':'回熟客簿'):'接下一单',next),...(!first&&!firstSoup?[action('收摊',dismiss,'teal')]:[])),first||firstSoup?next:dismiss);
     show()
@@ -5348,6 +5355,7 @@ function cmd(k){
  case 'help':help();break;
  case 'gohome':returnHomeFromAny();break;
  case 'drawer':openDrawer();break;
+ case 'fair':renewal(dismiss,'celebrate');break;
  case 'chart':chart();break;
  case 'dockmenu':dockMenu();break;
  case 'netGlance':catchPreview();break;

@@ -14,13 +14,27 @@
 
 <a href="https://yuezehan49-dot.github.io/tidal-night-market/"><img width="100%" src="docs/screenshots/title.png" alt="霞光下的海港与依山而建的夜市，点击进入游戏"></a>
 
-[第一天](#first-day) · [实机画面](#gallery) · [操作与存档](#controls) · [运行和测试](#build) · [许可](#rights)
+[夜市新玩法](#market) · [第一天](#first-day) · [实机画面](#gallery) · [操作与存档](#controls) · [运行和测试](#build) · [许可](#rights)
 
 </div>
 
 奶奶的老屋漏雨了。你可以先把二楼的屋顶补好，也可以把攒下的钱拿去修一楼的灶。等红棚下第一盘葱香煎鱼上桌，海龟邮差又捎来一封信，指向海底的旧管线和一艘叫「锈潮号」的船。
 
 **[从头开始](https://yuezehan49-dot.github.io/tidal-night-market/)** 会在当前浏览器保存进度。只想先试一段，可以直接去 [红棚晚市](https://yuezehan49-dot.github.io/tidal-night-market/try.html#play=C03) 或 [锈潮号终战](https://yuezehan49-dot.github.io/tidal-night-market/try.html#play=C07)。分章试玩有 90 个临时起点，含后期剧透，独立于正式存档。游戏界面与对白为简体中文。
+
+<a id="market"></a>
+## 夜市新玩法 · v1.1.0
+
+**[试玩满月晚市](https://yuezehan49-dot.github.io/tidal-night-market/try.html#play=H10)** · **[试玩双节与工作台](https://yuezehan49-dot.github.io/tidal-night-market/try.html#play=H04)**
+
+1. 在满月晚市点 **挂灯开席 → 返回**。按 E 进入自家摊位，点 **口碑墙** 比较 12 道菜。每行按一份三星合口的菜试算，扣掉直接卖鱼的收入和香料补货价。「估」表示缺货，暂按参考鱼价计算。
+2. 选 **街坊口碑 → 恢复常价**，再点 **招牌菜 → 月华金汤鱼面 → 掌勺**。切三刀，指针进绿框时捞面，选 **清淡**。放灯人会付 608 枚。扣掉鱼价 154 枚、小葱 6 枚，这碗面比直接卖鱼多赚 448 枚。
+3. 在双节场景点 **工作台 → 装备成长**，可查看潜水服、气瓶、渔具和鱼篓的升级条件。节庆页点鱼名可看水层。回到岸边按 **Shift+K**，选 **老摊主 → 问候**，试试夸师父或向他下战书。每位街坊每天只计一次。
+
+| 比比做菜和卖鱼哪个划算 | 看放灯人给这碗面的短评 |
+| --- | --- |
+| ![招牌菜常价与单份差额](docs/screenshots/prices.png) | ![月华金汤鱼面三星合口，实收 608 枚](docs/screenshots/moonlight.png) |
+| ![工作台查看潜水服的升级条件](docs/screenshots/workbench.png) | ![跟老摊主问好时有两种答法](docs/screenshots/greeting.png) |
 
 <a id="first-day"></a>
 ## 第一天 · 从一尾鱼到第一桌菜

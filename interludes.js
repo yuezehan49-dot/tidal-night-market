@@ -85,7 +85,7 @@ function scene(g,n){
    line=line.replace('明晚要是','要是')
   }else if(n===3){
    if(i<2&&v==='echo'||i===1&&!v.startsWith('cat')||i>1&&['net','cat'].includes(v))return;
-   line=line.replace('第 2 章','').replace('明天这趟','这趟')
+   line=line.replace('阿海的螺旋桨','阿海的货船螺旋桨').replace('明天这趟','这趟')
   }else if(n===5){
    // 最后拼桌留给入席时的玩家操作。
    if(i===0)line=line.replace('晒干拼好了','晒干了');

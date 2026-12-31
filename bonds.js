@@ -43,6 +43,21 @@ function level(g,i){
  if(line?.done)return 5;
  return Math.min(5,1+Math.floor(points(r)/2))
 }
+// 先选回复再记问候，离开选择页不会用掉今天的机会。
+function greeting(g,i){
+ if(!met(g,i)||!offers[i]||g.bonds.people[i].seen===g.day)return null;
+ const who=N.neighbors[i][0],lines=node?require('./stallLines'):root.TideStallLines;
+ const pair=lines.greet[i===3?'阿海':who];
+ if(!pair)return null;
+ const [text,options]=pair;
+ return {who,text,options:options.map(([label,name,reply])=>({label,name,reply}))}
+}
+function answer(g,i,day,index){
+ if(g.day!==day||![0,1].includes(index))return null;
+ const selected=greeting(g,i)?.options[index];
+ if(!selected||!greet(g,i))return null;
+ return [selected.name,selected.reply,'街坊问候'+i,index]
+}
 function greet(g,i){
  if(!met(g,i)||!offers[i])return false;
  const c=g.bonds.people[i];if(c.seen===g.day)return false;
@@ -195,6 +210,6 @@ function read(v,g){
   hist.reduce((s,r)=>s+r.money.gratitude,0)>(b.case.done?180:0))bad();
  return b
 }
-const api={keys,jobs,people,scripts,portraits,fresh,done,met,count,level,greet,presents,gifts,give,medals,post,goal,briefing,advance,found,fix,available,tipChance,bonus,read};
+const api={keys,jobs,people,scripts,portraits,fresh,done,met,count,level,greet,greeting,answer,presents,gifts,give,medals,post,goal,briefing,advance,found,fix,available,tipChance,bonus,read};
 if(node)module.exports=api;else root.TideBonds=api
 })(globalThis);

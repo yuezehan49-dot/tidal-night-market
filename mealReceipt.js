@@ -82,6 +82,7 @@ function show(data,ops,back,index=0,grouped=false){
   '<div class="sl-heading">'+icon(index?'dish'+m.dish:'coin')+'<strong>'+title+'</strong><small>'+stars+'</small></div>'+
   '<section><div>'+costs+'</div><div>'+(extras||'<em>'+guide+'</em>')+'</div></section>'+
   '<footer><span>'+margin(m)+'</span><strong>'+(preview?'预计':'实收')+' '+m.amount+' 枚</strong></footer></div>'+
+  (index&&!preview&&many?'<div class="sl-buzz">'+root.TideBuzz.review(P.food[m.dish],m.quality,m.matched)+'</div>':'')+
   '<div class="actions">'+action(grouped?'按菜钱看':'按账本看',()=>page(index,!grouped),'teal')+action(preview?'回试做结果':'返回结算',back,'blue')+'</div></div>';
  panel(preview?'掌勺试算 · 未入账':'掌勺小票 · '+(grouped?'账本分类':'收入明细'),'coin',body,back,true);
  document.querySelectorAll('#meal-slip .sl-tab').forEach((b,i)=>{
