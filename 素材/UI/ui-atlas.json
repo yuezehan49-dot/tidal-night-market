@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "game": "潮汐夜市",
+    "pixelScale": 2,
+    "format": "RGBA8888"
+  },
+  "sheets": {
+    "dialog-box-9slice.png": {
+      "width": 384,
+      "height": 128,
+      "nineSlice": {
+        "left": 24,
+        "right": 24,
+        "top": 28,
+        "bottom": 20
+      },
+      "nameplateRect": [
+        24,
+        0,
+        114,
+        24
+      ]
+    },
+    "buttons-sheet.png": {
+      "width": 512,
+      "height": 256,
+      "frames": {
+        "btn_normal": [
+          16,
+          16,
+          224,
+          56
+        ],
+        "btn_hover": [
+          264,
+          16,
+          224,
+          56
+        ],
+        "btn_pressed": [
+          16,
+          88,
+          224,
+          56
+        ],
+        "btn_disabled": [
+          264,
+          88,
+          224,
+          56
+        ],
+        "key_E": [
+          16,
+          172,
+          44,
+          48
+        ],
+        "key_Q": [
+          76,
+          172,
+          44,
+          48
+        ],
+        "key_R": [
+          136,
+          172,
+          44,
+          48
+        ],
+        "key_SPACE": [
+          196,
+          172,
+          124,
+          48
+        ],
+        "seal_badge": [
+          360,
+          164,
+          92,
+          84
+        ]
+      }
+    },
+    "hud-bars.png": {
+      "width": 512,
+      "height": 256,
+      "frames": {
+        "oxygen_bar": [
+          16,
+          16,
+          322,
+          42
+        ],
+        "boss_hp_bar": [
+          16,
+          76,
+          410,
+          42
+        ],
+        "cooking_gauge": [
+          16,
+          136,
+          362,
+          50
+        ],
+        "coin_panel": [
+          352,
+          16,
+          146,
+          46
+        ]
+      }
+    },
+    "icons-weapons.png": {
+      "width": 256,
+      "height": 64,
+      "tileWidth": 64,
+      "tileHeight": 64,
+      "icons": [
+        "渔网",
+        "鱼叉",
+        "声波炮",
+        "潮汐之心"
+      ]
+    },
+    "icons-items-dishes.png": {
+      "width": 256,
+      "height": 128,
+      "tileWidth": 64,
+      "tileHeight": 64,
+      "icons": [
+        "旧铜钥匙",
+        "缺口蓝边碗",
+        "锈红网扣",
+        "铜板",
+        "葱香煎鱼",
+        "姜汁鱼饭",
+        "墨汁面",
+        "怪味汤"
+      ]
+    },
+    "chapter-banner-frame.png": {
+      "width": 512,
+      "height": 96
+    }
+  }
+}

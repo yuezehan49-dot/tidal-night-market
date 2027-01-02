@@ -1,0 +1,303 @@
+{
+  "version": "P1-1-v1",
+  "cellSize": [
+    256,
+    256
+  ],
+  "atlas": "expressions-atlas.png",
+  "emotions": {
+    "happy": "笑",
+    "surprised": "惊",
+    "angry": "怒"
+  },
+  "characters": {
+    "hero": {
+      "name": "主角",
+      "basePortrait": "素材/立绘/主角-橘红头巾.png",
+      "expressions": {
+        "happy": {
+          "label": "笑",
+          "file": "素材/立绘/表情差分/hero-happy.png",
+          "atlasRect": [
+            0,
+            0,
+            256,
+            256
+          ]
+        },
+        "surprised": {
+          "label": "惊",
+          "file": "素材/立绘/表情差分/hero-surprised.png",
+          "atlasRect": [
+            256,
+            0,
+            256,
+            256
+          ]
+        },
+        "angry": {
+          "label": "怒",
+          "file": "素材/立绘/表情差分/hero-angry.png",
+          "atlasRect": [
+            512,
+            0,
+            256,
+            256
+          ]
+        }
+      }
+    },
+    "vendor": {
+      "name": "老摊主",
+      "basePortrait": "素材/立绘/老摊主.png",
+      "expressions": {
+        "happy": {
+          "label": "笑",
+          "file": "素材/立绘/表情差分/vendor-happy.png",
+          "atlasRect": [
+            0,
+            256,
+            256,
+            256
+          ]
+        },
+        "surprised": {
+          "label": "惊",
+          "file": "素材/立绘/表情差分/vendor-surprised.png",
+          "atlasRect": [
+            256,
+            256,
+            256,
+            256
+          ]
+        },
+        "angry": {
+          "label": "怒",
+          "file": "素材/立绘/表情差分/vendor-angry.png",
+          "atlasRect": [
+            512,
+            256,
+            256,
+            256
+          ]
+        }
+      }
+    },
+    "keeper": {
+      "name": "守灯人",
+      "basePortrait": "素材/立绘/守灯人与橘猫阿葱.png",
+      "expressions": {
+        "happy": {
+          "label": "笑",
+          "file": "素材/立绘/表情差分/keeper-happy.png",
+          "atlasRect": [
+            0,
+            512,
+            256,
+            256
+          ]
+        },
+        "surprised": {
+          "label": "惊",
+          "file": "素材/立绘/表情差分/keeper-surprised.png",
+          "atlasRect": [
+            256,
+            512,
+            256,
+            256
+          ]
+        },
+        "angry": {
+          "label": "怒",
+          "file": "素材/立绘/表情差分/keeper-angry.png",
+          "atlasRect": [
+            512,
+            512,
+            256,
+            256
+          ]
+        }
+      }
+    },
+    "qian": {
+      "name": "钱万顺",
+      "basePortrait": "素材/立绘/清运老板-钱万顺.png",
+      "expressions": {
+        "happy": {
+          "label": "笑",
+          "file": "素材/立绘/表情差分/qian-happy.png",
+          "atlasRect": [
+            0,
+            768,
+            256,
+            256
+          ]
+        },
+        "surprised": {
+          "label": "惊",
+          "file": "素材/立绘/表情差分/qian-surprised.png",
+          "atlasRect": [
+            256,
+            768,
+            256,
+            256
+          ]
+        },
+        "angry": {
+          "label": "怒",
+          "file": "素材/立绘/表情差分/qian-angry.png",
+          "atlasRect": [
+            512,
+            768,
+            256,
+            256
+          ]
+        }
+      }
+    },
+    "ahhai": {
+      "name": "阿海",
+      "basePortrait": "素材/立绘/船工父子.png",
+      "expressions": {
+        "happy": {
+          "label": "笑",
+          "file": "素材/立绘/表情差分/ahhai-happy.png",
+          "atlasRect": [
+            768,
+            0,
+            256,
+            256
+          ]
+        },
+        "surprised": {
+          "label": "惊",
+          "file": "素材/立绘/表情差分/ahhai-surprised.png",
+          "atlasRect": [
+            1024,
+            0,
+            256,
+            256
+          ]
+        },
+        "angry": {
+          "label": "怒",
+          "file": "素材/立绘/表情差分/ahhai-angry.png",
+          "atlasRect": [
+            1280,
+            0,
+            256,
+            256
+          ]
+        }
+      }
+    },
+    "seaking": {
+      "name": "海王",
+      "basePortrait": "素材/立绘/海王与海龟邮差.png",
+      "expressions": {
+        "happy": {
+          "label": "笑",
+          "file": "素材/立绘/表情差分/seaking-happy.png",
+          "atlasRect": [
+            768,
+            256,
+            256,
+            256
+          ]
+        },
+        "surprised": {
+          "label": "惊",
+          "file": "素材/立绘/表情差分/seaking-surprised.png",
+          "atlasRect": [
+            1024,
+            256,
+            256,
+            256
+          ]
+        },
+        "angry": {
+          "label": "怒",
+          "file": "素材/立绘/表情差分/seaking-angry.png",
+          "atlasRect": [
+            1280,
+            256,
+            256,
+            256
+          ]
+        }
+      }
+    },
+    "turtle": {
+      "name": "海龟邮差",
+      "basePortrait": "素材/立绘/海王与海龟邮差.png",
+      "expressions": {
+        "happy": {
+          "label": "笑",
+          "file": "素材/立绘/表情差分/turtle-happy.png",
+          "atlasRect": [
+            768,
+            512,
+            256,
+            256
+          ]
+        },
+        "surprised": {
+          "label": "惊",
+          "file": "素材/立绘/表情差分/turtle-surprised.png",
+          "atlasRect": [
+            1024,
+            512,
+            256,
+            256
+          ]
+        },
+        "angry": {
+          "label": "怒",
+          "file": "素材/立绘/表情差分/turtle-angry.png",
+          "atlasRect": [
+            1280,
+            512,
+            256,
+            256
+          ]
+        }
+      }
+    },
+    "acong": {
+      "name": "阿葱",
+      "basePortrait": "素材/立绘/守灯人与橘猫阿葱.png",
+      "expressions": {
+        "happy": {
+          "label": "笑",
+          "file": "素材/立绘/表情差分/acong-happy.png",
+          "atlasRect": [
+            768,
+            768,
+            256,
+            256
+          ]
+        },
+        "surprised": {
+          "label": "惊",
+          "file": "素材/立绘/表情差分/acong-surprised.png",
+          "atlasRect": [
+            1024,
+            768,
+            256,
+            256
+          ]
+        },
+        "angry": {
+          "label": "怒",
+          "file": "素材/立绘/表情差分/acong-angry.png",
+          "atlasRect": [
+            1280,
+            768,
+            256,
+            256
+          ]
+        }
+      }
+    }
+  }
+}

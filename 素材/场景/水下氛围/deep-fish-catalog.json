@@ -1,0 +1,157 @@
+{
+  "sheet": "deep-fish-biolum-sheet.png",
+  "sheetSize": [
+    512,
+    256
+  ],
+  "cellSize": [
+    128,
+    128
+  ],
+  "species": [
+    {
+      "marineId": 26,
+      "key": "angler",
+      "name": "灯笼鮟鱇",
+      "layer": 3,
+      "glow": "#FFE870",
+      "file": "deep-fish/26-angler.png",
+      "sheetRect": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "spriteSize": [
+        116,
+        71
+      ]
+    },
+    {
+      "marineId": 32,
+      "key": "moon",
+      "name": "月光鱿",
+      "layer": 2,
+      "glow": "#E5B4FF",
+      "file": "deep-fish/32-moon.png",
+      "sheetRect": [
+        128,
+        0,
+        128,
+        128
+      ],
+      "spriteSize": [
+        116,
+        104
+      ]
+    },
+    {
+      "marineId": 33,
+      "key": "lamp",
+      "name": "金灯鱼",
+      "layer": 2,
+      "glow": "#FFD859",
+      "file": "deep-fish/33-lamp.png",
+      "sheetRect": [
+        256,
+        0,
+        128,
+        128
+      ],
+      "spriteSize": [
+        116,
+        76
+      ]
+    },
+    {
+      "marineId": 28,
+      "key": "oarfish",
+      "name": "深渊皇带鱼",
+      "layer": 3,
+      "glow": "#FF6A3D",
+      "file": "deep-fish/28-oarfish.png",
+      "sheetRect": [
+        384,
+        0,
+        128,
+        128
+      ],
+      "spriteSize": [
+        116,
+        102
+      ]
+    },
+    {
+      "marineId": 30,
+      "key": "ray",
+      "name": "星斑魔鬼鱼",
+      "layer": 3,
+      "glow": "#66F8FF",
+      "file": "deep-fish/30-ray.png",
+      "sheetRect": [
+        0,
+        128,
+        128,
+        128
+      ],
+      "spriteSize": [
+        116,
+        85
+      ]
+    },
+    {
+      "marineId": 29,
+      "key": "horse",
+      "name": "霓虹海马",
+      "layer": 1,
+      "glow": "#FF78E2",
+      "file": "deep-fish/29-horse.png",
+      "sheetRect": [
+        128,
+        128,
+        128,
+        128
+      ],
+      "spriteSize": [
+        70,
+        116
+      ]
+    },
+    {
+      "marineId": 24,
+      "key": "ghost",
+      "name": "幽灵鳗",
+      "layer": 2,
+      "glow": "#62F2FF",
+      "file": "deep-fish/24-ghost.png",
+      "sheetRect": [
+        256,
+        128,
+        128,
+        128
+      ],
+      "spriteSize": [
+        116,
+        81
+      ]
+    },
+    {
+      "marineId": 31,
+      "key": "dragon",
+      "name": "翡翠龙鱼",
+      "layer": 3,
+      "glow": "#5BFFCC",
+      "file": "deep-fish/31-dragon.png",
+      "sheetRect": [
+        384,
+        128,
+        128,
+        128
+      ],
+      "spriteSize": [
+        116,
+        92
+      ]
+    }
+  ]
+}
