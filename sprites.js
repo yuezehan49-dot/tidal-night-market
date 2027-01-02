@@ -488,96 +488,11 @@
     });
   }
 
+  const marine=typeof module!=='undefined'?require('./marine'):window.TideMarine;
   function fish(ctx,id,x,y,dir=1,t=0,scale=1) {
-    id=Number(id);
-    if(!Number.isInteger(id) || id<0 || id>3) id=0;
-    const phase=tick(t,9,8);
-    const wave=[0,-1,-1,0,0,1,1,0][phase];
-    const wide=[0,1,2,1,0,1,2,1][phase];
-    stamp(ctx,'f'+id+phase,x,y,dir,scale,r=>{
-      if(id===0) {
-        // Silver shad. A cold back, white belly and a broken gold lateral line.
-        r(-12+wide,-4+wave,'lH','JllH','.JllH','..JHHJj','...JJHHl','..JlHlJ','.JllH','JllH','lH');
-        r(-3,-6,'..lH','..lHH','.JlllH','JHHHHHH');
-        r(-7,-4,
-          '......JHHHHHJ',
-          '....HHlllllllHH',
-          '..JlLaLWLlLlLlHl',
-          '.HllTllHllHlHLYW#',
-          'JHlllYyYyyyYlW##W',
-          '.lLWLLLHHlLWLgggLW',
-          '..gWWggllWWWWWgg',
-          '...GGgWWWWWWWGg',
-          '......GGggggG');
-        r(-2,-1+wave,'JHlH','JHllL','..HH');
-        r(-4,4,'GH','JH');
-      } else if (id===1) {
-        // Tangerine bream. Bright scales, comb-like dorsal fin.
-        r(-14+wide,-5+wave,
-          'oO','ROYOO','.RoOYOC','..RoOoR','...RoOOR','....RooRR',
-          '...RoOoR','..RoOoR','.RoOOC','RoOO','oO');
-        r(-6,-8,'....o..Oo','..o.Oo.OOoo.R','.RoOOoOOOooRoR','RooooooooooooRR');
-        r(-5,4,'RooooORRo','RoOoRRRo','RooR','.R');
-        r(-9,-6,
-          '......RrooooRo',
-          '....RoOOYooYYOoR',
-          '...oOYOYOYOOoOoOR',
-          '..oOOYrOOYrrOOYOkO',
-          '.oOOoOYkoOOoOYkOOOYO',
-          'ooOYoOOoOYOoYOOYW#yO',
-          'RoOooROOYYOkwOOW##yO',
-          '.RoOOroOOoOkkyOrOOOkW',
-          '..RRookOkkywkkOrOkky',
-          '...RrrkwwwwwwwkOkwk',
-          '....urkkwwWWWwwwkr',
-          '......uskkkkkkks');
-        r(-3,-1+wave,'..RoO','RoOYY','RoOO','.RR');
-      } else if (id===2) {
-        // Moon squid. Loose tentacles stream behind the body.
-        r(-14,-6+wave,'Pp','..PPp','....qPPPp','.......PpPp');
-        r(-12,-2-wave,'..PPqqPpPP','PqPPppIp');
-        r(-14,2+wave,'.....pPPPpp','...qPPp','..Pp','qP');
-        r(-10,4-wave,'....PpPp','..Ppp','PPp');
-        r(-7,-7,
-          '.....pPp',
-          '..pPPqqqPp',
-          '.pPqPpppPqPpp',
-          '.PppPqqqWqqqqPp',
-          'pPqqqWqPqqqWqqPpp',
-          'pWWqPqqqqPqqPqPqPp',
-          'P##WqPPPPqPqPqPPppP',
-          'P##WqpppPpPPPPppPIp',
-          'pWWqpPPpppPpppIpI',
-          'IpPqppppppIpppI',
-          '.IppPpIIIIpPI',
-          '..IpPPPPppp',
-          '....pPpII',
-          '......I');
-        r(-5,4+wave,'PPPpp','..Pp');
-      } else {
-        // Gold lanternfish. The lure is part of the silhouette, never a HUD marker.
-        const glowBulb=phase%4<2;
-        r(-14+wide,-4+wave,'Y','yYC','YyYC','..YYYCC','...OYOOO','..YYYCC','YyYC','yYC','Y');
-        r(-6,-6,'..OyYCYC','.OYOYoYOYC','OYOYOOOCOO');
-        r(-4,4,'OYoYOYO','YoYOY','OCY');
-        r(-9,-5,
-          '.......COOOOOC',
-          '.....OYYyYYYYYO',
-          '...OYYywYyYyyYyO',
-          '..YYwwYYCCYOYYYyY',
-          '.CYYYOYOOYOYYYyWWW',
-          'OYYCCOBBYOOOYYW##W',
-          'COYyYyOOYOYOOYW##yC',
-          '.OYYOCCOYYyYYYOYyYCY',
-          '..COYYyyyyywwYYCCYO',
-          '....COyywwwwwYYOOO',
-          '......COYYYYyyOOC',
-          '........COOOOOC');
-        if(glowBulb)r(-4,-2,'yW','.y');
-        r(-3,-1+wave,'..YO','YYyY','OYyY','COO');
-        r(2,-9,'...YYYYYY','..YC.....Y','.YO......YO',glowBulb?'CO......WWyY':'CO......yWyY',glowBulb?'........yWyO':'........YyyO','.........OC');
-      }
-    });
+    // 订单、料理和背包保留原有图标占位，水下实物用完整大小。
+    const model=marine.common[Number(id)]??0;
+    marine.draw(ctx,model,x,y,dir,t,scale*.71)
   }
 
   // 14×14 interiors, plus a one-pixel border. A common foot on the

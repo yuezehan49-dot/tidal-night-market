@@ -1,6 +1,7 @@
 /* 本次下潜的回港结算。正常返港和意外关页共用同一份结算，演算结果不改变仍在海里的玩家。 */
 ((root)=>{
 'use strict';
+const Run=typeof module!=='undefined'?require('./tideRun.js'):root.TideRun;
 const diveLog=typeof module!=='undefined'?require('./diveLog.js'):root.TideDiveLog;
 const coast=typeof module!=='undefined'?require('./coast.js'):root.TideCoast;
 const lens=typeof module!=='undefined'?require('./lens.js'):root.TideLens;
@@ -18,14 +19,14 @@ function receive(g,s,key){
  return true
 }
 function gains(base,g,s){
- return !!s.side||s.photoChanges>0||Object.keys(g.neighbors?.choices||{}).some(k=>!base.neighbors?.choices[k])||P.total(s.bag)>0||s.trash>0||s.xp>base.xp||s.cargo?.length>0||
+ return !!s.run&&(s.run.earned.samples.some(Boolean)||Run.band(s.maxDepth)>Run.band(base.coast[s.zone].maxDepth))||!!s.side||s.photoChanges>0||Object.keys(g.neighbors?.choices||{}).some(k=>!base.neighbors?.choices[k])||P.total(s.bag)>0||s.trash>0||s.xp>base.xp||s.cargo?.length>0||
   s.zone==='D'&&((s.chest&&!base.chest)||s.found||s.elite||s.boss)||
   !base.trial&&g.heart&&s.pulses>0||
   ['king','letter','buckle'].some(k=>!base[k]&&g[k])
 }
 // 只在实际收获变化、收信、对白结束或明确暂停时写入临时副本。
 function stamp(g,s){
- return [s.zone,s.photoChanges,...s.bag,s.trash,s.xp,s.chest,s.found,s.elite,s.boss,s.pulses>0,
+ return [s.zone,s.run?Run.value(s.run.earned):0,Run.band(s.maxDepth||0),s.photoChanges,...s.bag,s.trash,s.xp,s.chest,s.found,s.elite,s.boss,s.pulses>0,
   s.cargo?.length,s.openStory,s.openPage,s.side?.id,s.side?.part,s.side?.page,Object.keys(g.neighbors?.choices||{}).length,g.king,g.letter,g.buckle,g.said.length].join('|')
 }
 // 旧档若停在读信或管口展示中途，只在原片段末尾补验图，保留开头的页码和顺序。
@@ -68,6 +69,7 @@ function prepare(g,d,brief,words,interrupted='',reason='pending'){
  }
  P.log(next,'带回 '+unit+' 尾鱼，回收 '+s.trash+' 件垃圾');
  const rewards=[...new Set((s.clues||[]).filter(k=>Object.hasOwn(clues,k)&&g[k]).map(k=>clues[k])),...deliveries.map(id=>V.entries[id].title+' · 可交付'),!g.chest&&s.chest?'墨汁面图纸':'',s.found?'旧鱼灯':'',s.elite?'解救刺豚':'',s.boss?'解救巨鱼':'',trial?'潮汐之心试用':''].filter(Boolean);
+ if(s.run)rewards.push(...Run.summary(g,next,s));
  if(s.photoChanges)rewards.push('海底相册 · 本趟留存 '+s.photoSlots.filter(Boolean).length+' 张');
  const crewArrival=next.crewCount>g.crewCount;
  return {next:P.readProgress(next),logged,scenes,trial,crewArrival,crewFish:crewArrival?P.crewManifest(g):null,repaired,deliveries,unit,rewards}
@@ -88,6 +90,8 @@ function onward({scenes,trial,deliveries},goHome,said,words){
 function describe(base,next){
  const items=[];
  const shots=lens.delta(base,next);
+ if(next.coins>base.coins)items.push('本趟海货与巧捕 +'+(next.coins-base.coins)+' 枚');
+ for(const zone of ['D','B','C'])if(Run.band(next.coast[zone].maxDepth)>Run.band(base.coast[zone].maxDepth))items.push('新下潜索 · '+Run.layers[Run.band(next.coast[zone].maxDepth)].name);
  if(shots)items.push('海底相册 · '+shots+' 张');
  for(const [key,name] of Object.entries({chest:'墨汁面图纸',lamp:'旧鱼灯',elite:'解救刺豚',rescued:'解救巨鱼',...clues,trial:'潮汐之心试用'})){
   if(next[key]&&!base[key])items.push(name)

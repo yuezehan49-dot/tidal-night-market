@@ -88,11 +88,11 @@ function open(g,ops,initial=-1){
  function settle(state){
   const total=state.earned,extra=state.receipts.reduce((s,m)=>s+m.bonus,0),table=state.receipts.reduce((s,m)=>s+(m.street||0),0);
   const lines=state.receipts.map(m=>'<div>'+icon('dish'+m.order.dish)+'<span>'+(m.order.slot%6+1)+'　'+m.order.client+'</span><small>'+
-   '★'.repeat(m.quality)+(m.matched?' ✓':' ×')+'　+'+(m.earned+m.tip)+'</small></div>').join('');
+   '★'.repeat(m.quality)+(m.matched?' ✓':' ×')+'　+'+(TideChef.net(m)+m.tip)+'</small></div>').join('');
   const done=state.ended,remaining=6-V.today(g,wave).length,more=V.vacancy(g);
   const slip=TideMealReceipt.shift(state);
-  const mark=()=>ops.receiptHeading('实收 '+total+' 枚　·　上桌 '+state.receipts.length+' / '+state.orders.length+' 份',slip,draw);
-  const detail='<p>菜钱 '+(total-extra-table-state.tips)+'　·　游客加价 '+extra+'　·　连桌小费 '+state.tips+(table?'　·　街坊加赏 '+table:'')+'</p>';
+  const mark=()=>ops.receiptHeading('实收 '+TideChef.shiftNet(state)+' 枚　·　上桌 '+state.receipts.length+' / '+state.orders.length+' 份',slip,draw);
+  const detail='<p>菜钱 '+(total-extra-table-state.tips)+'　·　游客加价 '+extra+'　·　连桌小费 '+state.tips+(table?'　·　街坊加赏 '+table:'')+(state.fees?'　·　厨师工钱 −'+state.fees:'')+'</p>';
   const desc=remaining?'这班还剩 '+remaining+' 位。未上桌的鱼留在家中，今天还可接着做。':more?'本班已齐，另一班还有 '+more+' 位在等。':'今天的客人都吃饱了。换日后再来接新客。';
   const next=()=>{if(!remaining&&more)wave=wave?0:1;sel=null;swap=[];board()};
   const draw=()=>show('游客船班　·　'+(done?'本轮上齐':'提前收摊'),'coin',mark()+'<div class="double-row">'+lines+'</div>'+detail+hint(desc)+

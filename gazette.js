@@ -1,3 +1,4 @@
+// 码头晚报 · 由 tools/compile_daily.py 编译。
 ((root)=>{
 const articles={
  "A1": {

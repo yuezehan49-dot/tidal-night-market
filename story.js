@@ -1,3 +1,4 @@
+// 由 tools/compile_story.py 根据分场稿生成。
 window.TideStory = {
  "1.1": [
   [

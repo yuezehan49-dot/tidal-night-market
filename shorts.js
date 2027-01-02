@@ -1,3 +1,4 @@
+/* tools/compile_shorts.py 从剧情/支线转写 */
 ((root)=>{
 'use strict';
 const data={

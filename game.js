@@ -20,27 +20,50 @@ const waters={D:deep,B:new Image(),C:new Image()};
 waters.B.src=TideWaterAssets.B;waters.C.src=TideWaterAssets.C;
 // 有的浏览器会让同一文件夹中的 file 页面共用存储。正式单文件与开发页分开。
 const offline=document.documentElement.dataset.edition==='offline';
-const keyName=offline?'tide.market.offline.save.v1':'tide.market.save.v1', settings='tide.market.config.v1';
+const demo=document.documentElement.dataset.demo==='true';
+let audience='';
+const edition=TideArchives.edition({demo,offline,temporary:!!review,backend:()=>localStorage});
+const {key:keyName,settings}=edition;
 let cue=null,movie=null,replayFrom=null,g=P.newGame(), mode='title',busy=false,festive=false,gameTime=0,prev=performance.now();
 let voyage=null,dest=null,afterWalk=null,dir=-1,walk=false,nearest='',dive=null,boss=null,target=null,holdCast=false,forceStop=false;
 let modalPlayer=null;
+let serviceMusic=null,closingMusic=null;
+function dinnerEnd(){closingMusic={game:g,day:g.day}}
+function dinnerCue(){
+ return TideSound.serviceCue(serviceMusic,closingMusic?.game===g&&closingMusic.day===g.day)
+}
 let noticeTimer,buttonActions={},onEscape=null,onNext=null,onPrev=null,modal=false,frameCounter=0,saved=null;
-let buttons=0, soundOn=true,ctx=null,seenUI='',lastFrame=0;
-const keys=new Set(),walkingPointers=new Map();let castId=null,dragId=null;
+let buttons=0,soundOn=true,seenUI='',lastFrame=0,soundPanel='';
+const mixKey=keyName+'.audio';
+let audioLegacy=true;
+try{if(!review)audioLegacy=localStorage.getItem(settings)!=='off'}catch{}
+const mixer=TideSound.create({bank:TideAudioAssets,levels:TideAudioMix,adapt:window.TideMarketMix,mount:by('soundtracks'),legacy:audioLegacy,
+ load:()=>review?null:JSON.parse(localStorage.getItem(mixKey)),
+ store:o=>{if(!review){localStorage.setItem(mixKey,JSON.stringify(o));localStorage.setItem(settings,o.effects?'on':'off')}}});
+soundOn=mixer.options.effects;
+const keys=new Set(),walkingPointers=new Map(),castGrip=TidePad.grip();let dragId=null;
 const narrow=matchMedia('(orientation: portrait) and (max-width: 900px)');
-const touchHints=TidePlayHints.bind($game);
+const touchHints=TidePlayHints.bind($game,window,finger=>{
+ if(modalPlayer?.room)modalPlayer.pause();
+ if(!finger){
+  pad.release();walkingPointers.clear();keys.delete('left');keys.delete('right');
+  if(document.body.classList.contains('turned'))turn(false)
+ }
+ $game.classList.toggle('use-pad',finger&&prefs.pad)
+});
+const usingPad=()=>touchHints()&&prefs.pad;
 const cueText=(keys,tap)=>'<span class="keys-only">'+keys+'</span><span class="touch-only">'+tap+'</span>';
 const pad=TidePad.make(by('swimPad'),()=>{target=null;forceStop=true});
-const prefs={compact:true,rescue:false,bigText:false,farewell:true,pad:matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,brief:false,relaxed:false,steady:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
+const prefs={compact:true,rescue:false,bigText:false,farewell:true,pad:true,brief:false,fullLaunch:false,relaxed:false,steady:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
 function applySettings(){
- words=prefs.brief?TideStory:fullText;$game.classList.toggle('use-pad',prefs.pad);$game.classList.toggle('steady',prefs.steady);$game.classList.toggle('compact-hud',prefs.compact);$game.classList.toggle('large-dialogue',prefs.bigText);
+ words=prefs.brief?TideStory:fullText;$game.classList.toggle('use-pad',usingPad());$game.classList.toggle('steady',prefs.steady);$game.classList.toggle('compact-hud',prefs.compact);$game.classList.toggle('large-dialogue',prefs.bigText);
  try{if(!review)localStorage.setItem(keyName+'.comfort',JSON.stringify(prefs));return !review}catch{return false}
 }
 function readSettings(){
  if(!review)try{
   const options=JSON.parse(localStorage.getItem(keyName+'.comfort'));if(options)for(const k of Object.keys(prefs))if(typeof options[k]==='boolean')prefs[k]=options[k]
  }catch{}
- words=prefs.brief?TideStory:fullText;$game.classList.toggle('use-pad',prefs.pad);$game.classList.toggle('steady',prefs.steady);$game.classList.toggle('compact-hud',prefs.compact);$game.classList.toggle('large-dialogue',prefs.bigText)
+ words=prefs.brief?TideStory:fullText;$game.classList.toggle('use-pad',usingPad());$game.classList.toggle('steady',prefs.steady);$game.classList.toggle('compact-hud',prefs.compact);$game.classList.toggle('large-dialogue',prefs.bigText)
 }
 const esc=s=>String(s).replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[a]);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sum=()=>P.total(g.stock);
@@ -61,7 +84,7 @@ function sprites(root){
     const x=a.getContext('2d'),k=a.dataset.icon;x.imageSmoothingEnabled=false;
     if(k.startsWith('weapon'))TidePaint.paint('weapons',a,[(Number(k.slice(6))-1)*64,0,64,64]);
     else if(k.startsWith('relic'))TidePaint.paint('items',a,[Number(k.slice(5))*64,0,64,64]);
-    else if(k.startsWith('fish'))Art.fish(x,+k.slice(4),16,16,1,0,1.12);
+    else if(k.startsWith('fish'))Art.fish(x,+k.slice(4),16,16,1,0,1);
     else if(k==='turtle'||k==='king')Art.sea(x,k,16,16,1,.2,k==='king'?.7:.9);
     else Art.icon(x,k,16,16,1.8)
   }
@@ -75,40 +98,26 @@ function portrait(el,who,brief=prefs.brief){
  else if(who==='旁白')Art.icon(z,'book',28,28,2.1);
  else Art.person(z,A.roles[who]||'hero',28,52,1,0,'idle',1.28)
 }
-function audio(){
- if(!soundOn)return;
- try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()?.catch(()=>{})}catch{}
-}
-function sfx(kind='tap'){
- if(!ctx||!soundOn||ctx.state!=='running')return;
- const now=ctx.currentTime;
- if(['simmer','paper','wave'].includes(kind)){
-  const [length,volume,cutoff]={simmer:[1.14,.033,1250],paper:[.32,.042,4500],wave:[1.82,.056,765]}[kind];
-  const data=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*length),ctx.sampleRate),track=data.getChannelData(0);
-  for(let j=0;j<track.length;j++){
-   const f=j/ctx.sampleRate;
-   const value=kind==='simmer'?.45+Math.abs(Math.sin(28*f)*Math.cos(51*f)):kind==='paper'?.62+.38*Math.sin(61*f):1;
-   track[j]=(Math.random()*2-1)*value
-  }
-  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),volumeNode=ctx.createGain();
-  source.buffer=data;filter.type='lowpass';filter.frequency.setValueAtTime(cutoff,now);
-  volumeNode.gain.setValueAtTime(.0001,now);volumeNode.gain.linearRampToValueAtTime(volume,now+length*.2);
-  volumeNode.gain.exponentialRampToValueAtTime(.0001,now+length);
-  source.connect(filter).connect(volumeNode).connect(ctx.destination);source.start(now);return
- }
- const defs={knock:[549,93,.092],tin:[219,62,.31],reply2:[183,179,1.08],bowl:[960,648,.27],stamp:[176,38,.12],horn:[114,112,1.2],reply:[139,136,1.56],tap:[430,290,.046],good:[681,1160,.14],cook:[420,94,.26],bad:[173,78,.17],net:[230,63,.136],coin:[770,1370,.15],dive:[470,64,.31],hit:[119,39,.16],bell:[1125,930,.28],blast:[95,46,.35],heart:[228,1050,.41]};
- const [a,b,l]=defs[kind]||defs.tap;
- const o=ctx.createOscillator(),v=ctx.createGain();o.type=['blast','hit'].includes(kind)?'sawtooth':['horn','reply','reply2','net','tin','knock'].includes(kind)?'triangle':'sine';
- o.frequency.setValueAtTime(a,now);o.frequency.exponentialRampToValueAtTime(b,now+l);
- v.gain.setValueAtTime(.0001,now);v.gain.linearRampToValueAtTime(.07,now+.008);v.gain.exponentialRampToValueAtTime(.0001,now+l);
- o.connect(v).connect(ctx.destination);o.start(now);o.stop(now+l+.02);
+function audio(){mixer.unlock()}
+function sfx(kind='tap'){mixer.sfx(kind)}
+function mixScene(){
+ if(audience){mixer.update(audience==='feast'?'festival':'boss',0);return}
+ const depth=modalPlayer?.soundDepth;
+ const party=festive||movie||rehearsal||mode==='harbor'&&!busy&&dinnerCue()!=='close'&&TideRevival.eventOn(g)&&g.period==='night'&&soundPanel!=='market';
+ const activity=depth?'sea':party?'festival':busy?'market':soundPanel;
+ // 第一幕从章节卡到拿齐钥匙一直沿用标题主曲，正常回家仍播放老屋曲。
+ const intro=mode==='harbor'&&!g.visits&&!g.sold&&!g.said.includes('1.1');
+ mixer.update(TideSound.scene(intro?'opening':mode,g.period,roomActive||stageWalk?.actor?.kind==='room'||cue?.id==='1.1',activity,onStrand()?g.strand.side:''),
+  depth?depth():dive?.state.depth||guiding?.state?.depth||0,dinnerCue())
 }
 // 进面板、切到后台或转屏时松开所有实际输入，留住玩家选择的航向。
 // 换潜点、手动游动和真正离开海域时才解开标记。暂停前的出招或蓄力不重放。
 function releaseInput(){
+ if(modalPlayer?.room)modalPlayer.pause();
+ stopStroll();shore?.stop();
  pierTap=null;comingTo='';hoverResident();stageWalk?.stop();
  queuedCast=0;dive?.cancelCharge();pad.release();keys.clear();holdCast=false;
- walkingPointers.clear();dragId=null;castId=null;target=null;walk=false;dest=null;afterWalk=null;forceStop=true
+ walkingPointers.clear();dragId=null;castGrip.reset();target=null;walk=false;dest=null;afterWalk=null;forceStop=true
 }
 function dropCourse(){supplyRun=null;netRun=null;gearRun=null;courseId='';dive?.abortNet();dive?.unmark()}
 function clearInput(){releaseInput();dropCourse()}
@@ -129,6 +138,75 @@ function sceneShift(toScene,apply){
  el.className='';void el.offsetWidth;el.className='shift';
  crossing.run(()=>{if(mode==='harbor'&&!busy)apply()},clearCurtain)
 }
+// 屏内任务仍使用码头或夜市局部坐标。两端长堤用独立镜头，可按住同一方向穿过接缝。
+const Coast=TideStrand;
+let shore=null,stroll=null;
+function stopStroll(done=false){
+ if(!stroll)return;
+ const name=stroll.goal.name;
+ stroll.button.remove();stroll=null;walk=false;
+ if(done){save();toast('已到达　·　'+name,1000)}
+}
+function pastime(id,back=dismiss){
+ if(mode!=='harbor'||busy||roomActive||!TidePastimes.unlocked(g,id))return;
+ TidePastimesUI.open(g,id,{action,bar:actLine,panel,overlay,icon,sprites,back,seascapes,sound:sfx,
+  player:p=>{modalPlayer=p},save:()=>{dirty();save()},steady:prefs.steady,relaxed:prefs.relaxed})
+}
+function walkChart(aim){
+ if(mode!=='harbor'||roomActive||busy||crossing.pending)return;
+ TideStrandUI.chart(g,portZone,{action,bar:actLine,panel,overlay,dismiss,aim,play:id=>pastime(id,()=>walkChart(aim)),visit:id=>{
+  const goal=Coast.ports.find(o=>o.id===id);
+  if(!goal)return;
+  releaseInput();
+  const button=document.createElement('button');
+  button.className='sw-going';button.dataset.cmd='coast-stop';
+  button.innerHTML='<span>去'+goal.name+'</span><b>停下</b><i></i>';
+  $game.append(button);stroll={goal,button,meter:button.querySelector('i'),from:Coast.route(g,portZone,id).along}
+ }})
+}
+function guideStep(dx){
+ if(!stroll)return dx;
+ if(dx){stopStroll();return dx}
+ const p=Coast.route(g,portZone,stroll.goal.id);
+ if(!p?.dir){stopStroll(true);return 0}
+ const end=stroll.goal;
+ const to=(p.target+(Coast.area(end.id)?(end.x-Coast.left)/(Coast.right-Coast.left):(end.x-25)/585))/4;
+ const place=clamp((p.along-stroll.from)/(to-stroll.from),0,1);
+ stroll.meter.style.transform='scaleX('+place+')';
+ return p.dir
+}
+const onStrand=()=>mode==='harbor'&&Coast.active(g)&&!roomActive&&!festive&&!movie&&!rehearsal;
+function leaveStrand(){
+ if(!Coast.leave(g))return;
+ shore?.stop();shore=null;seenUI='';nearest='';walk=false;dest=null;afterWalk=null
+}
+function moveGate(zone,side=0){
+ const outward=!!Coast.area(zone);
+ leaveStrand();dest=null;afterWalk=null;comingTo='';hoverResident();
+ dir=side||1;walk=false;
+ if(outward){
+  Coast.enter(g,zone);portZone=Coast.parent(g)
+ }else{
+  portZone=zone;g.x=dir>0?41:596
+ }
+ fade();dirty();save()
+}
+function walkGate(side){
+ if(mode!=='harbor'||modal||busy||roomActive||crossing.covered)return;
+ if(onStrand()){shore.back();return}
+ const zone=portZone==='dock'?(side<0?'west':'market'):(side<0?'dock':'east');
+ dest=side<0?25:610;afterWalk=()=>moveGate(zone,side)
+}
+function beach(){
+ if(shore)return shore;
+ shore=TideStrandUI.create(g,{
+  hud,c,view,icon,panel,action,bar:actLine,row,toast,save,dismiss,sfx,overlay,sprites,
+  backdrop:seascapes,piers:dockImage,steady:()=>prefs.steady,relaxed:()=>prefs.relaxed,touch:touchHints,
+  chart:walkChart,pastime,player:p=>{modalPlayer=p},period:()=>g.period,forecast:()=>tideWeek(),garden:()=>renewal(dismiss,'garden'),
+  buy:()=>renewal(dismiss,'plan'),back:side=>moveGate(portZone,side),turn:(face,steps)=>{if(face)dir=face;walk=steps}
+ });
+ return shore
+}
 const activePlaces=()=>SP.spotsIn(portZone);
 function sceneNavHTML(activeScene){
  const [goal]=objective();
@@ -139,6 +217,7 @@ function sceneNavHTML(activeScene){
 }
 function switchScene(toScene,landSpot='',after=null){
  if(busy||crossing.pending)return;
+ if(onStrand()&&['dock','market','home','sea'].includes(toScene))leaveStrand();
  if(toScene==='home'){
   if(mode==='harbor'&&roomActive){toast('已经在奶奶的老屋安全区');return}
   if(mode==='harbor'){sceneShift('home',()=>{dismiss();enterHome(false,dismiss,'auto',true);after?.()});return}
@@ -164,6 +243,19 @@ function switchScene(toScene,landSpot='',after=null){
  }
 }
 const archive=TideArchives.create({key:keyName,backend:()=>localStorage,parse:P.readProgress,temporary:!!review});
+const bookPrefs=()=>({...prefs,mix:mixer.options});
+const desktop=TidePlatform.create({
+ store:archive,enabled:()=>!review&&!demo&&!audience,
+ context:()=>({active:mode==='title'?saved:g,prefs:bookPrefs(),sound:soundOn}),
+ review:(book,diff)=>progressFork(dismiss,book,diff)
+});
+// 手动交给桌面端的本地数据接口，游戏不主动调用、轮询或注册任何平台服务。
+const platformReady=()=>!busy&&!modal&&['harbor','title'].includes(mode);
+if(!review&&!demo)window.TideLocalBridge=Object.freeze({
+ events:desktop.events,ack:desktop.ack,
+ snapshot:()=>platformReady()?desktop.localJSON():null,
+ inspect:raw=>platformReady()?desktop.receive(raw):'busy'
+});
 let persistent=true,startNotice='',importBack=()=>help();
 // 在水下只写本趟的独立回港副本，不把任何一尾鱼提前算入岸上库存。
 let rescueCard=null,rescueStamp='',rescueBase=null,rescueWarned=false;
@@ -222,11 +314,11 @@ function otherJourney(){return !review&&archive.status()==='changed'}
 function forkNotice(){
  return otherJourney()?'另一窗口已更改进度。本页自动保存暂停。'+(mode==='harbor'||mode==='title'?'可先导出或另存本页。':'请先回码头再另存。'):''
 }
-function progressFork(back=mode==='title'?dismiss:menu){
+function progressFork(back=mode==='title'?dismiss:menu,cloud=null,diff=[]){
  if(review||!['title','harbor'].includes(mode))return;
  const source=archive.recover(),disk=source.value,local=mode==='title'?saved:g;
  const card=disk&&archive.pending(disk);
- const show=()=>progressFork(back);
+ const show=()=>progressFork(back,cloud,diff);
  const reload=()=>confirmDialog('重读本机记录','本页还未另存的变化会丢失。<br>已导出的文件和手动记录都会保留。','确认重读',()=>{
   if(source.state==='blocked'||archive.status()==='blocked'){show();toast('当前无法读取，请先导出本页。');return}
   if(JSON.stringify(source)!==JSON.stringify(archive.recover())||disk&&JSON.stringify(card)!==JSON.stringify(archive.pending(disk))){
@@ -237,6 +329,14 @@ function progressFork(back=mode==='title'?dismiss:menu){
  const label=source.state==='blocked'?'暂时无法读取':source.state==='corrupt'?'当前记录损坏':'当前没有记录';
  const detail=v=>esc(saveLabel(v))+'<br>相册 '+v.photos.length+' 张　·　'+
    (P.total(v.stock)?P.fish.map((name,i)=>v.stock[i]?name+' × '+v.stock[i]:'').filter(Boolean).join('　'):'鱼篓为空');
+ if(cloud&&!otherJourney()){
+  const incoming=cloud.pages.trip||cloud.pages.auto||Object.values(cloud.pages)[0];
+  const compare=row('book','本机旅程',local?detail(local):'尚未出发',local?action('备份本机整簿',()=>exportBook(show),'teal'):'')+
+   row('lamp','候选整簿 · '+Object.keys(cloud.pages).length+' 页',detail(incoming),action('核对各页',()=>otherJourney()?progressFork(back):bookPreview(cloud,show),'blue'));
+  const changed=local&&diff.length?'有差异　'+diff.join('、')+'。':'';
+  panel('核对进度 · 整簿','book',compare+hint(changed+'先核对各页，再决定是否载入。不会自动覆盖。')+
+   actLine(action('保留本机',back,'teal')),back,true);return
+ }
  const compare=row('book','本页旅程',local?detail(local):'尚未出发',local?action('导出本页',exportSave,'teal'):'')+
    row('lamp','本机记录'+(card?' · 含待返港的收获':''),disk?detail(card?.next||disk):label,action('重读本机记录',reload,'blue',!disk&&source.state!=='empty'));
  panel('进度有变化','book','<p>另一窗口改过自动记录或临时返航。本页没有覆盖对方。</p>'+compare+
@@ -255,7 +355,7 @@ function returnToTitle(){
 function readSave(){
  if(review)return;
  if(archive.watch()){saved=null;rescueCard=null;startNotice='';persistent=true}
- try{soundOn=localStorage.getItem(settings)!=='off'}catch{}
+ soundOn=mixer.options.effects;
  const first=archive.recover();
  if(first.state==='ok'){
   saved=first.value;rescueCard=first.source==='auto'?archive.pending(saved):null;
@@ -264,12 +364,14 @@ function readSave(){
  else if(first.state==='blocked'){startNotice='浏览器未允许保存。离开前可在暂停菜单中导出进度。';persistent=false}
 }
 function save(){
- if(mode==='title')return true;
+ if(mode==='title'||audience)return true;
  if(mode==='dive')return keepCatch(true);
+ if(mode==='harbor')TideMarketCycle.begin(g);
  if(mode==='sail'&&voyage?.state.active)g.passage={...TidePassage.at('onWatch'),
   spot:{zone:portZone,x:g.x,floor:''},sail:voyage.record()};
  saved=JSON.parse(JSON.stringify(g));
  const ok=archive.auto(saved);
+ if(ok)desktop.saved(saved);
  if(!ok&&persistent)toast(forkNotice()||'进度暂存在本页。关页前，请在暂停菜单中导出存档。',4800);
  persistent=ok;return ok
 }
@@ -286,11 +388,54 @@ function switchJourney(value,back){
  rescueCard=null;saved=next;seenUI='';begin(false)
 }
 const saveLabel=TideArchives.describe;
+function chooseCycle(back,branch='king'){
+ if(review||demo||!['title','harbor'].includes(mode)||!g.route)return;
+ if(otherJourney()){progressFork(back);return}
+ if(rescueCard){returnOffer();return}
+ const F=TideBonds,chosen=F.jobs[branch];
+ const accept=()=>{
+  if(otherJourney()){progressFork(back);return}
+  if(mode==='harbor'&&!save()){toast('未能备份当前旅程，请先导出整簿。');return}
+  const source=P.readProgress(g),newRun=TideMemory.restart(source,branch,P);
+  if(!newRun||!archive.beginCycle(source,newRun)){toast('无法保留通关进度，本次没有重开。');return}
+  rescueCard=null;saved=newRun;seenUI='';begin(false)
+ };
+ const cards=F.keys.map(k=>action(F.jobs[k].name,()=>chooseCycle(back,k),k===branch?'gold':'blue')).join('');
+ panel('潮汐记忆 · 带着记忆重开','lamp',
+  hint('继承鱼种与人物图鉴、纪念墙和港口画册。菜品起价 +10%。鱼货、铜板、装备和主线从头开始。')+
+  '<div class="cycle-choice">'+cards+'</div>'+row('book','选定一条已完成的支线 · '+chosen.name,chosen.reward+' · '+chosen.benefit)+
+  hint('存档簿保留本次重开前的通关记录，可以一键回退。下次带记忆重开会替换这份备份。')+
+  actLine(action('取消',back,'blue'),action('带着记忆重开',accept)),back,true)
+}
+function restartMenu(){
+ const plain=()=>confirmDialog('新的旅程','从老屋门前重新开始？原来的旅程会留在换档备份中，手动记录保持原样。','重新开始',()=>switchJourney(P.newGame(),dismiss),dismiss);
+ if(!saved?.route||demo){plain();return}
+ panel('新的旅程','sun',row('lamp','潮汐记忆','继承收藏，自选一条支线。',action('带着记忆重开',()=>chooseCycle(restartMenu)))+
+  actLine(action('普通新局',plain,'blue'),action('返回',dismiss,'teal')),dismiss,true)
+}
+function previewOlder(back=dismiss){
+ if(review||mode!=='title')return;
+ let book;
+ try{book=TideSaveBook.previous(edition.older)}catch{}
+ if(!book){toast('未找到可接回的旧进度。可从旧版导出后在存档簿中导入。',4300);return}
+ bookPreview(book,back)
+}
 function slots(back=mode==='title'?dismiss:menu){
  if(review||!['title','harbor'].includes(mode))return;
  const again=()=>slots(back);
  const rows=[['one','手动记录一'],['two','手动记录二'],['three','手动记录三'],['dawn','换日备份'],['last','换档前的旅程']];
  let body=otherJourney()?row('lamp','自动保存已暂停','另一窗口改过旅程，请先另存本页。',action('核对进度',()=>progressFork(back),'teal')):'';
+ if(mode==='title'&&edition.available())body+=row('book','接回旧版','查看本机旧记录，确认后只复制到横版。',action('预览旧记录',()=>previewOlder(again),'teal'));
+ if(!demo&&g.route)body+=row('lamp','潮汐记忆','通关收藏可带进下一周目。',action('带着记忆重开',()=>chooseCycle(again),'teal'));
+ if(g.memory){
+  const original=archive.load('origin'),valid=original.state==='ok'&&TideMemory.matches(g,original.value,P);
+  const undo=()=>{
+   const current=archive.load('origin');
+   if(!valid||current.state!=='ok'||JSON.stringify(current.value)!==JSON.stringify(original.value)){again();toast('通关记录已更改，请重新核对。');return}
+   switchJourney(current.value,again)
+  };
+  body+=row('lamp','重开前的通关旅程',valid?esc(saveLabel(original.value))+' · 当前旅程会先备份':'请从原设备的整簿备份恢复通关页。',action('一键回退',undo,'gold',!valid))
+ }
  for(const [id,label] of rows){
   const slot=archive.load(id),manual=TideArchives.slots.includes(id),ok=slot.state==='ok';
   const unchanged=()=>{
@@ -337,7 +482,9 @@ const key=s=>'<span class="key">'+s+'</span>';
 const row=(ic,title,desc,buttons='')=>'<div class="row">'+icon(ic)+'<div><b>'+title+'</b><small>'+desc+'</small></div>'+buttons+'</div>';
 // 可操作层互斥，菜单后的控件不会被触控、键盘或辅助读取误选。
 function layer(id){
- modalPlayer=null;modal=id==='panel';busy=id==='kitchen';
+ if(modalPlayer?.room)modalPlayer.pause();
+ modalPlayer=null;soundPanel='';modal=id==='panel';busy=id==='kitchen';serviceMusic=null;
+ if(busy)closingMusic=null;
  const covered=modal||busy;
  for(const region of [front,hud,by('swimPad'),canvas])region.inert=covered;
  overlay.inert=!modal;kitchen.inert=!busy
@@ -348,7 +495,7 @@ function dialogFocus(root=overlay){
  sheet.tabIndex=-1;sheet.focus({preventScroll:true})
 }
 function choices(){
- return [...overlay.querySelectorAll('button:not(:disabled),#book-search input')].filter(btn=>btn.getClientRects().length&&!btn.closest('[hidden],[inert]'))
+ return [...overlay.querySelectorAll('button:not(:disabled),#book-search input,.mix-level input')].filter(btn=>btn.getClientRects().length&&!btn.closest('[hidden],[inert]'))
 }
 function moveFocus(k){
  const list=choices();if(!list.length)return;
@@ -368,6 +515,7 @@ function dismiss(){
 }
 function panel(name,ic,body,back=dismiss,wide=false){
  releaseInput();msg.className='';msg.textContent='';layer('panel');onNext=null;onPrev=null;onEscape=back;
+ soundPanel=TideSound.panelScene(name);
  overlay.innerHTML='<div class="shade"><section class="sheet '+(wide?'wide':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(name)+'"><header>'+icon(ic)+esc(name)+'<small>'+(mode==='title'?'':wallet())+'</small>'+(back?'<button class="close" aria-label="关闭" data-cmd="back">'+icon('close')+'</button>':'')+'</header><div class="body">'+body+'</div></section></div>';sprites(overlay);
  const oldMap=overlay.querySelector('.case-map:not(.empty)');
  const section=overlay.querySelector('.case-map');
@@ -402,7 +550,8 @@ function say(input,after=()=>{},skip=true,remember=false){
    if(movie.route==='A'&&i===0&&!movie.tin){sfx('tin');movie.tin=true}
   }
   if(mode==='dive'&&dive?.state.openStory===id){dive.state.openPage=i;keepCatch()}
-  if(!rehearsal&&(id==='终1'&&index<3&&(mode==='boss'||flashback)||id==='5.3'&&mode==='harbor')){
+  if(audience==='feast'&&id==='5.3'){cue={id,plate:'banquet',clock:cue?.plate==='banquet'?cue.clock:0,still:prefs.steady}}
+  else if(!rehearsal&&(id==='终1'&&index<3&&(mode==='boss'||flashback)||id==='5.3'&&mode==='harbor')){
    const plate=id==='终1'?'storm':'banquet';
    cue={id,plate,clock:cue?.plate===plate?cue.clock:0,still:prefs.steady};
    TidePaint.image(plate)
@@ -452,6 +601,7 @@ function say(input,after=()=>{},skip=true,remember=false){
   const strap=reading?'<div class="news-lead"><b>'+L.descriptions[reading[0]].title+'　第 '+cue.issue+' 期</b>'+esc(TideGazette[reading].name)+'</div>':'';
   const controls='<div class="dialog-btns">'+(skip?'<button type="button" class="dlg-btn dlg-skip" data-cmd="skip">跳过</button>':'')+'<button type="button" class="dlg-btn dlg-next" data-cmd="next">下一步</button></div>';
   overlay.innerHTML='<div class="dialogue" data-cmd="next">'+strap+'<div class="dialog minimal" role="dialog" aria-modal="true" aria-label="'+esc(name)+'"><div class="portrait"><canvas width="56" height="56"></canvas></div><span class="name">'+esc(name)+'</span><div class="words" aria-live="polite">'+esc(text)+'</div>'+controls+'</div></div>';
+  if(audience&&skip)overlay.querySelector('.dlg-skip').textContent='退出观演';
   portrait(overlay.querySelector('canvas'),name,brief);dialogFocus()
  }
  function next(fast){if(fast&&skip||++i>=lines.length){done();return}draw()}
@@ -619,7 +769,7 @@ function opening(resume=null){
   ['揭开蓝边碗','碗底压着一张纸。拿上字条和钥匙。','relic0',29.5,3,9]
  ];
  const complete=()=>{
-  g.passage=null;markScene('1.1');P.log(g,'拿到了旧铜钥匙和奶奶的字条');save();dirty();toast(touchHints()?'点左上角任务，或点左边「下海」。':'点左上角任务，或按 E 走到栈桥下海。')
+  g.passage=null;markScene('1.1');P.log(g,'拿到了旧铜钥匙和奶奶的字条');save();dirty();if(!prefs.compact)toast(touchHints()?'点左上角任务，或点左边「下海」。':'点左上角任务，或按 E 走到栈桥下海。')
  };
  function inspect(n){
   const [,,,,start,end]=steps[n];
@@ -667,6 +817,7 @@ function beginInterlude(n,after){
 }
 let reviewIntro=null;
 function chapterCard(after){
+ if(demo&&TideProgram.demoEnd(g)){demoFinish();return}
  const n=ch(),intro=reviewIntro;
  reviewIntro=null;
  if(g.chapterShown===n||n===6){after?.();return}
@@ -708,6 +859,32 @@ function extraPlaytests(group,part=0){
 }
 function openSample(id){
  if(!review||!id)return;
+ if(id==='walk-rod'){
+  moveGate('west',-1);g.strand.x=Coast.area('west').spots.find(v=>v.id==='rod').x;beach().act('use');return
+ }
+ if(id==='walk-calendar'){marketPlan();return}
+ if(['walk-score','walk-galley','walk-relay'].includes(id)){
+  P.evening(g,'night');dirty();
+  if(id==='walk-score')rushIntro();else if(id==='walk-galley')stall();else pastime('relay',stall);
+  return
+ }
+ if(id==='walk-shore'){moveGate('west',-1);pastime('shore');return}
+ if(id==='walk-home'){enterHome();return}
+ if(id==='walk-west'||id==='walk-east'){moveGate(id.slice(5),id==='walk-west'?-1:1);return}
+ if(id==='walk-afterdark'){P.evening(g,'night');moveGate('east',1);return}
+ if(id==='walk-post'||id==='walk-reef'){
+  portZone='dock';g.x=142;dir=1;dismiss();dirty();
+  launchSequence(id==='walk-post'?'B':'C',-1,true);return
+ }
+ if(id==='walk-atlas'){deepBook(dismiss,'book',4);return}
+ if(['walk-quay','walk-launch','walk-sea','walk-drift','walk-hunt'].includes(id)){
+  portZone='dock';g.x=142;dir=1;dismiss();dirty();
+  if(id==='walk-launch')launchSequence('D',-1,true);
+  if(['walk-sea','walk-drift','walk-hunt'].includes(id))enterWater('D',-1);
+  if(id==='walk-drift')runMap();
+  if(id==='walk-hunt'){dive.equipWeapon(2,false);diveUI();huntGuide(()=>diveChart())}
+  return
+ }
  const jump={fish:()=>deepBook(dismiss,'book',23),box:()=>deepBook(dismiss,'box'),medals:()=>deepBook(dismiss,'medals'),
   festival:()=>renewal(dismiss,'celebrate'),garden:()=>renewal(dismiss,'garden'),stories:()=>bondBook(dismiss,'stories'),
   cat:()=>bondBook(dismiss,'cat'),keeper:()=>bondBook(dismiss,'keeper'),visitors:()=>visitorBook(),
@@ -734,29 +911,63 @@ function checkpoints(){
  const start=i=>{reviewIntro=review.entry?.intro(i);saved=review.make(i,P);begin(false)};
  const items=review.list.map(([ic,n,label,desc],i)=>
  (i>=12)===reviewExtra?action(icon(ic)+'<div><b>'+n+'　'+label+'</b><small>'+desc+'</small></div>',()=>start(i),i===6||i===12?'gold':i===9||i===10?'teal':'blue'):'').join('');
- panel('潮汐夜市 · '+(reviewExtra?'专项试玩':'分章试玩'),'book','<div class="review-grid">'+items+'</div>'+
- '<div class="review-bottom"><small>临时试玩</small>'+action('续玩选关',()=>extraPlaytests('H'),'gold')+(review.runs?action('接手实测旅程',()=>{reviewRun=true;realPlaytests()},'blue'):'')+action(reviewExtra?'← 分章试玩':'专项试玩 →',()=>{reviewExtra=!reviewExtra;checkpoints()},'teal')+(review.entry?.desk?action('正式游戏',review.entry.desk,'blue'):'')+'</div>',null,true)
+ panel('潮汐夜市 · '+(reviewExtra?'专项验收':'分章验收'),'book','<div class="review-grid">'+items+'</div>'+
+ '<div class="review-bottom"><small>临时试玩</small>'+action('续玩选关',()=>extraPlaytests('H'),'gold')+(review.runs?action('接手实测旅程',()=>{reviewRun=true;realPlaytests()},'blue'):'')+action(reviewExtra?'← 分章验收':'专项验收 →',()=>{reviewExtra=!reviewExtra;checkpoints()},'teal')+(review.entry?.desk?action('试玩导航',review.entry.desk,'blue'):'')+'</div>',null,true)
 }
 
+function auditorium(){
+ if(mode!=='title'||review||demo||audience)return;
+ const leave=()=>{audience='';rehearsal=null;dismiss();title()};
+ const playBattle=()=>{
+  audience='battle';front.replaceChildren();
+  modalPlayer=TideReelUI.open(TideProgram.showBattle(),{name:'锈潮号 · 只读观演',back:leave,panel,close:'退出观演'})
+ };
+ const playFeast=()=>{
+  const show=TideProgram.showTable(saved,fullText);
+  audience='feast';front.replaceChildren();rehearsal=show;
+  scenery.className='harbor night';TidePaint.image('banquet');sfx('bell');say(show.lines,leave)
+ };
+ panel('看故事 · 只读观演','book',row('anchor','锈潮号终战','机械臂、拖网锁扣、排污核心。可切关或慢放。',action('看终战',playBattle))+
+  row('bowl','长桌宴 · 一条鱼，两碗面',saved?.route?'沿用你的席间来客。':'演出示例，不影响日后选择。',action('看长桌宴',playFeast,'teal'))+
+  hint('含后续剧情。观演不计成绩，不会存档，随时可退出。')+actLine(action('回标题',leave,'blue')),leave,true)
+}
+function demoFinish(){
+ if(!demo||!TideProgram.demoEnd(g))return;
+ const leave=()=>{dismiss();title()};
+ const show=()=>panel('试玩结束 · 第二章','lamp',row('bowl','第一桌已上菜','导出整簿后，在完整版的存档簿导入，可从第三章继续。')+
+  actLine(action('导出整簿',()=>exportBook(show)),action('回标题',leave,'blue')),leave,true);
+ show()
+}
 function title(){
+ audience='';rehearsal=null;cue=null;
  voyage=null;crossing.cancel();clearCurtain();resetRoom();tired=false;
  hud.classList.remove('descending');
  clearInput();seenUI='';movie=null;mode='title';g=saved||P.newGame();scenery.className='title';hud.innerHTML='';festive=false;overlay.innerHTML='';layer('game');onNext=null;onEscape=null;
  if(review){front.replaceChildren();checkpoints();return}
- const savedAt=!saved?'':rescueCard?'有一趟下潜尚未返港':TideHomeward.label(g.afterDive)||TidePassage.position(g,P)||P.chapterNames[ch()];
+ const prior=!saved&&edition.available();
+ const savedAt=!saved?'':rescueCard?'有一趟下潜尚未返港':TideHomeward.label(g.afterDive)||TidePassage.position(g,P)||Coast.area(g.strand?.side)?.title||P.chapterNames[ch()];
  const long=[...savedAt].reduce((width,ch)=>width+(/[\x00-\x7f·]/.test(ch)?.58:1),0)>12.5;
  front.innerHTML='<div class="logo"><h1>潮汐<span>夜市</span></h1><p>TIDAL NIGHT MARKET</p></div>'+
   '<div class="corner">'+tool('preferences','shell','操作设置')+tool('slots','bag','存档簿')+tool('sound',soundOn?'sound':'mute','音效开关')+tool('full','full','全屏')+'</div>'+
   '<div class="titlemenu"><button class="action gold" data-cmd="play">'+icon(saved?'lamp':'bowl')+(saved?'继续旅程':'开始旅程')+'</button>'+
-  (saved?'<button class="action blue" data-cmd="new">'+icon('sun')+'新的旅程</button>':'')+
-  '<button class="action blue" data-cmd="help">'+icon('book')+'玩法手册</button></div>'+
+  (saved?'<button class="action blue" data-cmd="new">'+icon('sun')+(saved.route?'新局 · 潮汐记忆':'新的旅程')+'</button>':
+   prior?'<button class="action blue" data-cmd="previous-book">'+icon('book')+'接回旧版</button>':'')+
+  '<div class="title-support"><button class="action blue" data-cmd="help">'+icon('book')+'玩法手册</button>'+
+  (demo?'':'<button class="action teal" data-cmd="watch">看故事</button>')+'</div></div>'+
   (saved?'<div class="titlehint saved-place"><span>第 '+g.day+' 天</span><b'+(long?' class="narrow-note"':'')+'>'+esc(savedAt)+'</b></div>':
+    prior?'<div class="titlehint saved-place">横版单独存档，旧版保留</div>':
     '<div class="titlehint" style="top:44.5cqw">'+cueText('按 Enter 启程','点金色按钮启程')+'</div>')+
-  '<div class="titlefoot">潮汐夜市　·　单人冒险</div>';
+  (TideAudioAssets.theme?'<button class="title-song" data-cmd="theme" aria-label="主题曲《潮灯海风》与声音设置"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h4V2h5v10h-1v1h-3v-1H9v-2h1V9h2V5H9v1H7v7H6v1H3v-1H2v-2h1v-1h2Z"/></svg>潮灯海风<span>›</span></button>':'')+
+  '<div class="titlefoot">潮汐夜市　·　'+(demo?'横版两章试玩':'横版沿岸')+'</div>';
  sprites(front);view.title(gameTime);if(startNotice){toast(startNotice,5200);startNotice=''}
 }
 function placeInPort(landed){
+ shore=null;
  const p=g.passage;
+ if(Coast.active(g)){
+  if(!landed&&!g.afterSale&&!g.afterDive&&!p&&!g.pending.length){portZone=Coast.parent(g);tired=false;return}
+  Coast.leave(g)
+ }
  if(g.afterSale){portZone='market';tired=false;return}
  if(p?.step==='waterShort'||g.afterDive)landed=true;
  if(['departure','shoreShort','singleStove','doubleStove','onWatch','lunchPick'].includes(p?.step)&&p.spot){
@@ -775,6 +986,7 @@ function begin(fresh,sample=null,landed=false){
  H.finishHome(g);TideStreet.schedule(g);TidePaint.image('market');TidePaint.image('kitchen');
  placeInPort(landed);
  replayFrom=null;movie=null;festive=false;mode='harbor';fade();dirty();save();sfx('bell');
+ if(demo&&TideProgram.demoEnd(g)&&!g.pending.length&&!['square','lamps'].includes(g.passage?.step)){demoFinish();return}
  if(!continueScene(sample))resumeHarbor(sample)
 }
 function resumeHarbor(sample=null){
@@ -811,10 +1023,10 @@ function menu(){
  if(atSea)save();
  if(mode==='guide'){guidePause();return}
  const context=drill?'锈潮号演练　·　'+Dr.titles[drill.index]+'　·　'+(drill.relaxed?'舒缓':'标准')+'　'+Dr.clock(drill.ms+Math.round((boss.state.clearedAt??boss.state.time)*100)*10):titleText()+'　/　第 '+g.day+' 天';
- const message=forkNotice()||(drill?'计时已暂停。退出演练不会留下未完成的成绩。':review?'分章试玩仅用临时进度。在码头可返回选关。':atSea?(persistent?'已记下船位。撤回码头或回老屋会放弃这班。':'船位仅存本页，关页前请导出存档。'):mode==='boss'?'暂停时战斗停止。退出后从本阶段开始。':mode==='dive'?(rescueBase&&!rescueWarned?'暂停时不消耗氧气。意外关页后，可在标题页选择带回本趟收获。':'暂停时不消耗氧气。请先返港再离开。'):persistent?'在码头自动保存。':'本页未能保存，请先导出。');
+ const message=forkNotice()||(drill?'计时已暂停。退出演练不会留下未完成的成绩。':review?'分章验收仅用临时进度。在码头可返回选关。':atSea?(persistent?'已记下船位。撤回码头或回老屋会放弃这班。':'船位仅存本页，关页前请导出存档。'):mode==='boss'?'暂停时战斗停止。退出后从本阶段开始。':mode==='dive'?(rescueBase&&!rescueWarned?'暂停时不消耗氧气。意外关页后，可在标题页选择带回本趟收获。':'暂停时不消耗氧气。请先返港再离开。'):persistent?'在码头自动保存。':'本页未能保存，请先导出。');
  const routeNote=atSea?'<p class="em">'+TideSailLog.label(g.passage.sail)+'　船体 '+voyage.state.hp+' / 4</p>':mode==='dive'&&dive?.state.hand?'<p class="em">手抛网　·　网圈和鱼群都已暂停</p>':mode==='dive'&&dive&&(courseId||supplyRun||netRun||gearRun)?'<p class="em">保留航向　·　'+esc(heldRoute(dive.state))+'</p>':'';
  panel('暂停','anchor','<p>'+context+'</p>'+routeNote+actLine(action('回到游戏',dismiss),action('回到老屋',()=>returnHomeFromAny(),'teal'),action('玩法手册',()=>help(menu),'blue'))+actLine(action(soundOn?'关闭音效':'开启音效',()=>{toggleSound();menu()},'blue'),action('全屏切换',fullscreen,'blue'),action('航海手记',()=>book('goal',menu),'blue'),action('操作设置',()=>preferences(menu),'blue'))+
- (mode==='harbor'?actLine(...(review?[]:[action('存档簿',()=>slots(menu),'teal'),action('导出存档',exportSave,'blue')]),action(review?'返回分章试玩':otherJourney()?'核对进度':'保存并回标题',returnToTitle,otherJourney()?'red':'teal')):actLine(action(drill?'结束演练':'撤回码头',()=>{dismiss();if(dive)surface('manual');else if(voyage)leaveBoat();else retreat()},'red'),
+ (mode==='harbor'?actLine(...(review?[]:[action('存档簿',()=>slots(menu),'teal'),action('导出存档',exportSave,'blue')]),action(review?'返回分章验收':otherJourney()?'核对进度':'保存并回标题',returnToTitle,otherJourney()?'red':'teal')):actLine(action(drill?'结束演练':'撤回码头',()=>{dismiss();if(dive)surface('manual');else if(voyage)leaveBoat();else retreat()},'red'),
   ...(atSea?[action('看船位',boatWatch,'teal'),...(review?[]:otherJourney()||!persistent?[action('导出存档',exportSave,'blue')]:[action('保存并回标题',returnToTitle,'teal')])]:[]),
   ...(mode==='boss'&&boss?[action('走位示范',()=>tactic(boss.state.stage,menu,'返回暂停'),'teal'),reviewDamage(menu,'返回暂停')]:[])))+hint(message),dismiss,!!atSea)
 }
@@ -862,7 +1074,7 @@ function searchHelp(back=dismiss,state={query:'',group:0,id:''}){
    provision:()=>mode==='harbor'?provisionDesk(again):supplyDesk(again),
    upgrade:()=>gearPlan(goal,again),budget:()=>mode==='dive'?diveBudget(again,goal):quoteAtPier(goal),meet:()=>agenda('meet',0,again),
    evidence:()=>book('clues',again),recipe:()=>book('cook',again),ending:()=>book('ending',again),
-   street:()=>streetBook(again),visitors:()=>visitorBook(again),friends:()=>bondBook(again),renewal:()=>goal==='buzz'?buzz(again,-1):renewal(again,goal||'plan'),deep:()=>deepBook(again,goal||'book'),trade:()=>deepBook(again,'trade',/送礼/.test(state.query)?3:/降价/.test(state.query)?4:0),album:()=>book('album',again),portrait:()=>pierCam.open(g,again),fish:()=>schoolBook(0,dive.state.zone,again),
+   street:()=>streetBook(again),visitors:()=>visitorBook(again),friends:()=>bondBook(again),renewal:()=>goal==='buzz'||goal==='research'?buzz(again,-1,goal==='research'?3:0):renewal(again,goal||'plan'),deep:()=>deepBook(again,goal||'book'),trade:()=>deepBook(again,'trade',/送礼/.test(state.query)?3:/降价/.test(state.query)?4:0),album:()=>book('album',again),portrait:()=>pierCam.open(g,again),fish:()=>schoolBook(0,dive.state.zone,again),
    trace:()=>{TideDiveLog.watch(dive.state,dive.elapsed);showTrace(TideDiveLog.close(dive.state,'live'),dive.state.zone,again,'live','返回查找')},
    nav:()=>diveChart(again),clean:()=>salvageDesk(undefined,undefined,again),tactic:()=>tactic(boss.state.stage,again,'返回查找')
   };
@@ -995,8 +1207,8 @@ function waterPractice(id,back,done){
   demo.click(640*p.x,360*p.y);draw()
  }
  sea.onpointerdown=e=>{
-  if(pointer!==null||e.button!==0||demo.paused)return;
-  e.preventDefault();pointer=e.pointerId;sea.setPointerCapture(pointer);point(e)
+  if(pointer!==null||demo.paused||!TidePad.capture(e,sea))return;
+  e.preventDefault();pointer=e.pointerId;point(e)
  };
  sea.onpointermove=e=>{if(hand)point(e)};
  sea.onpointerup=sea.onpointercancel=sea.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null};
@@ -1016,19 +1228,46 @@ function preferences(back=dismiss){
  };
  const inAction=mode!=='title'&&mode!=='harbor';
  panel('操作设置','shell',row('sun','界面布局 · '+(prefs.compact?'简洁模式（推荐）':'展开模式'),'简洁模式把常用功能收进右上角的菜单。下海后点「工具」查潜点、取景或回放航迹。',action(prefs.compact?'切回展开模式':'切换简洁模式',()=>flip('compact'),'gold'))+
+  row('sound','声音 · 音乐 '+(mixer.options.music?mixer.options.musicVolume+'%':'关闭')+'　音效 '+(soundOn?mixer.options.effectsVolume+'%':'关闭'),'分别调整配乐、提示音与水下环境声。',action('声音设置',()=>audioOptions(()=>preferences(back)),'teal'))+
   row('book','对话字号 · '+(prefs.bigText?'大字':'常规'),'调整人物对白与选择文字的大小。对话中也能按 Z 切换，不会跳到下一句。',action(prefs.bigText?'恢复常规字':'使用大字',()=>flip('bigText'),'teal'))+
-  row('net','游玩节奏 · '+(prefs.relaxed?'舒缓':'标准'),'舒缓模式多 30 秒氧气，扩大渔网范围。火候指针走得慢一些，终战多 3 格护甲并延长射程。',action(prefs.relaxed?'恢复标准':'切换舒缓',()=>flip('relaxed'),'teal'))+
+  row('net','游玩节奏 · '+(prefs.relaxed?'舒缓':'标准'),'舒缓模式多 30 秒氧气，扩大渔网范围。火候减速，关闭耐心与糊锅，终战多 3 格护甲并延长射程。',action(prefs.relaxed?'恢复标准':'切换舒缓',()=>flip('relaxed'),'teal'))+
   row('lamp','救援光圈 · '+(prefs.rescue?'开启':'关闭'),'旧街遇到刺豚或巨鱼时，点浅蓝光圈或按 F 游开。仍需自己选择时机出招。',action(prefs.rescue?'关闭实战光圈':'开启实战光圈',()=>flip('rescue'),'teal'))+
   row('anchor','触屏摇杆 · '+(prefs.pad?'显示':'隐藏'),'左手拖动摇杆游动，右手按住出招。仍可点水面或用方向键。',action(prefs.pad?'隐藏摇杆':'显示摇杆',()=>flip('pad'),'teal'))+
-  row('anchor','画面 · '+(prefs.steady?'减弱动态效果':'默认'),'可关闭镜头震动、受击红闪和切换场景的闪屏。',action(prefs.steady?'恢复动态':'减弱动态',()=>flip('steady'),'teal'))+
+  row('anchor','画面 · '+(prefs.steady?'减弱动态效果':'默认'),'关闭镜头震动、受击红闪和转场闪屏，跳过出海仪式。',action(prefs.steady?'恢复动态':'减弱动态',()=>flip('steady'),'teal'))+
+  row('anchor','出海仪式 · '+(prefs.steady?'已跳过':prefs.fullLaunch?'每次完整':'首航完整'),prefs.steady?'已减弱动态效果。恢复动态后可以调整出海仪式。':'首航登船、鸣笛、跃海。之后默认缩短一半，随时可点跳过。',action(prefs.fullLaunch?'首航完整':'每次完整',()=>flip('fullLaunch'),'teal',prefs.steady))+
   row('book','剧情 · '+(prefs.brief?'精简对白':'完整短剧'),'完整短剧有老屋互动与长桌宴演出。精简对白保留全部选择。已读到一半的主线会读完这段再切换。',action(prefs.brief?'完整短剧':'精简对白',()=>flip('brief'),'teal'))+
   row('moon','街坊临行提醒 · '+(prefs.farewell?'开启':'关闭'),'下海、睡觉或修屋前，提示即将错过的街坊小剧场。',action(prefs.farewell?'关闭提醒':'开启提醒',()=>flip('farewell'),'teal'))+
-  row('bowl','游戏音效','烹饪、收网、金币和汽笛的提示音。',action(soundOn?'关闭音效':'开启音效',()=>{toggleSound(false);preferences(back)},'blue'))+
   hint((inAction?'新节奏将在下次出发、开火或重试时生效。':'可以随时切换，不影响报酬、故事和归宿。')+(review?'分章页只在当前页面保留设置。':''))+
   actLine(action('返回',close),action('玩法手册',()=>help(()=>preferences(back)),'blue')),close,true)
 }
 
-function toggleSound(redraw=true){soundOn=!soundOn;try{if(!review)localStorage.setItem(settings,soundOn?'on':'off')}catch{}if(soundOn){audio();sfx('good')}if(redraw&&mode==='title'){title();toast(soundOn?'音效已开启':'音效已关闭')}}
+function toggleSound(redraw=true){
+ soundOn=!soundOn;mixer.configure({effects:soundOn});
+ if(soundOn){audio();sfx('good')}
+ if(redraw&&mode==='title'){title();toast(soundOn?'音效已开启':'音效已关闭')}
+}
+function audioOptions(back){
+ const state=mixer.options;
+ function toggle(key){
+  const v=mixer.configure({[key]:!state[key]});soundOn=v.effects;audio();audioOptions(back);
+  if(key==='effects'&&soundOn)sfx('coin')
+ }
+ const line=(key,name)=>{
+  const vol=state[key+'Volume'];
+  return '<div class="mix-level"><label for="mix-'+key+'">'+name+'</label>'+
+   '<input id="mix-'+key+'" aria-label="'+name+'音量" type="range" min="0" max="100" step="1" value="'+vol+'">'+
+   '<output for="mix-'+key+'">'+vol+'%</output>'+action((state[key]?'关闭':'开启')+name,()=>toggle(key),state[key]?'teal':'blue')+'</div>'
+ };
+ panel('声音设置','sound',line('music','音乐')+line('effects','音效')+
+  row('net','水下环境声 · '+(state.ocean?'开':'关'),'洋流、鲸鸣与气泡随下潜变化，跟随音效音量。',action(state.ocean?'关闭环境声':'开启环境声',()=>toggle('ocean'),'blue'))+
+  hint((mode==='title'&&TideAudioAssets.theme?'主题曲《潮灯海风》　·　':'')+'切到后台自动暂停声音。'+(review?'分章试玩不会改动正式设置。':'设置保存在本机。'))+
+  actLine(action('返回',back,'blue'),...['net','cook','coin','hit'].map((id,i)=>action(['收网','起锅','金币','命中'][i],()=>sfx(id),'teal',!soundOn))),back,true);
+ for(const input of overlay.querySelectorAll('.mix-level input')){
+  const key=input.id.slice(4);
+  input.oninput=()=>{input.nextElementSibling.value=input.value+'%';mixer.configure({[key+'Volume']:+input.value})};
+  input.onchange=()=>{if(key==='effects')sfx('coin')}
+ }
+}
 function fullscreen(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch(()=>toast('当前窗口不支持全屏'))}
 function downloadRecord(text,name){
  const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
@@ -1041,10 +1280,10 @@ function bookPreview(book,back,outgoing=false){
  if(review||!['title','harbor'].includes(mode))return;
  if(!book){toast('还没有可以备份的旅程。');return}
  function apply(o){
-  const {sound,...values}=o;Object.assign(prefs,values);
+  const {sound,mix,...values}=o;Object.assign(prefs,values);
   const stored=applySettings();let audioSaved=false;
-  soundOn=sound;
-  try{localStorage.setItem(settings,sound?'on':'off');audioSaved=true}catch{}
+  soundOn=sound;const prefsNow=mixer.configure(mix||{effects:soundOn});audio();
+  try{audioSaved=localStorage.getItem(mixKey)===JSON.stringify(prefsNow)&&localStorage.getItem(settings)===(sound?'on':'off')}catch{}
   if(mode==='title')title();
   return stored&&audioSaved
  }
@@ -1057,7 +1296,7 @@ function exportBook(back){
  if(otherJourney()){progressFork(back);return}
  try{
   const active=mode==='title'?saved:g;
-  bookPreview(TideSaveBook.collect(archive,active,prefs,soundOn),back,true)
+  bookPreview(TideSaveBook.collect(archive,active,bookPrefs(),soundOn),back,true)
  }catch{toast('暂时无法打包整簿。可单独导出当前旅程。',3500)}
 }
 let importVersion=0;
@@ -1153,11 +1392,12 @@ function dockMenu(focus='',back=dismiss){
   return '<section><h3>'+esc(label)+'</h3>'+cells+(items.length<5?'<p>'+esc(empty)+'</p>':'')+'</section>'
  }).join('');
  panel('码头菜单　·　第 '+g.day+' 天','bag','<div class="dock-cards">'+columns+'</div>'+
-  '<div class="dock-card-bottom"><span>点格子或按字母进入，方向键移动，回车确认。</span>'+action('收起菜单 '+key('Q'),dismiss,'blue')+'</div>',back,true);
+  '<div class="dock-card-bottom"><span>点格子或按字母，方向键选，回车确认。</span>'+
+   action('今晚推荐',()=>tonight(()=>dockMenu(focus,back)),'teal')+action('收起菜单 '+key('Q'),dismiss,'blue')+'</div>',back,true);
  if(focus)overlay.querySelector('[data-dock-key="'+focus+'"]')?.focus({preventScroll:true})
 }
 
-const drawerFold={shore:{atlas:true},sea:{}};
+const FH=TideFirstHour,drawerFold={shore:{quest:true,atlas:true,system:true},sea:{bag:true}};
 function runDrawerItem(id,back=openDrawer){
  if(id==='compact'){
   prefs.compact=!prefs.compact;applySettings();seenUI='';refresh();
@@ -1165,7 +1405,7 @@ function runDrawerItem(id,back=openDrawer){
   back();return
  }
  const map={
-  bag:()=>book('bag',back),ledger:()=>ledgerBook(g.day,'cash',back),week:()=>tideWeek(back),prep:()=>renewal(back,'prep'),regulars:()=>regularBook(back),
+  forecast:()=>tonight(back),bag:()=>book('bag',back),ledger:()=>ledgerBook(g.day,'cash',back),week:()=>tideWeek(back),prep:()=>renewal(back,'prep'),regulars:()=>regularBook(back),
   rush:()=>rushIntro(back),furnish:()=>furnish(back),book:()=>book('goal',back),
   journey:()=>journey(ch(),back),board:()=>board(undefined,back),agenda:()=>agenda('now',0,back),
   street:()=>streetBook(back),visitors:()=>visitorBook(back),friends:()=>bondBook(back),renewal:()=>renewal(back),deep:()=>deepBook(back),neighbors:()=>neighbors('here',back),daily:()=>daily(back),species:()=>schoolBook(0,dive?.state.zone||'D',back),
@@ -1182,20 +1422,21 @@ function openDrawer(resume){
  if(!['harbor','dive'].includes(mode)||busy)return;
  releaseInput();msg.className='';msg.textContent='';layer('panel');onNext=null;onPrev=null;onEscape=dismiss;
  const water=mode==='dive'&&dive,fold=drawerFold[water?'sea':'shore'];
- const groups=water?DR.diveGroups(g,dive.state,{compact:prefs.compact,review}):DR.harborGroups(g,{compact:prefs.compact,review});
+ const all=water?DR.diveGroups(g,dive.state,{compact:prefs.compact,review}):DR.harborGroups(g,{compact:prefs.compact,review});
+ const more=!!resume?.more,groups=water?all:FH.groups(g,all,more);
  // 记住触发按钮相对滚动区的位置。从子页返回时只有这个按钮恢复焦点，不滚动整个页面。
  const remember=(id,expand=false)=>{
   const btn=overlay.querySelector('[data-drawer="'+id+'"]');
   const offset=btn?.offsetHeight?btn.offsetTop-body.offsetTop-body.scrollTop:null;
   const top=body.scrollTop;
-  return ()=>openDrawer({id,offset,top,expand})
+  return ()=>openDrawer({id,offset,top,expand,more})
  };
  const select=id=>runDrawerItem(id,remember(id));
  buttonActions={};
  const sections=groups.map(gr=>{
   const folded=!!fold[gr.id],groupBadge=gr.items.reduce((s,it)=>s+it.badge,0);
   const head=action(icon(gr.icon)+'<span>'+esc(gr.title)+'</span>'+(groupBadge?'<b class="dr-badge">'+groupBadge+'</b>':'')+'<em aria-hidden="true">'+(folded?'▸':'▾')+'</em>',()=>{
-   const restore=remember('fold-'+gr.id,folded);fold[gr.id]=!folded;restore()
+   const restore=remember('fold-'+gr.id,folded);for(const other of groups)fold[other.id]=true;fold[gr.id]=!folded;restore()
   },'drawer-group-btn'+(folded?' folded':'')).replace('<button ','<button data-drawer="fold-'+gr.id+'" aria-expanded="'+!folded+'" aria-controls="dr-'+gr.id+'" ');
   const rows='<div id="dr-'+gr.id+'" class="drawer-items"'+(folded?' hidden':'')+'>'+gr.items.map(it=>
    action(icon(it.icon)+'<span><b>'+esc(it.label)+'</b><small>'+esc(it.meta)+'</small></span>'+(it.badge?'<em class="dr-pill">'+it.badge+'</em>':'')+(it.key?'<span class="key">'+esc(it.key)+'</span>':''),
@@ -1203,10 +1444,14 @@ function openDrawer(resume){
   ).join('')+'</div>';
   return '<section class="drawer-sec">'+head+rows+'</section>'
  }).join('');
- const foot=mode==='harbor'?action('经典全览',()=>dockMenu('',remember('classic')),'blue').replace('<button ','<button data-drawer="classic" ')+action('收起',dismiss,'teal'):action('收起抽屉',dismiss,'teal');
+ const expand=!water&&FH.level(g)<4?action(more?'只看常用':'全部功能',()=>openDrawer({more:!more,top:0}),'blue'):'';
+ const checklist=water?'':'<section class="dr-today"><b>今日三件事'+action('今晚推荐',()=>select('forecast'),'teal').replace('<button ','<button data-drawer="forecast" ')+'</b>'+FH.tasks(g).map(q=>
+  action((q.done?'✓ ':'○ ')+q.title,()=>q.target==='friends'?select('friends'):go(q.target),q.done?'done':q.disabled?'later':'blue',q.disabled)).join('')+'</section>';
+ const classic=!water&&(more||FH.level(g)>1)?action('经典全览',()=>dockMenu('',remember('classic')),'blue').replace('<button ','<button data-drawer="classic" '):'';
+ const foot=mode==='harbor'?expand+classic+action('收起',dismiss,'teal'):action('收起抽屉',dismiss,'teal');
  overlay.innerHTML='<div class="drawer-shade"><aside class="hud-drawer'+(resume?' restored':'')+'" role="dialog" aria-modal="true" aria-label="功能抽屉">'+
   '<header>'+icon('menu')+'<div><b>功能抽屉</b><small>第 '+g.day+' 天 · Lv.'+P.rank(g.xp)+' ('+g.xp+' XP)</small></div><button class="close" aria-label="关闭" data-cmd="back">'+icon('close')+'</button></header>'+
-  '<div class="drawer-body">'+sections+'</div><footer>'+foot+'</footer></aside></div>';
+  '<div class="drawer-body">'+checklist+sections+'</div><footer>'+foot+'</footer></aside></div>';
  sprites(overlay);
  const body=overlay.querySelector('.drawer-body');
  overlay.querySelector('.drawer-shade').addEventListener('click',e=>{if(e.target===e.currentTarget)dismiss()});
@@ -1241,22 +1486,37 @@ function portUI(){
  const curPlaces=activePlaces(),zoneMeta=SP.transitionMeta(portZone);
  const fair=TideRevival.eligible(g)&&TideRevival.season(g);
  const fairSign=fair?'<button class="moon-fair" data-cmd="fair">'+icon('moon')+fair+'　'+(TideRevival.eventOn(g)?'去备菜':'看节庆')+' ›</button>':'';
- const edgeSign=portZone==='dock'
-  ?'<button class="edge-link right" data-scene="market" title="前往潮汐夜市"><span>潮汐夜市</span> ›</button>'
-  :'<button class="edge-link left" data-scene="dock" title="前往港湾码头">‹ <span>港湾码头</span></button>';
+ const edgeSign='<button class="edge-link left" data-cmd="west">‹ '+(portZone==='dock'?'灯塔岬':'港湾码头')+'</button>'+
+   '<button class="edge-link right" data-cmd="east">'+(portZone==='dock'?'潮汐夜市':'风铃街')+' ›</button>';
+ const stride='<button data-cmd="coast-map" class="strand-keys'+(!g.strand&&!g.visits?' keys-only':'')+'" title="沿岸散步">'+
+  '<span class="keys-only">A D　走动　</span>沿岸图 ›</button>';
  if(prefs.compact){
-  let html='<button class="mission compact-mission" data-go="'+goal+'">'+icon(g.period==='night'?'moon':'sun')+'<div><span class="sub">第 '+g.day+' 天 · '+day+' · '+esc(zoneMeta.title)+(NN.weather(g)?' · '+NN.weather(g):'')+'</span>'+esc(task)+' ›</div></button>'+
-   '<div class="corner compact-corner"><div class="hud-pill"><button class="pill-seg" data-cmd="ledger" title="夜市账本 Z" aria-label="余额 '+g.coins+' 枚">'+wallet()+'</button><i class="pill-sep" aria-hidden="true"></i><button class="pill-seg" data-cmd="bag" title="鱼篓 B" aria-label="鱼篓 '+sum()+' 尾">'+icon('bag')+'<span>'+sum()+'</span></button></div>'+
-   '<button class="badge home-btn" data-cmd="gohome" title="回到老屋安全区 · Shift+H / Home" aria-label="回家（安全区）">'+icon('lamp')+'<span>回家</span></button>'+
-   '<button class="badge drawer-btn'+(noteCount?' has-dot':'')+'" data-cmd="drawer" title="展开功能抽屉（背包·任务·图鉴·设置） Q" aria-label="功能抽屉">'+icon('menu')+'<span>菜单</span>'+(noteCount?'<b>'+noteCount+'</b>':'')+'</button></div>';
-  for(const [k,a] of Object.entries(curPlaces)){
-   let name=placeName(k),py=a.y;
-   html+='<button class="place '+(k===goal?'active':'')+(k===nearest?' near':'')+'" data-go="'+k+'" style="left:'+a.x/6.4+'%;top:'+py/3.6+'%">'+icon(a.icon)+name+'</button>';
+  const intro=FH.level(g)===1,location='第 '+g.day+' 天 · '+day+(intro?'':' · '+esc(zoneMeta.title))+(NN.weather(g)?' · '+NN.weather(g):'');
+  const next=FH.checklist(g);
+  const mission='<button class="mission compact-mission fh-task" '+(intro?'data-cmd="drawer"':'data-go="'+goal+'"')+'>'+
+   '<span class="fh-line"><b>'+location+'</b><span>今日三件事'+(intro?'　'+key('Q')+' 菜单':'')+'</span></span>'+
+   '<span class="fh-steps">'+next+'</span><span class="fh-goal">'+esc(intro&&!g.visits?'下海捕两尾，回来交鱼学菜':task)+(intro?'':' ›')+'</span></button>';
+  if(intro){
+   const pair=FH.quick(g,goal);
+   const arch=portZone==='dock'?'<button class="place active" data-go="dive" style="left:22.1875%;top:43.333%">'+icon('net')+placeName('dive')+'</button>':'';
+   hud.innerHTML=mission+arch+edgeSign+'<div class="dock compact-dock fh-first">'+stride+
+    '<button class="hotkey" data-walk="-1" aria-label="向左走">'+icon('left')+'</button>'+pair.map(([id,text])=>
+    '<button class="action '+(id===goal?'gold':'teal')+'" data-go="'+id+'">'+icon(places[id]?.icon||'lamp')+(id==='dive'?placeName(id):text)+
+    (id==='chef'?' · '+sum()+' 尾':'')+'</button>').join('')+'<button class="hotkey" data-walk="1" aria-label="向右走">'+icon('right')+'</button></div>';
+   sprites(hud);return
   }
-  html+=fairSign+edgeSign+sceneNavHTML(portZone)+
-   '<div class="dock compact-dock"><button class="hotkey" data-walk="-1" aria-label="向左走">'+icon('left')+'<span class="keys-only"> A</span></button>'+
-   '<button class="action gold" data-cmd="use">'+key('E')+' '+(primary.label||placeName(primary.id))+'</button>'+
-   '<button class="hotkey" data-walk="1" aria-label="向右走"><span class="keys-only">D </span>'+icon('right')+'</button></div>';
+  let html=mission+
+   '<div class="corner compact-corner"><div class="hud-pill"><button class="pill-seg" data-cmd="ledger" aria-label="余额 '+g.coins+' 枚">'+wallet()+'</button><i class="pill-sep"></i><button class="pill-seg" data-cmd="bag" aria-label="鱼篓 '+sum()+' 尾">'+icon('bag')+'<span>'+sum()+'</span></button></div>'+
+   '<button class="badge home-btn" data-cmd="gohome" aria-label="回家（安全区）">'+icon('lamp')+'<span>回家</span></button>'+
+   '<button class="badge drawer-btn" data-cmd="drawer" aria-label="功能抽屉">'+key('Q')+'<span>菜单</span>'+(noteCount&&FH.level(g)>2?'<b>'+noteCount+'</b>':'')+'</button></div>';
+  for(const [k,a] of Object.entries(curPlaces)){
+   if(k==='ship'&&g.sold<2&&k!==goal||k==='guest'&&!g.served&&k!==goal)continue;
+   html+='<button class="place '+(k===goal?'active':'')+(k===nearest?' near':'')+'" data-go="'+k+'" style="left:'+a.x/6.4+'%;top:'+a.y/3.6+'%">'+icon(a.icon)+placeName(k)+'</button>'
+  }
+  html+=fairSign+edgeSign+
+   '<div class="dock compact-dock">'+stride+'<button class="hotkey" data-walk="-1" aria-label="向左走">'+icon('left')+'</button>'+
+   '<button class="action gold" data-cmd="use">'+key('E')+(primary.label||placeName(primary.id))+'</button>'+
+   '<button class="hotkey" data-walk="1" aria-label="向右走">'+icon('right')+'</button></div>';
   hud.innerHTML=html;sprites(hud);return
  }
  let html='<button class="mission" data-go="'+goal+'">'+icon(g.period==='night'?'moon':'sun')+'<div><span class="sub">第 '+g.day+' 天 · '+day+' · '+esc(zoneMeta.title)+(NN.weather(g)?' · '+NN.weather(g):'')+'　'+titleText()+'</span>'+esc(task)+'　›</div></button>'+
@@ -1266,7 +1526,7 @@ function portUI(){
   html+='<button class="place '+(k===goal?'active':'')+'" data-go="'+k+'" style="left:'+a.x/6.4+'%;top:'+py/3.6+'%">'+icon(a.icon)+name+'</button>';
  }
  html+=fairSign+edgeSign+sceneNavHTML(portZone)+
- '<div class="dock"><button class="hotkey" data-walk="-1" aria-label="向左走">'+icon('left')+'<span class="keys-only"> A</span></button>'+
+ '<div class="dock">'+stride+'<button class="hotkey" data-walk="-1" aria-label="向左走">'+icon('left')+'<span class="keys-only"> A</span></button>'+
  '<button class="action gold" data-cmd="use">'+key('E')+' '+(primary.label||placeName(primary.id))+'</button>'+
  '<button class="hotkey" data-walk="1" aria-label="向右走"><span class="keys-only">D </span>'+icon('right')+'</button></div>'+
  '<button class="mini left'+(g.xp>9999?' short-xp':'')+'" data-cmd="book">'+icon('net')+' Lv.'+P.rank(g.xp)+'　'+g.xp+' XP</button>'+
@@ -1281,6 +1541,7 @@ function refresh(){
  if(mode==='harbor'){
   scenery.className=festive||cue||rehearsal||movie?'harbor '+g.period:'';
   const curPlaces=activePlaces();
+  if(onStrand()){nearest='';beach().refresh();seenUI='strand';return}
   const place=Object.keys(curPlaces).find(k=>Math.abs(curPlaces[k].x-g.x)<34)||'';
   if(nearest!==place||!seenUI){nearest=place;portUI();seenUI='harbor:'+portZone}
  }else if(mode==='dive')diveUI();
@@ -1291,7 +1552,7 @@ function refresh(){
 function dirty(){seenUI='';refresh()}
 // 任务、街坊和食谱共用分屏后的场景坐标。换屏后再触发交谈或开灶。
 function walkToSpot(id,arrive){
- clearInput();
+ leaveStrand();clearInput();
  const zone=SP.zoneOf(id);
  if(zone==='home'){
   if(roomActive)arrive();else switchScene('home','',arrive);
@@ -1303,6 +1564,7 @@ function walkToSpot(id,arrive){
  dest=spot.x;afterWalk=arrive
 }
 function toSpot(id){
+ leaveStrand();
  if(!places[id])return;
  if(id==='house'){switchScene('home');return}
  const targetZone=SP.zoneOf(id);
@@ -1400,11 +1662,13 @@ function sideHere(place,back){
  return NN.available(g,'port',place).map(k=>sideRow(k,back)).join('')
 }
 // 点人物先走近，第二次确认才会发生交易、剧情或时间变化。
-const pierside=()=>SP.actorsIn(portZone,TideWharf.cast(g,gameTime));
+const times=TideDockHours;
+const pierside=()=>SP.actorsIn(portZone,times.pier(g,TideWharf.cast(g,gameTime)));
 function hoverResident(id=''){
  hoverId=id;canvas.style.cursor=id?'pointer':''
 }
 function actorAt(e){
+ if(onStrand())return null;
  const u=TidePad.point(e,canvas);
  return TideWharf.pick(pierside(),u.x*640,u.y*360,e.pointerType!=='mouse')
 }
@@ -1413,12 +1677,12 @@ function talkOnPier(id){
  const a=pierside().find(w=>w.id===id);
  if(!a){dismiss();return}
  const again=()=>talkOnPier(id),label=placeName(a.spot);
- const title=a.id==='chef'?'隔壁面摊':a.id==='crew'?'东边船坞':a.id==='cat'?'老屋门口':a.id==='neighbor'?'夜市街边':a.spot==='shop'?'红棚摊前':'栈桥长凳';
- const voice=Number.isInteger(a.talk)&&NN.sayings(g,a.talk).length;
+ const title=a.id==='king'?'码头栈桥':a.id==='chef'?'隔壁面摊':a.id==='crew'?'东边船坞':a.id==='cat'?'老屋门口':a.id==='neighbor'?'夜市街边':a.spot==='shop'?'红棚摊前':'栈桥长凳';
+ const voice=Number.isInteger(a.talk)&&times.can(g,a.talk)&&NN.sayings(g,a.talk).length;
  const call=where=>()=>{dismiss();use(where)};
- const what=({chef:'看看收鱼价',customer:'去开摊',neighbor:'去开摊',keeper:'去开摊',crew:g.crew?'查看排班':'去船坞',cat:'上二楼',walker:g.shop?'去开摊':'去栈桥'})[id]||
+ const what=({king:'岸上问候',chef:'看看收鱼价',customer:'去开摊',neighbor:'去开摊',keeper:'去开摊',crew:g.crew?'查看排班':'去船坞',cat:'上二楼',walker:g.shop?'去开摊':'去栈桥'})[id]||
   (g.heart&&g.trial?label:!g.family?'听听船工的话':!g.gift?'看看饭盒':'看看长凳');
- const primary=id==='crew'&&g.crew?crewDesk:id==='cat'?()=>loft():id==='walker'?()=>go(g.shop?'shop':'dive'):call(a.spot);
+ const primary=id==='king'?()=>bondBook(again,8):id==='crew'&&g.crew?crewDesk:id==='cat'?()=>loft():id==='walker'?()=>go(g.shop?'shop':'dive'):call(a.spot);
  const actions=[action(what,primary)];
  if(voice)actions.push(action('闲聊一句',()=>hear(a.talk,again,false,true),'teal'));
  if((id==='customer'||a.order)&&g.served)actions.push(action('看熟客单',()=>regularBook(again),'teal'));
@@ -1437,7 +1701,7 @@ function talkOnPier(id){
  }
  panel('在码头相遇','shell',intro+reservation+bonus+actLine(...actions)+actLine(action('继续逛逛',dismiss,'blue')),dismiss,!!(a.order&&a.scene));
  const pic=overlay.querySelector('.res-profile canvas');
- if(id==='cat'||id==='chef'||id==='father'||id==='sailor')portrait(pic,a.name);
+ if(id==='king'||id==='cat'||id==='chef'||id==='father'||id==='sailor')portrait(pic,a.name);
  else Art.person(pic.getContext('2d'),a.role,28,51,1,gameTime,'idle',1.32)
 }
 function approachResident(id){
@@ -1454,7 +1718,7 @@ function peopleHere(back=dismiss){
  panel('栈桥上的人','shell','<p>点人或头像走过去。对话气泡有新故事。'+(crowd.some(a=>a.order)?'菜牌上青色要清淡，红色要香辣，叹号表示缺鱼。':'')+'</p><div class="chat-cards">'+items+'</div>'+actLine(action('继续逛逛',dismiss,'teal')),back,true);
  for(const el of overlay.querySelectorAll('[data-actor]')){
   const a=crowd[Number(el.dataset.actor)];
-  if(a.role==='cat')portrait(el,a.name);else Art.person(el.getContext('2d'),a.role,28,51,1,gameTime,'idle',1.26)
+  if(a.role==='cat'||a.role==='king')portrait(el,a.name);else Art.person(el.getContext('2d'),a.role,28,51,1,gameTime,'idle',1.26)
  }
 }
 
@@ -1469,6 +1733,7 @@ function walkShort(k,after=null,plan=null){
 }
 const chats=new Map();
 function hear(i,back=dismiss,album=false,local=false){
+ if(!album&&mode==='harbor'&&!times.can(g,i)){back();toast(times.info(g,i).hint);return}
  const a=album?NN.chatter[i].lines.map((_,j)=>j):NN.sayings(g,i);
  if(!a.length){back();return}
  const label=[i,g.day,g.period,g.route,...a].join('|');
@@ -1489,9 +1754,9 @@ function chatPanel(again,album=false){
  const cards=[];
  for(let i=0;i<NN.chatter.length;i++){
   const [who,location]=NN.neighbors[i],where=SP.talkSpot(i,location),lines=NN.sayings(g,i);
-  if(!album&&(!lines.length||where==='sea'))continue;
+  if(!album&&(!lines.length||!times.can(g,i)||where==='sea'&&i!==8))continue;
   const name=i===7&&g.heart&&!album?'街坊':who;
-  const detail=album?NN.chatter[i].lines.length+' 句':({chef:'隔壁面摊',house:i===10?'海景二楼':'老屋门口',ship:'东边船坞',dive:'码头栈桥',guest:'夜市长凳',shop:'红棚摊前'})[where];
+  const detail=album?NN.chatter[i].lines.length+' 句':i===8?'码头栈桥':({chef:'隔壁面摊',house:i===10?'海景二楼':'老屋门口',ship:'东边船坞',dive:'码头栈桥',guest:'夜市长凳',shop:'红棚摊前'})[where];
   cards.push(action('<canvas data-hear="'+name+'" width="56" height="56"></canvas><span>'+esc(name)+'<small>'+detail+'</small></span>',()=>hear(i,again,album),'blue'))
  }
  content+='<div class="chat-cards'+(album?' archive':'')+'">'+cards.join('')+'</div>';
@@ -1542,7 +1807,7 @@ function neighbors(tab='here',back=dismiss){
    const names=TideBonds.available(g).map(k=>TideBonds.jobs[k].name);
    body+=hint('夜市热心肠　·　'+(names.length?'可推进支线　'+names.join('、'):'去人物图鉴查看下一次见面的时辰')+'。')
   }
-  body+=actLine(action('人物图鉴',()=>bondBook(again)),action('找街坊闲聊',()=>neighbors('chat',back),'teal'),action('栈桥上的人 Y',peopleHere,'blue'),...(g.sold>=2?[action('今天见谁',()=>agenda('meet',0,again),'blue')]:[]));
+  body+=actLine(action('人物图鉴',()=>bondBook(again)),action('找街坊闲聊',()=>neighbors('chat',back),'teal'),action('栈桥上的人 Y',peopleHere,'blue'),...(g.sold>=2?[action('今天见谁',()=>dockHours(again),'blue')]:[]));
   if(NN.picked(g,'1A')===0&&!g.neighbors.herb&&g.day<=g.neighbors.first+1)body+=hint('次日再交鱼，老摊主会送你一把葱花。');
   if(NN.picked(g,'1A')===1&&g.day===g.neighbors.first+1)body+=hint('老摊主提醒过，今早栈桥左侧的银鳞鱼更密。');
   if(g.neighbors.herb===1)body+=hint('老摊主那把葱花还在。下一份收费菜 +5 枚。');
@@ -1784,23 +2049,38 @@ function beforeLeaving(step,confirm,cancel=dismiss,barter=false,wanted=-1,plan=n
  return true
 }
 function submerge(zone='D',wanted=-1,accepted=false){
+ leaveStrand();
  if(roomActive)resetRoom();
  if(!Object.hasOwn(waters,zone)||(zone!=='D'&&!g.endings.includes(zone)))zone='D';
  if(!accepted&&beforeLeaving('dive',()=>submerge(zone,wanted,true),dismiss,false,wanted))return;
  if(E.overnight(g)){
-  morning(()=>{submerge(zone,wanted,true);if(g.visits&&wanted===-1)toast('第 '+g.day+' 天 · 清晨出海',1200)});return
+  morning(()=>submerge(zone,wanted,true));return
  }
+ launchSequence(zone,wanted)
+}
+function launchSequence(zone,wanted,preview=false){
+ const lengthMode=TideLaunch.lengthMode(prefs,g.visits,preview);
+ if(lengthMode==='skip'){dismiss();sfx('dive');enterWater(zone,wanted);return}
+ crossing.cancel();clearCurtain();releaseInput();clearTimeout(noticeTimer);msg.className='';msg.textContent='';
+ layer('panel');cue=null;onPrev=null;stageWalk=null;
+ modalPlayer=TideLaunch.play({overlay,pics:seascapes,water:waters[zone],sound:sfx,day:g.day,zone,
+  brief:lengthMode==='brief',
+  finish:()=>{dismiss();enterWater(zone,wanted)}
+ });
+ onEscape=onNext=modalPlayer.skip;dialogFocus()
+}
+function enterWater(zone,wanted){
  rescueStamp='';rescueWarned=false;rescueBase=save()&&!review?saved:null;
- mode='dive';scenery.className='';clearInput();clearTimeout(noticeTimer);msg.className='';msg.textContent='';sfx('dive');fade();for(const id of ['sonic','hit','tidal','wreck'])TidePaint.image(id);
+ mode='dive';scenery.className='';clearInput();clearTimeout(noticeTimer);msg.className='';msg.textContent='';for(const id of ['sonic','hit','tidal','wreck'])TidePaint.image(id);
  const homeWater=zone==='D';
- dive=createDive({zone,stamp:g.bonds.turtle.done,mirror:g.bonds.keeper.done,padCamera:prefs.pad,coast:E.survey(g,zone),relaxed:prefs.relaxed,steady:prefs.steady,bg:waters[zone],xp:g.xp,level:g.tank?1:0,capacity:P.capacity(g),chest:!homeWater||g.chest,hasLamp:!homeWater||g.lamp,
+ dive=createDive({zone,expedition:g,landmarks:N.points(g,{zone,cargo:[],rank:P.rank(g.xp),chest:g.chest,found:g.lamp}),onGather:()=>sfx('coin'),stamp:g.bonds.turtle.done,mirror:g.bonds.keeper.done,padCamera:usingPad(),coast:E.survey(g,zone),relaxed:prefs.relaxed,steady:prefs.steady,bg:waters[zone],xp:g.xp,harpoon:TideRevival.has(g,3),level:g.tank?1:0,capacity:P.capacity(g),chest:!homeWater||g.chest,hasLamp:!homeWater||g.lamp,
   post:homeWater?N.people(g,{zone,cargo:[]}).find(o=>o.k==='turtle'):null,
-  arrive:homeWater&&!g.visits&&!prefs.brief,firstNet:homeWater&&!g.sold,
+  arrive:false,firstNet:homeWater&&!g.sold,
   elite:!homeWater||g.elite,rescued:!homeWater||g.rescued,clean:g.clean,waste:g.waste,ultimate:g.heart,trialRun:homeWater&&g.heart&&!g.trial,
   allowCastNet:hasCastNet(),onHaul:hauled,companion:homeWater&&!!g.route,
   onWarning:()=>sfx('horn'),onReady:()=>sfx('bell'),onBuckle:()=>sfx('stamp'),onChain:()=>sfx('stamp'),
   onRelease:()=>{holdCast=false;keys.delete('Space');courseId=''},
-  onCatch:()=>sfx('good'),onMessage:s=>toast(taskTip(s),1950),onFind:()=>toast('获得旧鱼灯 · 回港挂在红棚摊前'),onExit:surface});
+  onCatch:()=>sfx('net'),onMessage:s=>toast(taskTip(s),1950),onFind:()=>toast('获得旧鱼灯 · 回港挂在红棚摊前'),onExit:surface});
  dive.state.cargo=[];dive.state.zone=zone;
  if(wanted?.lunch&&TideMeetings.lunchBox(g,P))dive.state.lunchTrip=true;
  if(wanted?.pierGoal&&TidePierBudget.goals(g,P).some(d=>d.id===wanted.pierGoal.id))dive.state.pierGoal={...wanted.pierGoal};
@@ -1968,6 +2248,7 @@ function closeHandNet(){
  dive.cast();diveUI()
 }
 function hauled(quantity){
+ sfx('net');
  const list=quantity.map((n,i)=>n?P.fish[i]+' +'+n:'').filter(Boolean);
  let note='';
  if(dive?.state.hand?.filter===-2){
@@ -1976,7 +2257,7 @@ function hauled(quantity){
   if(!plan.left)note='　·　备齐了';
   else if(plan.next)note='　·　F 追'+P.fish[plan.next.id]
  }
- if(list.length)toast('收网　'+list.join('　')+note,1650)
+ if(list.length)toast('收网　'+list.join('　')+strikeNote(dive.state)+note,1650)
 }
 
 // 水下只对结算副本试算。收鱼、收货、换目标后再算，平时的游动帧只复用一句提示。
@@ -2057,7 +2338,7 @@ function catchPreview(){
    action(verb,pick,'ng-pick '+(o.marked?'gold':'teal'),!can)+'</div>'
  }).join('');
  const head='<div class="ng-head"><span>'+P.weapons[q.weapon]+'　·　空位 '+q.free+'</span><b>'+lead+'</b><span>'+q.xp+' XP</span></div>';
- const order=n&&q.pooled>n?(q.free===n?'只剩 '+q.free+' 个空位。':'这种渔具一次捕一尾。')+'优先锁定的鱼，其次选离你最近的。':
+ const order=s.hunting&&q.pooled&&!reason&&!n?'正在闪避 · 等绿环或换武器。':n&&q.pooled>n?(q.free===n?'只剩 '+q.free+' 个空位。':s.hunting&&s.weapon===1?'冲刺中的鱼会逃网。':'这种渔具一次捕一尾。')+'优先锁定的鱼，其次选离你最近的。':
   n?'「可捕」是这一刻能入篓的数量，回到水下还得自己出招。':'点鱼种追踪视野内最近的一尾，等鱼发亮再出招。';
  const tip=route?'改追鱼会退出当前航向。直接返回会沿原路继续。':hidden?'离开这里后可重新选鱼。查看时暂停耗氧。':'查看时暂停耗氧。返回后鱼会游动，数量会跟着变。';
  const clear=s.mark?action('取消追踪',()=>{takeDiveControl();dismiss()},'blue'):'';
@@ -2071,7 +2352,7 @@ function diveUI(){
  let nearby=s.mark?null:seaNear(s),cap=s.mark?(s.mark.id<0?'靠近自动回收':s.markReady?'已锁定'+P.fish[s.mark.id]+' · 按出招':'正在追踪'+P.fish[s.mark.id]):nearby?nearby.label:s.guard?s.rescueTip+' · '+s.guard.broken+' / 3':s.chestNear?'打开宝箱':s.lampNear?'捞起鱼灯':s.near>=0?'捕捉'+P.fish[s.near]:P.weapons[s.weapon];
  if(!seenUI){
   if(prefs.compact){
-   hud.innerHTML='<div class="mission air compact-air"><div><span class="sub"><span>氧气 · <b id="meter"></b></span><span id="oxy"></span></span><span class="meter"><i id="airfill"></i></span><span id="lvl" hidden></span></div></div>'+
+   hud.innerHTML='<button type="button" class="mission air compact-air" data-cmd="nav" aria-label="打开潜点图与采集路线"><div><span class="sub"><span>氧气 · <b id="meter"></b></span><span id="oxy"></span></span><span class="meter"><i id="airfill"></i></span><span id="lvl" hidden></span></div></button>'+
    '<div class="corner compact-corner"><button class="badge ng-count" data-cmd="netGlance" aria-keyshortcuts="Y">'+icon('bag')+'<span id="hold"></span></button><button class="action gold home-btn" data-cmd="gohome" title="安全返航并回到老屋 · Shift+H / Home">'+icon('lamp')+'回家</button><button class="action teal" data-cmd="return">返港 '+key('R')+'</button><button class="badge drawer-btn" data-cmd="drawer" title="展开水下工具抽屉">'+icon('menu')+'<span>工具</span></button></div>'+
    '<button data-cmd="heading" id="seagoal" class="depth"></button><div class="aim" id="guide"></div><button id="seaTalk" data-cmd="seaTalk" class="action teal" hidden></button>'+
    '<div class="dock compact-dock">'+(hasCastNet()?'<button class="hotkey" data-cmd="thrownet">'+key('T')+' <span id="castMode">抛网</span></button>':'')+'<button class="hotkey" data-cmd="switch">'+key('Q')+' <canvas id="gearcase" width="48" height="48" aria-hidden="true"></canvas><span id="gear"></span></button><button class="action gold" data-cmd="cast">'+key('空格')+' <span id="cast"></span></button></div>';
@@ -2082,17 +2363,24 @@ function diveUI(){
    '<button data-cmd="heading" id="seagoal" class="depth"></button><div class="aim" id="guide"></div><button id="seaTalk" data-cmd="seaTalk" class="action teal" hidden></button>'+
    '<div class="dock">'+(hasCastNet()?'<button class="hotkey" data-cmd="thrownet">'+key('T')+' <span id="castMode">抛网</span></button>':'')+'<button class="hotkey" data-cmd="switch">'+key('Q')+' <canvas id="gearcase" width="48" height="48" aria-hidden="true"></canvas><span id="gear"></span></button><button class="action gold" data-cmd="cast">'+key('空格')+' <span id="cast"></span></button></div>';
   }
+  if(prefs.compact&&g.day===1&&!g.served){
+   for(const b of hud.querySelectorAll('[data-cmd="gohome"],[data-cmd="switch"]'))b.hidden=true
+  }
+  if(s.run&&g.sold&&!s.pierGoal)hud.insertAdjacentHTML('beforeend','<button class="badge run-chart-key" data-cmd="runMap" aria-keyshortcuts="I" title="本趟海图 · 采集路线与下潜索">海图 '+key('I')+'</button>');
   if(s.pierGoal)hud.insertAdjacentHTML('beforeend','<button id="pierEstimate" data-cmd="pierCash" title="暂停看分鱼试算 · Z"></button>');
   sprites(hud);seenUI='dive'
+ }
+ if(prefs.compact&&g.day===1&&!g.served){
+  const gear=by('gear').closest('button');if(gear.hidden!==(s.rank===1))gear.hidden=s.rank===1
  }
  const put=(id,v)=>{if(by(id).textContent!==v)by(id).textContent=v};
  put('oxy',Math.ceil(s.oxygen)+'%');by('airfill').style.width=s.oxygen+'%';by('airfill').style.background=s.oxygen<=25?'#f2665a':'';
  const weaponIcon=by('gearcase');if(weaponIcon.dataset.id!==String(s.weapon)){weaponIcon.dataset.id=s.weapon;TidePaint.paint('weapons',weaponIcon,[(s.weapon-1)*64,0,64,64])}
  if(s.pierGoal)diveBudgetHint(s);
- put('hold',n+' / '+s.capacity);put('lvl','Lv.'+s.rank+'　'+s.xp+' XP');put('meter','水深 '+s.depth+' 米');put('gear',P.weapons[s.weapon]);
+ put('hold',n+' / '+s.capacity);put('lvl','Lv.'+s.rank+'　'+s.xp+' XP');put('meter',(s.run?TideRun.layers[s.run.band].name+' ':'水深 ')+s.depth+' 米');put('gear',TideHunt.toNet(s)?'换网':P.weapons[s.weapon]);
  let verb=nearby?.verb||(nearby?'交谈 / 查看':s.guard?.opened?(s.guard.big?(s.winding?'蓄力中':s.weapon>=3?'震扣':'出招'):s.weapon===2?'断链':'出招'):'出招');
  updateNetButton(s,nearby);
- if(s.hand){castNetHUD(s,put);return}
+ if(s.hand){huntBeat(by('guide'),s,null);castNetHUD(s,put);return}
  if(by('gearcase').hidden){
   by('gearcase').hidden=false;by('seagoal').className='depth';by('guide').className='aim';
   hud.querySelector('.dock').className='dock';put('castMode','抛网')
@@ -2117,7 +2405,17 @@ function diveUI(){
  if(touch)({cap,verb}=TidePlayHints.dive({s,n,sold:g.sold,stock:sum(),touch,nearby,cap,verb}));
  if(gearRun&&!s.mark&&!nearby&&!s.guard&&!s.atPier&&!s.chestNear&&!s.lampNear&&s.near>=0&&g.sold)
   cap='就近捕捞 · '+P.fish[s.near];
- if(s.mark?.id>=0&&!s.markReady&&(holdCast||keys.has('Space')))cap='已按住 · 追上'+P.fish[s.mark.id]+'就出招';
+ const prey=s.prey;
+ const advice=s.hunting&&!nearby&&!s.guard&&!s.rescue&&!s.hand&&!s.lampNear&&!s.chestNear&&
+    !s.entering&&!s.atPier&&(!s.mark||s.markReady)&&(s.weapon!==4||!s.charging)&&TideHunt.hint(s,prey);
+ const focused=advice&&!tin&&!gearRun&&!supplyRun&&!netRun&&s.cooldown<=0;
+ if(focused){
+   cap=advice;
+   verb=s.weapon===2?s.charging?'松手刺':'出叉':s.weapon===3&&prey.rare&&!TideHunt.isOpen(prey)?'震停':s.weapon===1?'收网':verb
+ }
+ by('guide').classList.toggle('hunt-ready',!!focused&&(TideHunt.isOpen(prey)||TideHunt.charged(s)));
+ huntBeat(by('guide'),s,focused&&s.mark?prey:null);
+ if(s.mark?.id>=0&&!s.markReady&&(holdCast||keys.has('Space'))&&!s.charging)cap='已按住 · 追上'+P.fish[s.mark.id]+(s.hunting&&s.weapon===2?'再瞄准':'就出招');
  put('cast',verb);
  hud.classList.toggle('descending',!!s.entering);
  const chat=nearShort(s),friend=TideCompanion.available(s);
@@ -2128,6 +2426,19 @@ function diveUI(){
  by('seagoal').classList.toggle('returnHere',s.atPier&&!s.mark&&!netRun&&!supplyRun&&!gearRun);
  by('seagoal').classList.toggle('netWait',!!((netRun||supplyRun||gearRun)&&!s.mark));
  put('guide',(touch&&s.guard?taskTip(cap):cap)+(s.cooldown>0&&!(s.wake&&s.pulses&&n===s.capacity)&&!(touch&&!g.sold&&!s.guard&&!s.mark)?(queuedCast?' · 已接下一招':' · 收招中'):''));const heading=tin?.ref?N.heading(s,tin.ref)+' 饭盒 · '+P.fish[tin.ref.id]+'　前往 F':courseLabel(s);put('seagoal',touch?TidePlayHints.heading(heading,prefs.compact):heading);by('seagoal').classList.toggle('onCourse',!!courseId)
+}
+// 只在玩家明确锁鱼后显示读秒。网圈、绿条和出招都读取同一尾鱼的本帧状态。
+function huntBeat(el,s,fish){
+ const v=fish&&TideHunt.timing(fish,s.run);
+ if(!v){
+  if(el.dataset.beat){delete el.dataset.beat;delete el.dataset.phase;el.style.removeProperty('--hunt-fill')}
+  return
+ }
+ const phase=v.ready?'ready':TideHunt.counter(fish)?'counter':'wait';
+ const str=P.fish[fish.id]+' · '+v.name+' '+(Math.ceil(v.left*10)/10).toFixed(1)+' 秒';
+ if(el.dataset.beat!==str)el.dataset.beat=str;
+ if(el.dataset.phase!==phase)el.dataset.phase=phase;
+ el.style.setProperty('--hunt-fill',Math.round(v.fill*100)+'%')
 }
 function nearShort(s){
  if(!s||s.zone!=='D'||s.entering||s.guard||s.charging||s.winding||s.hand)return '';
@@ -2404,6 +2715,7 @@ function traceCourse(p){
  if(!dive||mode!=='dive'||!p||p.key!=='trace')return;
  dive.skipEntry();dropCourse();dismiss();
  const s=dive.state;
+ if(s.run)p={...p,x:TideRun.project(s.run,p.x,p.y,22)};
  if(!N.steering(s,p)){toast('已在航迹落点附近');return}
  s.traceTarget=p;courseId='trace';diveUI();toast('游向 '+p.depth+' 米 · 按 F 或手动游动可接管',1700)
 }
@@ -2418,9 +2730,97 @@ function traceLive(back=diveChart,returnLabel){
  TideDiveLog.watch(dive.state,dive.elapsed);
  showTrace(TideDiveLog.close(dive.state,'live'),dive.state.zone,back,'live',returnLabel)
 }
+// 只读本趟采集和永久图纸。选样本会走真实航线，存档与结算只在返港时发生。
+function jumpLine(i){
+ if(!dive?.descend(i)){toast('水深 8 米内，收好渔具再沿索下潜');return}
+ dropCourse();dismiss();fade();sfx('dive');toast('沿索到达 '+TideRun.layers[i].from+' 米 · 本趟只用一次')
+}
+// 潜水停在图册时，海底只画一次。每次换面板都会经 layer() 清掉旧播放器。
+canvas.addEventListener('contextrestored',()=>{if(modalPlayer?.stillWater)modalPlayer.painted=false});
+function stillDive(player={}){
+ modalPlayer={pause(){},tick(){},keydown(){return false},...player,stillWater:true,painted:false}
+}
+function runMap(back=diveChart){
+ if(mode!=='dive'||!dive?.state.run)return;
+ const s=dive.state;
+ if(s.hand||s.winding||s.charging){toast('收好渔具再看海图');return}
+ dive.skipEntry();
+ const list=TideMarketCycle.atSea(g,P,TideCounter.pantry,s);
+ const restock=list&&{...list,fish:P.fish[list.id],dish:P.food[list.dish],follow:()=>seek(list.id)};
+ stillDive(TideRunChart.open(dive,back,{panel,action,bar:actLine,dismiss,name:V.regions[s.zone],restock,
+  blueprints:()=>driftBook(s.zone,()=>runMap(back)),hunt:()=>huntGuide(()=>runMap(back),false,true),swim:startCourse,jump:jumpLine}))
+}
+function driftBook(zone,back=dismiss){
+ const D=TideRun,s=mode==='dive'?dive.state:null,r=s?.run,book=D.load(g),best=g.coast[zone].maxDepth;
+ const panels=D.layers.map((l,i)=>{
+  const n=book.samples[i],made=n>=3,add=r?.earned.samples[i]||0;
+  const line=i===0?'入水起点':best<l.from?'游至 '+l.from+' 米后开索':r?.usedLine?'本趟已用索':r&&s.depth<=8?
+   action('沿索至 '+l.from+' 米',()=>jumpLine(i),'gold',!!(s.hand||s.charging||s.winding||s.guard||s.cooldown)):'已开索 · 水深 8 米内可用';
+  const nodes=r?r.nodes.filter(o=>o.band===i).map(o=>action('<span>'+(o.done?'✓':o.kind==='sample'?'◆':'✦')+' '+o.name+'</span><b>'+N.meters(o)+' 米</b>',
+    ()=>startCourse(o.key),o.kind==='sample'?'blue':'teal',o.done)).join(''):'';
+  return '<section class="'+(r?.band===i?'here':'')+'"><h3>'+l.name+'<small>'+l.from+'–'+l.to+' 米</small></h3>'+
+    '<p>'+l.ore+' +'+l.value+' 枚'+(i?'　每尾 +'+l.bonus+' 枚':'　耗氧正常')+'</p>'+
+    '<div class="dr-nodes">'+nodes+'</div><div class="dr-plan"><b>'+(made?'✓ ':'')+l.plan+'</b><span>'+(made?'已装配':n+(add?' + '+add:'')+' / 3')+'</span></div>'+
+    '<small>'+l.effect+'</small><div class="dr-drop">'+line+'</div></section>'
+ }).join('');
+ const amount=r?D.value(r.earned):D.value(book);
+ const intro=r?'海图 '+D.code(r)+'　·　'+D.modes[r.styles[r.band]][0]+'　·　已找到 '+r.seen+' / '+r.nodes.length+' 处':'本区最深 '+best+' 米　·　每趟入水重新探路';
+ panel(r?'本趟海域 · '+V.regions[zone]:'采集蓝图 · '+V.regions[zone],'shell',
+  '<div class="dr-report"><span>'+intro+'</span><b>'+(r?'返港':'累计')+' +'+amount+' 枚</b></div>'+
+  '<div class="dr-grid">'+panels+'</div>'+hint((r?'点目标跟游。泉眼补氧，顺流加速，荧藻让鱼减速，货袋多一份样本。':'每层的样本跨海域累计。')+
+  '<br>每种 3 份制成永久蓝图。下一趟可用一次下潜索。深海 / 海沟耗氧 +'+Math.round(18*(prefs.relaxed?.52:1))+'% / +'+Math.round((book.samples[2]>=3?21:42)*(prefs.relaxed?.52:1))+'%。')+
+  actLine(action(r?'回本趟海图':'回海域手记',back,'blue'),!r&&g.sold>=2?action('异色鱼图鉴',()=>huntGuide(()=>driftBook(zone,back),true),'blue'):'',r?action('继续潜水',dismiss,'teal'):action('自由下潜',()=>{dismiss();submerge(zone)},'gold')),back,true);
+ if(r)stillDive()
+}
+function huntGuide(back=diveChart,fromPort=false,fromRun=false){
+ const wet=!fromPort&&mode==='dive'&&dive,s=wet?dive.state:null;
+ const book=TideRun.load(g);
+ function pick(tool){
+  if(!wet||s.hand||s.winding||s.charging||!dive.equipWeapon(tool,false))return;
+  queuedCast=0;diveUI();huntGuide(back,false,fromRun);
+  overlay.querySelector('.ht-grid .here')?.focus({preventScroll:true})
+ }
+ const school=wet?dive.survey().fish.filter(f=>f.rare).sort((a,b)=>Number(a.id>s.rank)-Number(b.id>s.rank)||a.y-b.y):[];
+ const cards=[
+   ['渔网','锁定群游鱼，合群时一网多收。','合群或震停时网圈扩大。合围两尾起算巧捕。'],
+   ['鱼叉','巡游折返时快刺，或按住到绿区松手。','精准命中后 2 秒内再蓄力，下一叉绿区变宽。'],
+   ['声波炮','伏击鱼扑来或金灯鱼逃走时反制。','蓄势、冲刺时出招，震停范围扩大，持续 2.4 秒。']
+ ].map(([k,line,tip],i)=>{
+  const tool=i+1,worn=s?.weapon===tool,locked=s&&tool>s.rank;
+  const label=locked?'Lv.'+tool:worn?'已装备':'换上';
+  const btn=wet?action(label,()=>pick(tool),(worn?'gold':'teal')+' ht-pick-'+tool,!!(locked||worn||s.hand||s.winding||s.charging)):'';
+  return '<section tabindex="-1" class="'+(worn?'here':'')+'"><b>'+icon('weapon'+tool)+k+btn+'</b><p>'+line+'</p><small>'+tip+'</small></section>'
+ }).join('');
+ const rare=school.map(f=>{
+   const locked=f.id>s.rank;
+   const gear=Math.min(TideHunt.suggest(f),s.rank);
+   const name='★ '+P.fish[f.id]+' · '+N.meters(f)+' 米';
+   const extra=TideHunt.names[f.ai.type]+'　'+TideHunt.types[gear]+'　+'+TideRun.price[f.id]+' 枚';
+   return action('<b>'+name+(locked?'　Lv.'+f.id:'　追踪 ›')+'</b><small>'+extra+'</small>',()=>seek(f.id,f),'teal',locked)
+ }).join('');
+ const caught=P.fish.map((f,i)=>'<span>'+icon('fish'+i)+f+' × '+(book.rare[i]+(s?.run?.earned.rare[i]||0))+'</span>').join('');
+ panel('捕捞手册 · 异色鱼','net','<div class="dr-grid ht-grid">'+cards+'</div>'+
+   '<div class="ht-badges">'+caught+'</div>'+
+   (wet?'<div class="ht-found">'+(rare||'<span>本趟异色鱼已收齐</span>')+'</div>':'')+
+   hint((wet?'点鱼追踪，绿环亮时出招。震停后点换网。<span class="keys-only">水下按 1、2、3 切渔具。</span>':'每尾异色鱼额外 +4 / 6 / 9 / 14 枚，巧捕再加 2 枚。')+
+    '<br>鱼叉精准、声波震停后补捕、手抛网张满'+(g.heart?'、潮汐之心蓄满':'')+'都能破闪避。'+(wet?'巧捕另加 2 枚。':''))+
+   actLine(action(wet?fromRun?'回本趟海图':'回潜点图':'回采集蓝图',back,'blue'),wet?action('继续潜水',dismiss,'teal'):''),back,true);
+ if(!wet)return;
+ stillDive({keydown(e){
+  const tool=/^(?:Digit|Numpad)([1-3])$/.exec(e.code)?.[1];
+  if(!tool)return false;
+  if(!e.repeat)overlay.querySelector('.ht-pick-'+tool)?.click();
+  return true
+ }});
+ overlay.querySelectorAll('.ht-grid .action').forEach((b,i)=>{
+  b.setAttribute('aria-keyshortcuts',String(i+1));
+  b.setAttribute('aria-label',TideHunt.types[i+1]+' · '+b.textContent);
+  b.setAttribute('aria-pressed',String(s.weapon===i+1))
+ })
+}
 function diveChart(back=dismiss){
  if(!dive||mode!=='dive')return;
- dive.skipEntry();const s=dive.state,list=N.points(g,s),pick=focusDive(s,list),survey=dive.survey();
+ dive.skipEntry();const s=dive.state,all=N.points(g,s),list=all.filter(p=>!p.kind),pick=focusDive(s,all),survey=dive.survey();
  const entries=list.map((p,i)=>{
   const pal=p.key==='buddy',locked=p.rank>s.rank||pal&&!TideCompanion.available(s)&&s.partner.mode==='along';
   const train=locked&&!pal&&['puffer','giant'].includes(p.key);
@@ -2430,7 +2830,7 @@ function diveChart(back=dismiss){
  }).join('');
  const plan=supplies();
  const a=s.migration;
- const group=a?.n?action('<span>V</span><b>'+a.route.name+'回游 · '+a.n+' 尾</b><small>'+a.depth+' 米</small><em>跟拍鱼群</em>',followShoal,'sonarline teal'):'';
+ const group=a?.n?action(cueText('V','≈')+'<b>'+a.route.name+'回游 · '+a.n+' 尾</b><small>'+a.depth+' 米</small><em>跟拍鱼群</em>',followShoal,'sonarline teal'):'';
  const prepButton=plan.need?'<button data-cmd="supplies">备菜 '+plan.ready+'/'+plan.need+'<span class="keys-only"> G</span></button>':'';
  const schools=P.fish.map((name,i)=>{
   const {available,n,short}=N.school(s,i,survey);
@@ -2440,7 +2840,9 @@ function diveChart(back=dismiss){
  }).join('');
  panel('潜点图 · '+V.regions[s.zone],'anchor','<div id="soundings"><section><canvas width="304" height="300" id="depthmap" aria-label="潜点深度图"></canvas>'+
   '<div class="mapKey"><span>✚ 你</span> <button data-cmd="log">航迹<span class="keys-only"> L</span></button> <button data-cmd="debris" '+(survey.waste.length?'':'disabled')+'>□ '+(survey.waste.length?'回收废物 '+survey.waste.length+' ›':'已清空')+'</button></div></section>'+
-  '<section><div class="sonarStatus"><span>氧气 '+Math.ceil(s.oxygen)+'% · '+s.depth+' 米 · 已暂停</span>'+prepButton+'<button data-cmd="salvage">净海图<span class="keys-only"> X</span></button></div>'+
+  '<section><div class="sonarStatus"><span>氧气 '+Math.ceil(s.oxygen)+'% · '+s.depth+' 米 · 暂停</span>'+prepButton+'<button data-cmd="salvage">净海图<span class="keys-only"> X</span></button></div>'+
+  (s.run?'<div class="dr-toolbar">'+action('◆ 本趟海图 '+s.run.seen+'/'+s.run.nodes.length+' · 下潜索'+key('I'),()=>runMap(()=>diveChart(back)),'drift-link teal')+
+    (s.hunting?action('★ 异色鱼 '+survey.fish.filter(f=>f.rare).length,()=>huntGuide(()=>diveChart(back)),'drift-link gold'):'')+'</div>':'')+
   '<div class="sonarList">'+(entries+group||hint(taskTip(underwaterHint(s))+'。这里的任务地点都走过了，仍可追踪鱼群和废物。'))+'</div>'+
   '<div class="shoals">'+schools+'</div></section></div>'+
   '<div class="sonarFoot"><span>固定点 '+s.coast.fixed.length+' / '+s.coast.n+'　·　漂来的杂物还剩 '+survey.waste.filter(p=>p.drift!=null).length+' 件<br>'+cueText('点鱼或废物追踪，按 F 取消。','点鱼或废物追踪，点水面取消。')+'</span>'+
@@ -2449,9 +2851,10 @@ function diveChart(back=dismiss){
   action('继续潜水',dismiss,'teal')+(s.zone==='D'&&(g.gift||s.depth>=30)?action('救援练习',()=>rescueLessons(diveChart,'回潜点图'),'blue rescue-open'):'')+'</div>',back,true);
  const ctx=by('depthmap').getContext('2d');ctx.imageSmoothingEnabled=false;
  N.plot(ctx,s,list,survey,pick);
+ stillDive();
  ctx.canvas.addEventListener('click',e=>{
   const {x,y}=TidePad.point(e,ctx.canvas);
-  const target=N.closest(x*304,y*300,list);
+  const target=N.closest(x*304,y*300,all);
   if(target?.rank>s.rank)gearPlan(target.rank,()=>diveChart(back),s.zone,target.key);
   else if(target)startCourse(target.key)
  })
@@ -2466,7 +2869,7 @@ function bondBook(back=dismiss,start='people'){
   const jump={story:()=>journey(ch(),again),loft:()=>loft(false,again),ship:()=>go('ship'),chef:()=>go('chef'),chat:()=>neighbors('here',again)};
   (jump[what]||again)()
  };
- TideBondUI.open(g,{choice:sayChoice,action,actLine,icon,hint,panel,player:p=>{modalPlayer=p},rest,visit,waters,sfx,
+ TideBondUI.open(g,{hours:dockHours,choice:sayChoice,action,actLine,icon,hint,panel,player:p=>{modalPlayer=p},rest,visit,waters,sfx,
   save:(s,tone)=>{P.log(g,s);dirty();save();sfx(tone)},tell:toast,relaxed:prefs.relaxed,steady:prefs.steady,
   night:again=>{const delivery=P.evening(g,'night');dirty();save();sfx('wave');again();if(delivery)toast('阿涛送来三尾鱼，已放进家中鱼篓。')},
   voice:(line,next)=>{dismiss();say([line],next)},
@@ -2511,9 +2914,24 @@ function renewal(back=dismiss,start='plan',slot=-1){
   save:(s,tone)=>{P.log(g,s);dirty();save();sfx(tone)},tell:toast,kitchen:runKitchen,steady:prefs.steady,
   say:(event,id,next)=>{dismiss();say(event.lines.map(([n,line],i)=>[n,line,id,i]),next)},back},start)
 }
+function collectionOverview(back,page=0){
+ const rows=TidePlatform.rows(g),complete=rows.filter(r=>r.open).length,fish=TideFishBook.count(g),met=TideBonds.count(g);
+ const list=rows.slice(page*10,page*10+10).map(r=>'<div class="'+(r.open?'earned':'')+'"><span>'+(r.open?'✓ ':'○ ')+r.title+'</span><b>'+r.value+'/'+r.need+'</b></div>').join('');
+ const tabs=[0,1,2].map(i=>action('第 '+(i+1)+' 页',()=>collectionOverview(back,i),i===page?'gold':'blue'));
+ panel('图鉴总览 · 里程碑 '+complete+' / '+rows.length,'book',
+  '<div class="milestone-counts">鱼种 '+fish+'/32　街坊 '+met+'/12　支线 '+TideBonds.done(g)+'/5　归宿 '+g.endings.length+'/3</div>'+
+  '<div class="milestone-list">'+list+'</div>'+actLine(...tabs,action('返回',back,'teal')),back,true)
+}
+function tonight(back=dismiss){
+ if(mode!=='harbor'||busy)return;
+ const again=()=>tonight(back);
+ TideTonight.open(g,P,{panel,action,actLine,back,relaxed:prefs.relaxed,
+  track:id=>deepBook(again,'track',id),box:()=>deepBook(again,'box'),gear:()=>deepBook(again,'gear'),
+  plain:id=>{dismiss();submerge('D',id)},orders:()=>provisionDesk(again)})
+}
 function deepBook(back=dismiss,start='book',target=-1,fromPrep=false){
  if(busy||!['harbor','dive'].includes(mode))return;
- TideFishBookUI.open(g,{panel,player:p=>{modalPlayer=p},action,actLine,icon,hint,back,waters,sfx,
+ TideFishBookUI.open(g,{panel,overview:collectionOverview,player:p=>{modalPlayer=p},action,actLine,icon,hint,back,waters,sfx,
   relaxed:prefs.relaxed,steady:prefs.steady,readOnly:mode!=='harbor',start,target,
   fromPrep,prep:(again,slot=-1)=>fromPrep?back(slot):renewal(again,'prep',slot),
   save:()=>{dirty();save()},notify:toast,waitUntil:(period,again,cancel)=>{
@@ -2606,11 +3024,11 @@ function schoolBook(id=0,zone='D',back=dismiss,restore=''){
  const verb=!go?'本趟已捕完':target.short?'看升级路线':(live?'追最近的':'下海找')+P.fish[id];
  const sail=E.zones.filter(z=>E.open(g,z));
  const zones=!live&&sail.length>1?'<div class="strip fish-zones">'+sail.map(z=>action(V.regions[z],()=>schoolBook(id,z,back,'zone'),z===zone?'picked':'')).join('')+'</div>':'';
- const detail=live?'点水层追鱼，锁定后按出招。F 取消追踪。':'第 '+departure.day+' 天 · '+(departure.later?'明早出海':'现在出海')+' · '+departure.weather+'。'+(departure.water.pressure?'桥桩附近浅层银鳞减少。':departure.water.shoals?.length?'本趟有街坊指点的鱼群。':'岸上仅显示常见水层。')+'下潜按 M 看实况。';
+ const detail=live?'点水层追鱼，锁定后'+cueText('按出招。F 取消追踪。','点出招。点水面取消追踪。'):'第 '+departure.day+' 天 · '+(departure.later?'明早出海':'现在出海')+' · '+departure.weather+'。'+(E.fishNote(g,departure,P.fish)||'岸上仅显示常见水层')+'。'+cueText('下潜按 M 看实况。','下潜点工具看实况。');
  const preparation=target.short?'达到 '+target.required+' XP 自动换上'+P.weapons[id]+'。可按余格规划。':'当前渔具都能捕捉。'+gear;
  const picture='<div class="fish-window"><canvas id="fishWindow" width="208" height="113" aria-label="'+P.fish[id]+'游姿"></canvas>'+
   '<div><span>'+P.price[id]+' 枚 / 尾</span><span>+'+target.xp+' XP</span></div></div>';
- panel('鱼群图鉴 · '+V.regions[zone],'fish'+id,
+ panel('鱼群图鉴 · '+E.tags[zone],'fish'+id,
   '<div class="strip fish-tabs">'+nav+'</div>'+zones+
   '<div class="fish-guide"><section>'+picture+
   '<div class="fish-facts">家中 '+g.stock[id]+' 尾　·　'+(live?'本趟 '+here+' 尾':'需预留 '+demand+' 尾')+
@@ -2672,6 +3090,13 @@ function drawSea(t){
   c.fillText(o.name||{king:'海王',turtle:'海龟邮差',buckle:'锈红网扣'}[o.k],o.x,y-34)
  }
 }
+function strikeNote(s){
+ const r=s.strike;
+ if(!r)return '';
+ if(r.rare||r.perfect)sfx(r.rare?'rare':'stamp');
+ const skill=r.counter?' · 声波反制':r.surround?' · 合围':r.link?' · 连刺 2 秒':'';
+ return skill+(r.rare?' · ★ 异色 ×'+r.rare:'')+(r.perfect?' · 巧捕 +'+r.perfect*2+' 枚':'')+(r.stun?' · 震停 '+r.stun+' 尾':'')
+}
 function beginStrike(){
  if(mode==='dive'&&!seaNear(dive.state)&&dive.startCharge()){diveUI();return}
  cast()
@@ -2682,7 +3107,7 @@ function releasePulse(cancel=false){
  cast(true);dive?.cancelCharge()
 }
 function cast(heldInput=false){
- if(modal||busy)return;
+ if(modal||busy||!heldInput&&dive?.state.charging)return;
  if(mode==='boss'){if(boss?.fire()&&drill)TidePace.watch(drill.reel,boss.state);return}
  if(!dive)return;
  if(dive.state.hand){closeHandNet();return}
@@ -2710,8 +3135,13 @@ function cast(heldInput=false){
   const id=s.rescue.includes('刺豚')?'4.3-刺豚':'4.3-巨鱼';
   if(!g.said.includes(id)){story(id,()=>{if(dive)cast()});return}
  }
- const prev=s.bag.slice(),oldXP=s.xp,pickup=s.lampNear||s.chestNear||s.mark;dive.cast();if(pickup){holdCast=false;keys.delete('Space');if(courseId==='mark')courseId=''}sfx(s.weapon===4?'heart':'net');
- if(s.bag.some((n,i)=>n>prev[i]))toast(s.bag.map((n,i)=>n>prev[i]?P.fish[i]+' +'+(n-prev[i]):'').filter(Boolean).join('　'),920);
+ const prev=s.bag.slice(),oldXP=s.xp,pickup=s.lampNear||s.chestNear||s.mark,tool=s.weapon;
+ dive.cast();
+ if(pickup||s.hunting&&tool===2){
+  holdCast=false;keys.delete('Space');if(courseId==='mark'&&!s.mark)courseId=''
+ }
+ sfx(['','cast','harpoon','blast','heart'][tool]);
+ if(s.bag.some((n,i)=>n>prev[i]))toast(s.bag.map((n,i)=>n>prev[i]?P.fish[i]+' +'+(n-prev[i]):'').filter(Boolean).join('　')+strikeNote(s),s.strike?.rare||s.strike?.perfect?1570:920);
  if(gearRun&&s.xp!==oldXP)checkUpgrade(prev);
  if(supplyRun&&s.bag.some((n,i)=>n>prev[i]))checkSupply()
 }
@@ -2782,6 +3212,25 @@ function meetFromList(entry,back){
   (plan.fish?hint('入夜时阿涛送来 '+fishList(plan.fish)+'。'):'')+seeFirst+
   actLine(action('先不等',back,'blue'),action('等到夜市',proceed)),back,true)
 }
+function dockHours(back=dismiss){
+ if(mode!=='harbor'||busy)return;
+ const again=()=>dockHours(back);
+ const advance=s=>confirmDialog('等到'+s.next.label,'时间会推进到'+s.next.label+'，错过的时段要等下一轮。','确认等待',()=>{
+  if(s.next.day!==g.day||g.period==='night'){again();return}
+  const delivered=P.evening(g,s.next.period);dirty();save();again();
+  if(delivered)toast('阿涛已卸货')
+ },again);
+ const cards=times.list(g).map(s=>{
+  const waiting=s.next?.day===g.day;
+  const meet=()=>bondBook(again,s.i);
+  return '<article><canvas data-visitor="'+s.i+'" width="62" height="54"></canvas><div><b>'+s.name+' · '+s.place+'</b><small>'+s.rule+'</small></div><div><b>'+s.hint+'</b><small>'+(s.met?s.future:'相识后可问候')+'</small></div>'+
+   action(s.now?'见面':waiting?'等到场':'看档案',waiting?()=>advance(s):meet,s.now?'gold':waiting?'teal':'blue')+'</article>'
+ }).join('');
+ panel('今天见谁 · 第 '+g.day+' 天','book','<div class="dock-hours">'+cards+'</div>'+
+  hint('上岸后可闲聊、问候或送礼。约好的客单和主线照常。')+
+  actLine(action('见面清单',()=>agenda('meet',0,back),'teal',g.sold<2),action('人物图鉴',()=>bondBook(back),'teal'),action('返回',back,'blue')),back,true);
+ for(const c of overlay.querySelectorAll('[data-visitor]'))TideBondArt.portrait(c.getContext('2d'),+c.dataset.visitor,.3)
+}
 function agenda(tab='now',index=0,back=dismiss){
  if(mode!=='harbor'||g.sold<2)return;
  const A=TideAgenda,data=A.list(g,P),shown=A.page(data,tab,index);
@@ -2826,12 +3275,12 @@ function agenda(tab='now',index=0,back=dismiss){
   data.groups.meet.some(t=>t.stage==='later'&&t.kind==='street')?'点「看小事」先读今晚的约定，再决定要不要等到入夜。':
   data.groups.meet.some(t=>t.stage==='sea')?'想见海里的朋友，先看水路。靠近后再点「聊聊」，随时可自己游开。':
   g.route?'港口小事每天换一场。人物支线和未做完的折饭券都可以接着做。':'小剧场由你决定看哪场。错过也能在通关后回看，不影响主线。';
- const tip=shown.tab==='meet'?meetNote:shown.tab==='letters'?'已读 '+(data.groups.letters.length-data.waiting-data.mail)+' 封。未拆的信可以留到以后，回顾不会重复收款。':
+ const tip=shown.tab==='meet'?(times.list(g).filter(s=>s.met).map(s=>s.name+' '+s.hint).join('　')||meetNote):shown.tab==='letters'?'已读 '+(data.groups.letters.length-data.waiting-data.mail)+' 封。未拆的信可以留到以后，回顾不会重复收款。':
   data.prior?'旧档中已有 '+data.prior+' 枚差事报酬，计在开账余额里，不重复入账。':
   missing.length?'订单缺料　'+missing.join(' · '):'已约的菜可以改天做。今日差事只算当天首笔报酬。';
  const html=summary+'<div class="todo-main"><aside>'+tabs+'</aside><section>'+(cards||'<div class="todo-empty">'+icon('lamp')+'<p>'+nothing[shown.tab]+'</p></div>')+'</section></div>'+
   '<div class="todo-note">'+esc(tip)+'</div><div class="todo-foot">'+action('‹ 上页',()=>open(shown.tab,n-1),'blue',!n)+'<span>'+(n+1)+' / '+pages+'</span>'+action('下页 ›',()=>open(shown.tab,n+1),'blue',n+1>=pages)+
-   provisionLink(again,true)+action('查账',()=>ledgerBook(g.day,'cash',again),'teal')+action('返回',back,'blue')+'</div>';
+   (shown.tab==='meet'?action('今天见谁',()=>dockHours(again),'teal'):provisionLink(again,true))+action('查账',()=>ledgerBook(g.day,'cash',again),'teal')+action('返回',back,'blue')+'</div>';
  panel('今日清单 · 第 '+g.day+' 天','book',html,back,true);
  overlay.querySelector('.todo-main .picked').setAttribute('aria-pressed','true');
  overlay.querySelector('.todo-main aside button:last-child').setAttribute('aria-keyshortcuts','K')
@@ -2871,7 +3320,7 @@ function journey(which=ch(),back=dismiss,focus=false){
  const next=!here?action('回到当前',revisit,'gold'):days?action('重温散席',()=>go('guest'),'teal'):action('前往 · '+placeName(data.place),()=>go(data.place),'gold');
  const nav='<div class="trail-foot"><span><small>'+(here?'眼下':'当前旅程')+'</small>'+esc(tip)+'</span>'+
    (replay?action('回顾本章',()=>book('album',again,String(which),again),'blue'):'')+
-   (g.sold>=2?action('今日清单 O',()=>agenda('now',0,again),'blue open-todo'):'')+action('返回',back,'teal')+next+'</div>';
+   (g.sold>=2?action(cueText('今日清单 O','今日清单'),()=>agenda('now',0,again),'blue open-todo'):'')+action('返回',back,'teal')+next+'</div>';
  panel('海港旅程','book','<div class="trail-tabs">'+steps+'</div><div class="trail-grid">'+left+right+'</div>'+nav,back,true);
  TidePaint.paint(TidePaint.chapters[Math.min(which,5)],overlay.querySelector('[data-postcard]'));
  const picked=overlay.querySelector('.trail-stop.selected');
@@ -2965,6 +3414,7 @@ function book(tab='goal',back=dismiss,focus='',replayBack=null){
  }else if(tab==='cook'){
   if(mode==='harbor')body+=regularTag(()=>book(tab,back));
   body+=TideCookbookUI.shelf(record,{icon,action,open:i=>recipePage(i,()=>book(tab,back))});
+  if(mode==='harbor'&&g.served)body+=actLine(action('加工配方 · 葱油、腌姜、辣椒酱',()=>renewal(()=>book(tab,back),'preserves'),'teal'));
  }else if(tab==='clues'){
   body+=evidence(k=>book(tab,back,k),focus);
  }else if(tab==='album'){
@@ -3033,6 +3483,7 @@ function album(strip,back,focus,replayBack){
     '<canvas data-cover="'+i+'" width="448" height="252"></canvas>':'')+
     '<b>'+(rows.length?title:'尚未到达')+'</b>'+(rows.length?'<em>'+rows.length+' 段</em>':''),()=>open(i),'album-card',!rows.length)).join('');
   const extra='<div class="trial-intro"><span>'+count+' 段旧事　·　回看不消耗鱼、铜板或时间。</span>'+
+   action('图鉴总览',()=>collectionOverview(again),'teal')+
    action('港口画册',()=>pictureBook(again),'blue open-prints')+
    (g.route?action('试演长桌宴',()=>previewTable(again),'teal'):'')+'</div>';
   panel('航海手记','book',strip+'<div class="album-grid">'+cards+'</div>'+extra,back,true);
@@ -3103,10 +3554,10 @@ function pictureBook(back,start=''){
  TideGallery.show({g,P,action,panel,overlay,back,hang},start)
 }
 // 奶奶的老屋 · 安全区。任何阶段均可回家休息、存档、查看任务板与触发家庭剧情。
-let roomActive=false,roomFocus='',petUntil=0,roomBack=null;
+let roomActive=false,roomFocus='',petUntil=0,roomBack=null,roomActor=TideHouseWalk.start();
 // 从老屋存档簿切换旅程时不能沿用上一条记录的室内画面、返回回调或楼层。
 function resetRoom(){
- roomActive=false;roomFocus='';petUntil=0;roomBack=null;roomFloor='auto';$game.classList.remove('in-room')
+ roomActive=false;roomActor=TideHouseWalk.start();roomFocus='';petUntil=0;roomBack=null;roomFloor='auto';$game.classList.remove('in-room')
 }
 function leaveLoft(next){
  const returnTo=next||roomBack;
@@ -3144,7 +3595,7 @@ function homeRest(){
 }
 function homeSave(){
  if(review){
-  panel('安全区存档','book','<p>分章试玩只保留本次试玩进度。回到选关或刷新后，可以从检查点重新体验。</p>'+actLine(action('回屋里',()=>enterHome(),'teal')),()=>enterHome());
+  panel('安全区存档','book','<p>分章验收只保留本次试玩进度。回到选关或刷新后，可以从检查点重新体验。</p>'+actLine(action('回屋里',()=>enterHome(),'teal')),()=>enterHome());
   return
  }
  const ok=save();
@@ -3225,6 +3676,7 @@ function homeStories(){
 }
 function enterHome(quiet=false,back=dismiss,floor='auto',skipFade=false){
  if(mode!=='harbor')return;
+ leaveStrand();
  if(floor!=='auto')roomFloor=floor;
  else if(!roomActive)roomFloor=g.home?'up':'down';
  const showUpstairs=g.home&&roomFloor!=='down';
@@ -3236,18 +3688,18 @@ function enterHome(quiet=false,back=dismiss,floor='auto',skipFade=false){
  const spots=showUpstairs?H.ids.map(id=>{
   const a=H.catalogue[id],got=H.owned(g,id),ready=got&&(id==='green'&&g.room.cut!==g.day&&g.room.herbs<3||id==='cat'&&g.room.petDay!==g.day||id==='mail'&&V.badges(g).mail>0);
   const label=id==='frame'&&TideFishBook.crowned(g)&&!g.fishBook.wood?(got?'星海皇冠':'领皇冠相框'):got?(id==='green'?'剪葱':id==='mail'?'取信':id==='tank'?'鱼缸 · '+g.room.fish.length:id==='cat'?'摸摸阿葱':id==='frame'&&(g.room.picture||g.room.photo||g.room.portrait)?'床头相框':a.title):(id==='cat'?'领养橘猫':'＋ '+a.title);
-  return '<div class="room-spot" style="left:'+a.x/6.4+'%;top:'+a.tagY/3.6+'%">'+action(label,()=>roomItem(id),ready?'gold':got?'teal':'blue')+'</div>'
+  return '<div class="room-spot" style="left:'+a.x/6.4+'%;top:'+(id==='rug'?218:a.tagY)/3.6+'%">'+action(label,()=>roomItem(id),ready?'gold':got?'teal':'blue')+'</div>'
  }).join(''):SH.downstairsSpots(g).map(s=>{
   const fn=s.id==='rest'?homeRest:s.id==='repair'?()=>home(()=>enterHome()):s.id==='board'?homeTaskBoard:s.id==='story'?homeStories:homeSave;
-  return '<div class="room-spot" style="left:'+s.x/6.4+'%;top:'+s.y/3.6+'%">'+action(s.label,fn,s.tone)+'</div>'
+  return '<div class="room-spot" style="left:'+s.x/6.4+'%;top:'+Math.min(s.y,188)/3.6+'%">'+action(s.label,fn,s.tone)+'</div>'
  }).join('');
  const floorBtn=g.home?action(showUpstairs?'看一楼':'上二楼',()=>enterHome(false,roomBack||dismiss,showUpstairs?'down':'up'),'blue'):'';
  overlay.innerHTML='<section class="loft safe-home" role="dialog" aria-label="奶奶的老屋 · 安全区" aria-modal="true">'+
  (quiet?'<div class="quiet-back">'+action('显示界面',()=>enterHome(),'blue')+'</div>':
   '<div class="room-heading">'+icon('lamp')+'<span><b>'+(showUpstairs?'奶奶的老屋 · 二楼':'奶奶的老屋 · 一楼')+'</b><small class="safe-tag'+(st.tired?' tired':'')+'">第 '+g.day+' 天 · '+esc(st.stamina)+'</small></span></div>'+
   '<div class="room-coins">'+wallet()+'<span class="room-bag">'+icon('bag')+' '+sum()+'</span>'+floorBtn+'</div>'+
-  spots+(showUpstairs&&TideBonds.done(g)>=3?'<div class="room-spot" style="left:49%;top:28%">'+action('街坊纪念墙',()=>{const ret=roomBack||dismiss;bondBook(()=>loft(false,ret),'wall')},'teal')+'</div>':'')+
-  '<footer class="safe-dock">'+
+  spots+(showUpstairs&&TideBonds.tokens(g).length>=3?'<div class="room-spot" style="left:49%;top:28%">'+action('街坊纪念墙',()=>{const ret=roomBack||dismiss;bondBook(()=>loft(false,ret),'wall')},'teal')+'</div>':'')+
+  TideHouseWalk.controls()+'<footer class="safe-dock">'+
    action('休息恢复',homeRest,st.tired?'gold':'teal')+
    action('安全存档',homeSave,'blue')+
    action('任务板',homeTaskBoard,'blue')+
@@ -3257,7 +3709,8 @@ function enterHome(quiet=false,back=dismiss,floor='auto',skipFade=false){
    action('去夜市',()=>switchScene('market'),'teal')+
    action(roomBack?'返回':'去码头',()=>roomBack?leaveLoft():switchScene('dock'),'gold')+
   '</footer>')+'</section>';
- sprites(overlay);dialogFocus()
+ sprites(overlay);dialogFocus();
+ modalPlayer=TideHouseWalk.bind(overlay.querySelector('.safe-home'),canvas,roomActor)
 }
 function loft(quiet=false,back=dismiss){enterHome(quiet,back,'up')}
 function roomItem(id){
@@ -3281,7 +3734,7 @@ function roomItem(id){
  if(id==='cat'){
   petUntil=gameTime+1;
   const key=H.pet(g);
-  if(key){sfx('good');dismiss();save();roomWords(key,back)}
+  if(key){sfx('cat');dismiss();save();roomWords(key,back)}
   else{back();toast('阿葱吃饱睡着了 · 已陪伴 '+r.petCount+' 天')}
  }else if(id==='green'){
   if(H.cut(g)){
@@ -3401,26 +3854,47 @@ function resumeKitchen(order){
  })[source]||null;
  orderDish(dish,kind==='gift',kind==='job'?ref:'',kind==='daily',booking,back,fish,true)
 }
-function runKitchen(dish,fish,guest,cancel,done,drillHeat=false,sale=null){
+function runKitchen(dish,fish,guest,cancel,done,drillHeat=false,sale=null,selected=undefined){
  if(busy)return;
  if(roomActive)resetRoom();
  const prior=sale&&g.passage?.step==='singleStove'?g.passage:null;
+ const assistOps={panel,action,icon,hint,bar:actLine,player:p=>{modalPlayer=p},save,sound:sfx,
+  ingredient:Number.isInteger(guest.fresh)?TideFishBook.list[guest.fresh].name:P.fish[fish],
+  price:guest.freshQuote||((q)=>P.dishQuote(g,dish,q,true,false,guest.omitHerbs))};
+ const recipe=Number.isInteger(guest.signature)?6+guest.signature:sale&&!sale.gift&&!sale.roof&&
+  !(dish===5&&!g.soup&&!sale.daily&&!sale.job&&!sale.booking)?dish:-1;
+ if(!prior&&selected===undefined&&TideChef.qualified(g,recipe)){
+  TideChefUI.choose(g,recipe,dish,guest,cancel,work=>runKitchen(dish,fish,guest,cancel,done,drillHeat,sale,work),assistOps);return
+ }
+ const work=prior?.assist?TideChef.start(g,recipe,prior.assist.mode):selected;
+ if((prior?.assist||selected)&&(!work||!TideChef.possible(g,work))){cancel();return}
  let mark=prior;
  if(sale&&!mark){
   const order=TideSingleOrder.make(g,P,dish,fish,{...sale,relaxed:prefs.relaxed});
   mark={...TidePassage.at('singleStove',{brief:prefs.brief}),order,practice:TideStovetop.practice(0,0),spot:{zone:portZone,x:g.x,floor:''}};
   if(order.kind==='gift'&&g.passage?.step==='lunchPick')mark.lunch=g.passage.lunch;
+  if(work)mark.assist={mode:work.mode,ms:0};
   A.clearQueue(g);g.passage=mark;save()
+ }
+ if(work){
+  const leave=cb=>value=>{
+   if(mark&&g.passage!==mark)return;
+   if(mark)g.passage=null;
+   if(cb===cancel)save();else dinnerEnd();
+   dismiss();clearInput();dirty();cb(value)
+  };
+  TideChefUI.cook(work,dish,guest,mark,!!prior,leave(done),leave(cancel),assistOps);return
  }
  dismiss();layer('kitchen');clearInput();msg.className='';
  const end=(cb)=>value=>{
   if(!busy)return;
   // 上菜与清除书签在原结算里一起保存，避免在两次写入中间丢单。
-  if(mark&&g.passage===mark){g.passage=null;if(cb===cancel)save()}
+  if(mark&&g.passage===mark){g.passage=null;if(cb===cancel)save();else dinnerEnd()}
   layer('game');kitchen.replaceChildren();clearInput();dirty();cb(value)
  };
  const resume=mark?{orderName:TideSingleOrder.name(mark.order)+' · '+(mark.order.kind==='roof'?'自带鱼':P.fish[fish]),practice:prior?.practice,
-  onPractice:p=>{if(g.passage===mark){mark.practice=p;save()}}}:{};
+  patience:TidePatience.active(g,mark.order)?TidePatience.limit(g):0,waitMs:mark.waitMs||0,free:!TidePatience.remaining(g),
+  onPractice:(p,ms)=>{if(g.passage===mark){mark.practice=p;if(ms)mark.waitMs=ms;save()}}}:{};
  createKitchen({root:kitchen,steady:prefs.steady,relaxed:mark?.order.relaxed??prefs.relaxed,dish,fish,guest,drillHeat,
   sound:sfx,onCancel:end(cancel),onDone:end(done),...resume})
 }
@@ -3469,6 +3943,7 @@ function repair(id,barter=false,accepted=false){
 function morning(after){
  chats.clear();tired=false;
  const hadBox=g.reunion,hotVisit=g.soup&&!g.soupVisit;
+ closingMusic=null;
  const notes=P.sleep(g),box=!hadBox&&g.reunion;
  dismiss();fade();P.log(g,'新的一天');
  const scenes=[...(!prefs.brief&&g.said.includes('2.3')&&E.pressure(g)&&g.day===g.lampsAt+1?['2.3-隔日']:[]),...(box?['3.3-送饭']:[]),...(hotVisit?[g.soup==='spicy'?'34hot':'34light']:[])];
@@ -3493,14 +3968,58 @@ function dayVisit(id,returnTo){
   (actions[id]||returnTo)()
 }
 function sleepVisit(id,cancel){rest(id?()=>dayVisit(id,dismiss):null,cancel,id)}
+// 首次筹备时才弹事件。看预报、免费试做、领礼物和旧断点恢复均不改当天规则。
+function nightChoice(resume){
+ if(g.passage||mode!=='harbor'||busy)return false;
+ const ticket=TideNight.pending(g);
+ if(!ticket)return false;
+ const before=TideMarketCycle.forecast(g).seats;
+ const make=(o,i)=>{
+  const next={...g,tide:{...g.tide,reply:i}};
+  const seats=TideMarketCycle.forecast(next).seats;
+  const price=TideMarketCycle.signed(o.price);
+  const effect=seats===before?seats+' 桌 · 已达边界':before+' → '+seats+' 桌';
+  const tag=o.perfect?'三星合口 '+price+' / 份':'每份 '+price+' 枚';
+  return action('<strong>'+o.name+'</strong><span>散客 '+effect+'</span><small>'+tag+'</small>',()=>{
+   if(!TideNight.respond(g,ticket,i))return;
+   P.log(g,ticket.title+' · '+o.name+' · 散客 '+seats+' 桌');save();sfx('stamp');dirty();resume()
+  },'tn-option '+(i?'teal':'gold'))
+ };
+ const copy=TideNightCopy[ticket.id],name=ticket.title;
+ const intro=(copy?'<p>'+esc(copy)+'</p>':'')+'<div class="tn-source">'+icon(ticket.icon)+'<span>第 '+g.day+' 天 · '+name+'</span></div>';
+ panel('开摊 · 临时事件',ticket.icon,'<section class="tn-card">'+intro+'<div class="tn-options">'+ticket.choices.map(make).join('')+'</div>'+
+  '<p>客流影响本晚散客排队。调价只算前 '+TideNight.range+' 份收费菜，确认后当晚不再更改。</p>'+
+  actLine(action('先回去',dismiss,'blue'))+'</section>',dismiss);
+ sfx('bell');return true
+}
+function marketPlan(back=dismiss,offset=1){
+ if(mode!=='harbor'||busy||!TideMarketCycle.active(g))return;
+ TideCycleUI.open(g,{back,action,panel,icon,overlay,save,sound:sfx,arrange:TideRush.plan,
+  sleep:cancel=>rest(()=>marketPlan(dismiss,0),cancel),stove:()=>rushIntro(stall),
+  departDay:g.day+Number(E.overnight(g)),study:(id,ret)=>schoolBook(id,'D',ret)},offset)
+}
+function marketNote(back,offset=0,short=false,menu=null){
+ const C=TideMarketCycle;
+ if(!C.active(g))return '';
+ const f=C.forecast(g,g.day+offset),plan=C.intended(g,f.day);
+ const response=offset?null:TideNight.effect(g);
+ const incident=response?' · '+response.name+'（余 '+TideNight.remaining(g)+' 份）':'';
+ const left=plan&&(offset?f.target:C.left(g,plan.dish));
+ const available=left&&menu?Math.min(left,menu.filter(o=>o.dish===plan.dish).length):left;
+ const quota=available<left?' 排 '+available+'/'+left:' 余 '+left;
+ const detail=plan?' · '+P.food[plan.dish]+(left?quota+' 份（'+C.rates[plan.rate].name+'）':' · 主打已售完'):'';
+ const count=menu&&menu.length<f.seats?'可开 '+menu.length+'/'+f.seats:' '+f.seats;
+ return '<div class="tc-hook"><span>'+(offset?'明晚':'今晚')+count+' 桌 · '+(short?'':E.tags.D+' ')+P.fish[f.fish]+' ↑'+(short?'':detail+incident)+'</span>'+
+  action(offset?'安排明晚':'潮汐日历',()=>marketPlan(back,offset),'teal tc-open')+'</div>'
+}
 function tideWeek(back=dismiss,state){
  if(mode!=='harbor'||busy)return;
- modalPlayer=TideWeekUI.open(g,{back,action,panel,icon,overlay,go:dayVisit,rest:sleepVisit,
+ modalPlayer=TideWeekUI.open(g,{back,business:marketPlan,action,panel,icon,overlay,go:dayVisit,rest:sleepVisit,
   waters,player:p=>{modalPlayer=p},steady:prefs.steady,refresh:next=>tideWeek(back,next)},state)
 }
 function morningPlan(back=dismiss,state){
  if(mode!=='harbor'||busy)return;
- modalPlayer=TideMorningPlanUI.open(g,{back,action,panel,icon,overlay,go:dayVisit,rest:sleepVisit,week:tideWeek,
+ modalPlayer=TideMorningPlanUI.open(g,{back,business:marketPlan,action,panel,icon,overlay,go:dayVisit,rest:sleepVisit,week:tideWeek,
   steady:prefs.steady,refresh:next=>morningPlan(back,next)},state)
 }
 function newDay(){toast('第 '+g.day+' 天　·　海风带来了新的鱼群')}
@@ -3580,9 +4099,11 @@ function supperList(back=()=>rushIntro()){
   buy:()=>provisionDesk(again),save:()=>{dirty();save()},start:()=>runRush(g.rush.queue.length,g.stock,null,null,again,true)})
 }
 function rushIntro(back=stall,all=false){
+ closingMusic=null;
+ if(nightChoice(()=>rushIntro(back,all)))return;
  if(!g.shop||!g.served)return;
  const {held,extra}=TideCounter.pantry(g),pool=all?g.stock:extra;
- const r=g.rush,menu=TideRush.plan(g,P,6,pool);
+ const seats=TidePatience.seats(g),r=g.rush,menu=TideRush.plan(g,P,6,pool);
  const line=o=>'<div>'+icon('dish'+o.dish)+'<span>'+o.id+'　'+P.food[o.dish]+'</span><small>'+P.fish[o.fish]+' · '+(o.fav==='light'?'清淡':'香辣')+'</small></div>';
  const scheduled=!!r.queue;
  const title=scheduled?'预排 '+r.queue.length+' 桌，点备货单开火。下方另接散客。':'先上菜的灶先接新桌。也能先排下次的菜，再出海备鱼。';
@@ -3592,17 +4113,24 @@ function rushIntro(back=stall,all=false){
   print+=row('bag',all?'全部鱼货可用':'已留 '+P.total(held)+' 尾 · 暂不下锅','按备菜单　'+fishList(held),
    action(all?'按单留鱼':'全部可用',()=>rushIntro(back,!all),all?'teal':'blue'))
  }
+ const again=()=>rushIntro(back,all);
+ const rule=prefs.relaxed?'舒缓 · 不计耐心，不会糊锅':'耐心 '+TidePatience.limit(g)+' 秒，超时降一星，糊锅无口味赏。今夜最多再罚 '+TidePatience.remaining(g)+' 次。';
+ const tally='累计 '+r.served+' 桌　·　完成 '+r.completed+' 场　·　连中纪录 '+r.chain+'　·　双锅齐出 '+r.pairs+' 次　·　小费 '+(r.tips+r.bonus)+' 枚';
+ const rules=()=>panel('双灶 · 规则与战绩','book',
+  row('dish0','两边可以同时开火',cueText('左灶 A、右灶 D 开火与起锅。左灶 Q、右灶 E 换味。','点金色键开火，指针入绿再点一次起锅。调味键出现勾才合口味。'))+
+  row('dish2','做满 3 份可分工',cueText('左灶 1、右灶 2 自动做，Z、X 雇厨师。','开火前点自动做或雇厨师。')+'先开连做，再选做法，下一桌熟练菜自动接着做。厨师一次只管一灶，逐份计费。停连做会做完当前一份，读档后后续桌需重新选择。')+
+  row('coin','连中与双锅','口味对、三星起锅就有连中小费。两灶在 '+(prefs.relaxed?'2.4':'1.6')+' 秒内各做好一份，双锅齐出再加 6 枚。')+
+  row('moon','今晚预计 '+seats+' 桌',rule)+hint(tally)+actLine(action('返回客单',again,'teal')),again,true);
+ print+=marketNote(again,0,false,menu);
  if(menu.length){
-  print+='<div class="double-row">'+menu.map(line).join('')+'</div>'+
-   row('dish0',cueText('按 A / D 开火，调味后在绿区再按一次起锅','点金色键开火，指针进绿区再点一次起锅'),
-    cueText('左灶 Q、右灶 E 换味。调味键上打勾才合口味，每桌都要看。','每桌先看清淡或香辣，点调味键换到打勾，左右灶可以同时做。'))+
-   hint('口味对、三星起锅就有连中小费。两灶在 '+(prefs.relaxed?'2.4':'1.6')+' 秒内各做好一份，双锅齐出再加 6 枚。')
+  print+='<div class="double-row">'+menu.map(line).join('')+'</div>'
  }else print+=row('net','至少备两尾鱼',sum()>=2?'余货不够双灶开张。可先交单，或选择「全部可用」。':'可先下海捕鱼，或去船坞找伙计。');
- print+=hint('累计 '+r.served+' 桌　·　完成 '+r.completed+' 场　·　连中纪录 '+r.chain+'　·　双锅齐出 '+r.pairs+' 次　·　小费 '+(r.tips+r.bonus)+' 枚');
- const service=count=>action('开火 · '+count+' 桌',()=>checkRush(menu.slice(0,count),pool,()=>rushIntro(back,true)));
+ print+='<div class="tc-fire"><span>'+cueText('A / D 开火和起锅 · Q / E 换味','点金色键开火，入绿再点起锅 · 调味到打勾')+
+  (prefs.relaxed?'　舒缓':'　耐心 '+TidePatience.limit(g)+' 秒')+'</span>'+action('规则与战绩',rules,'blue')+'</div>';
+ const service=(count,i)=>action('开火 · '+count+' 桌',()=>checkRush(menu.slice(0,count),pool,()=>rushIntro(back,all)),i?'blue':'gold');
  const n=menu.length;
  const regular=R.list(g).filter(o=>o.due).length>=2?action('熟客双灶',()=>tableRush(()=>rushIntro(back,all)),'teal'):'';
- print+=actLine(...(n>3?[service(3)]:[]),n?service(n):action('下海备货',()=>go('dive')),n||r.menu?action('自己排菜',()=>arrange(back,all),'blue'):'',regular,action('返回',back,'teal'));
+ print+=actLine(...TidePatience.offers(g,n).map(service),n?'':action('下海备货',()=>go('dive')),n||r.menu?action('自己排菜',()=>arrange(back,all),'blue'):'',regular,action('返回',back,'teal'));
  panel('双灶晚市 · 今日客单','dish1',print,back,true)
 }
 function arrange(back,all=false,dishes=[],focus=''){
@@ -3658,6 +4186,7 @@ function checkRush(orders,pool,back,dishes=null){
  else start()
 }
 function runRush(count,pool,dishes=null,seats=null,returnToSeats=null,scheduled=false,tour=null){
+ if(nightChoice(()=>runRush(count,pool,dishes,seats,returnToSeats,scheduled,tour)))return;
  const game=TideRush.create(g,P,{count,relaxed:prefs.relaxed,pool,dishes,seats,scheduled,tour});
  if(!game||busy)return;
  const begin=TideRushResume.start(g,game.state,pool===g.stock);
@@ -3679,27 +4208,28 @@ function openRush(game,mark,returnToSeats,restored){
   mark.shift=TideRushResume.capture(mark.shift,game.state);save()
  };
  dismiss();layer('kitchen');clearInput();
+ serviceMusic=game.state;
  createTideRush({root:kitchen,game,steady:prefs.steady,sound:sfx,restored,checkpoint,
   onPay:bill=>{
-   P.log(g,(tour?'游客船 · '+bill.order.client+' · ':seats?'熟客双灶 · '+bill.order.client+' · ':scheduled?'备货单 · ':'双灶 · ')+P.food[bill.order.dish]+' '+('★'.repeat(bill.quality))+'　+'+(bill.earned+bill.tip)+' 枚');checkpoint()
+   P.log(g,(tour?'游客船 · '+bill.order.client+' · ':seats?'熟客双灶 · '+bill.order.client+' · ':scheduled?'备货单 · ':'双灶 · ')+P.food[bill.order.dish]+' '+('★'.repeat(TideRush.rating(bill)))+'　+'+(TideChef.net(bill)+bill.tip)+' 枚'+(bill.assist?' · '+TideChef.caption(bill.assist):''));checkpoint()
   },
   onFinish:state=>{
-   g.passage=null;if(!state.receipts.length)save();
+   g.passage=null;if(!state.receipts.length)save();else dinnerEnd();
    layer('game');clearInput();kitchen.replaceChildren();dirty();
    if(state.tour){
-    if(state.receipts.length){P.log(g,'游客船 · 完成 '+state.receipts.length+' 桌　收款 '+state.earned+' 枚');save();sfx('bell')}
+    if(state.receipts.length){P.log(g,'游客船 · 完成 '+state.receipts.length+' 桌　收款 '+TideChef.shiftNet(state)+' 枚');save();sfx('bell')}
     visitorBook(returnToSeats||dismiss,tour.wave,state.receipts.length?state:null);return
    }
    if(!state.receipts.length){if((state.regular||scheduled)&&returnToSeats)returnToSeats();else stall();return}
    if(state.regular){closeRegularRush(state);return}
    const lines=state.receipts.map(m=>'<div>'+icon('dish'+m.order.dish)+'<span>'+m.order.id+'　'+P.food[m.order.dish]+'</span><small>'+
-      '★'.repeat(m.quality)+(m.matched?' ✓':' ×')+'　+'+(m.earned+m.tip)+'</small></div>').join('');
+      '★'.repeat(TideRush.rating(m))+(m.matched?' ✓':' ×')+'　+'+(TideChef.net(m)+m.tip)+'</small></div>').join('');
    const linked=state.receipts.filter(m=>m.good).length;
    const slip=TideMealReceipt.shift(state);
    const receipt=()=>'<div class="double-row">'+lines+'</div>'+
-    row('coin','实收 '+state.earned+' 枚　·　其中小费 '+state.tips+' 枚','完美上菜 '+linked+' 份　·　双锅齐出 '+state.pairs+' 次　·　最高连中 '+state.best+' 桌',receiptButton(slip,show))+
-    stockReceipt(...state.receipts)+(scheduled?hint(state.ended?(state.orders.length===1?'最后一份已上桌，预留已取消。':'备货单已做完。下次点「照上次」重排菜序。'):'备货单保留 '+g.rush.queue.length+' 桌，下一场可接着做。'):state.custom&&state.ended?hint('已记下菜序。点「照上次」可重排，口味按当晚客人来。'):'')+hint('上桌 '+state.receipts.length+' / '+state.orders.length+' 份　·　家中还剩 '+sum()+' 尾鱼。'+(state.ended?'':'提前收摊，没上桌的鱼已留好。'));
-   P.log(g,'双灶收摊 · 完成 '+state.receipts.length+' 桌　共 '+state.earned+' 枚');save();sfx('bell');
+    row('coin','净收 '+TideChef.shiftNet(state)+' 枚　·　小费 '+state.tips+(state.fees?'　工钱 −'+state.fees:''),'完美上菜 '+linked+' 份　·　双锅齐出 '+state.pairs+' 次　·　最高连中 '+state.best+' 桌',receiptButton(slip,show))+
+    stockReceipt(...state.receipts)+(scheduled?hint(state.ended?(state.orders.length===1?'最后一份已上桌，预留已取消。':'备货单已做完。下次点「照上次」重排菜序。'):'备货单保留 '+g.rush.queue.length+' 桌，下一场可接着做。'):state.custom&&state.ended?hint('已记下菜序。点「照上次」可重排，口味按当晚客人来。'):'')+hint('上桌 '+state.receipts.length+' / '+state.orders.length+' 份　·　家中还剩 '+sum()+' 尾鱼。'+(state.ended?'':'提前收摊，没上桌的鱼已留好。')+TideChef.shiftNote(state));
+   P.log(g,'双灶收摊 · 完成 '+state.receipts.length+' 桌　净收 '+TideChef.shiftNet(state)+' 枚');save();sfx('bell');
    const show=()=>panel(state.ended?'双灶晚市 · 全部上齐':'双灶晚市 · 提前收摊','dish0',receipt()+
     actLine(scheduled&&g.rush.queue?action('继续备货单',returnToSeats):sum()>=2?action('再开一场',()=>rushIntro()):action('下海补货',()=>go('dive')),action('普通掌勺',stall,'teal'),action('回到码头',dismiss,'blue'),action('火候复盘',()=>rushCoach(state.orders,show,state),'blue')),dismiss,true);
    show()
@@ -3708,14 +4238,14 @@ function openRush(game,mark,returnToSeats,restored){
 }
 function closeRegularRush(state){
  const line=m=>'<article>'+icon('dish'+m.order.dish)+'<span>'+m.order.client+'</span><span>'+P.food[m.order.dish]+'</span>'+
-  '<span>'+('★'.repeat(m.quality))+(m.matched?' ✓':' ×')+'</span><span>+'+(m.earned+m.tip)+' 枚</span><small>'+(m.booked?'明晚 · '+P.food[m.booked.dish]:'已结清')+'</small></article>';
+  '<span>'+('★'.repeat(TideRush.rating(m)))+(m.matched?' ✓':' ×')+'</span><span>+'+(TideChef.net(m)+m.tip)+' 枚</span><small>'+(m.booked?'明晚 · '+P.food[m.booked.dish]:'已结清')+'</small></article>';
  const n=state.receipts.length,again=R.list(g).filter(q=>q.due).length;
  const title=state.ended?'熟客双灶 · 全部上齐':'熟客双灶 · 提前收摊';
- const total=state.earned,base=total-state.tips-state.loyal;
+ const total=TideChef.shiftNet(state),base=state.earned-state.tips-state.loyal;
  const slip=TideMealReceipt.shift(state);
  const report=()=>'<div class="tr-report">'+state.receipts.map(line).join('')+'</div>'+
-  row('coin','实收 '+total+' 枚　·　上桌 '+n+' / '+state.orders.length+' 份','菜钱 '+base+'　·　熟客赏钱 '+state.loyal+'　·　双灶小费 '+state.tips,receiptButton(slip,show))+
-  stockReceipt(...state.receipts)+hint('连中 '+state.best+' 桌，双锅齐出 '+state.pairs+' 次。'+(again?'还有 '+again+' 位熟客等候，订单留在熟客簿。':'今天到店的熟客已全部结清。'));
+  row('coin','实收 '+total+' 枚　·　上桌 '+n+' / '+state.orders.length+' 份','菜钱 '+base+'　·　熟客赏钱 '+state.loyal+'　·　双灶小费 '+state.tips+(state.fees?'　·　工钱 −'+state.fees:''),receiptButton(slip,show))+
+  stockReceipt(...state.receipts)+hint('连中 '+state.best+' 桌，双锅齐出 '+state.pairs+' 次。'+(again?'还有 '+again+' 位熟客等候，订单留在熟客簿。':'今天到店的熟客已全部结清。')+TideChef.shiftNote(state));
  P.log(g,'熟客双灶 · 上菜 '+n+' 份　实收 '+total+' 枚');save();sfx('bell');
  const show=()=>panel(title,'dish0',report()+actLine(again>=2?action('继续排桌',()=>tableRush(()=>regularBook()),'gold'):'',
   action('看熟客簿',()=>regularBook(),again>=2?'teal':'gold'),action('回到码头',dismiss,'blue'),action('火候复盘',()=>rushCoach(state.orders,show,state),'blue')),dismiss,true);
@@ -3877,7 +4407,7 @@ function regularTag(back){
  if(!g.served)return '';
  const list=R.list(g),arrived=list.filter(o=>o.due).length,soon=list.length-arrived;
  const label=arrived?arrived+' 位已到':soon?'明晚 '+soon+' 单':'记下食客口味';
- return '<div class="reg-line"><div>'+icon('book')+' 熟客簿　'+label+'</div><span>'+(list.length?bookingLabel(list[0]):'普通单灶出菜后记一笔')+'</span>'+action('看熟客单 G',()=>regularBook(back),'teal')+'</div>'
+ return '<div class="reg-line"><div>'+icon('book')+' 熟客簿　'+label+'</div><span>'+(list.length?bookingLabel(list[0]):'普通单灶出菜后记一笔')+'</span>'+action(cueText('看熟客单 G','看熟客单'),()=>regularBook(back),'teal')+'</div>'
 }
 function regularBook(back=dismiss){
  if(mode!=='harbor'||!g.shop||!g.served)return;
@@ -3992,32 +4522,46 @@ function stallTakings(days,back){
  const extra=days.length>1?bars:'<div class="ss-first">'+icon('dish0')+'<span>划三刀，等指针进绿区<br>调味时看客人的话</span></div>';
  return '<div class="ss-space"><div class="ss-slip">'+header+'<div class="ss-graph">'+extra+'</div><div class="ss-label">家常和招牌菜　·　小费另计</div></div></div>'
 }
-function buzz(back,fish){
- TideBuzz.open(g,{action,actLine,panel,icon,back,fish,plan:()=>renewal(back),
+function buzz(back,fish,tab=0){
+ const openStall=()=>stall(fish);
+ const dusk=()=>{
+  if(g.period!=='day'||!g.shop||!g.served)return;
+  const delivered=P.evening(g);dirty();save();openStall();
+  if(delivered)toast('伙计已卸货，鱼篓已更新。')
+ };
+ TideBuzz.open(g,{action,actLine,panel,icon,back,fish,plan:()=>renewal(back),confirm:confirmDialog,
+  dusk,stall:openStall,dive:()=>go('dive'),nap:again=>rest(null,again),garden:again=>renewal(again,'garden'),
   save:msg=>{P.log(g,msg);dirty();save();sfx('coin')},
-  recipe:(special,row,again)=>special?renewal(again,'signature',row.i):recipePage(row.i,again,row.fish,false,true)})
+  recipe:(special,row,again)=>special?renewal(again,'signature',row.i):recipePage(row.i,again,row.fish,false,true)},tab)
 }
 function stall(preferred=-1,focus=-1){
+ closingMusic=null;
+ if(nightChoice(()=>stall(preferred,focus)))return;
  const {dishes,wanted,current,held,guest,soup}=TideCookbook.board(g,preferred);
  const again=()=>stall(wanted);
  const shelf=(i,fish=wanted)=>recipePage(i,again,fish,false,true);
  const pantry='<div class="stockline pantry">'+g.stock.map((n,i)=>action(icon('fish'+i)+P.fish[i]+' × '+n,
   ()=>stall(i===wanted?-1:i,i),'stockpick '+(current===i?'active ':'')+(held[i]?'held':''),!n)).join('')+
-  (g.served?action('双灶晚市 T',()=>rushIntro(again),'teal ss-rush'):'')+'</div>';
+  (g.served?action(cueText('双灶晚市 T','双灶晚市'),()=>rushIntro(again),'teal ss-rush')+
+   action(cueText('传菜赛 Y','传菜赛'),()=>pastime('relay',again),'blue ss-relay'):'')+'</div>';
  const customer='<div class="ss-guest"><canvas width="56" height="56" aria-hidden="true"></canvas><b>散客 · '+guest.name+'要'+
   (guest.fav==='light'?'清淡':'香辣')+'</b><span>'+guest.request+'</span>'+(soup?'<small>怪味汤 · 守灯人要香辣</small>':'')+'</div>';
  const locked=['再卖一次鱼','招待一位客人','沉船宝箱','拜访海王',g.route?'找船工父亲补学':g.family==='skip'?'散席后补学':'帮父子捎话','招待一位客人'];
  const menu='<div class="menu-grid">'+dishes.map(v=>{
   const i=v.i,need=v.free&&!v.available?'任意鱼':P.fish[v.fish];
-  const note=v.known?need+' · '+v.top.base+' 枚起':locked[i];
-  const title=v.name+(v.held&&v.known?'<em>预留</em>':'');
+  const note=v.known?need+' · '+v.low.base+(v.low.pricing.flat?' 固定':' 枚起'):locked[i];
+  const title=v.name+(v.held&&v.known?'<em>预留</em>':v.known&&g.served?'<em class="cf-level">'+(TideChef.qualified(g,i)?'熟练':g.dishes[i]+'/'+TideChef.threshold)+'</em>':'');
   const plate=action(icon('dish'+i)+'<span><b>'+title+'</b><small>'+note+'</small></span>',()=>shelf(i,v.fish),'ss-dish');
-  const serve=v.ready?action('掌勺',()=>orderDish(i,false,'',false,null,null,wanted),v.held?'blue':'gold'):
+  const unlocked=TideChef.qualified(g,i)&&(i!==5||g.soup);
+  const serve=v.ready?action(unlocked?'做法 ›':'掌勺',()=>orderDish(i,false,'',false,null,null,wanted),v.held?'blue':'gold'):
    action(v.known?'补鱼':'学法',()=>shelf(i,v.fish),v.known?'teal':'blue');
   return '<div class="recipe '+(v.known?'':'locked')+'">'+plate+serve+'</div>'
  }).join('')+'</div>';
- let notes='<div class="ss-note">'+(wanted>=0?'再点所选鱼恢复自动。':'点鱼货换料。')+'点菜名看食谱　·　合口 +8，每多一星 +6'+
+ let notes='<div class="ss-note">'+(wanted>=0?'再点所选鱼恢复自动。':'点鱼货换料。')+'点菜名看食谱　·　合口 +8，'+(g.revival.fixed.some(id=>id<6)?'固定价不计火候加价':'每多一星 +6')+
   (g.neighbors.herb===1?'　·　赠葱 +5':g.room.herbs?'　·　葱 '+g.room.herbs+' 把，每次 +5':'')+'</div>';
+ const event=TideNight.effect(g),remaining=TideNight.remaining(g);
+ if(remaining)notes='<div class="ss-note">'+event.name+' · 余 '+remaining+' 份，'+
+  (event.perfect?'三星合口':'每份')+' '+TideMarketCycle.signed(event.price)+' 枚。点菜名看做法与预计收款。</div>';
  if(P.total(held))notes+='<div class="fish-held">'+icon('bag')+' 备菜单已预留　'+fishList(held)+'</div>';
  let desk=regularTag(again);
  if(!g.served)desk+=row('dish0','开张第一桌','任意一尾做葱香煎鱼。点菜名可免费试做。',action('看做法',()=>shelf(0),'teal'));
@@ -4030,12 +4574,12 @@ function stall(preferred=-1,focus=-1){
  desk+=crewPickup(again);
  if(P.roofOrder(g)?.ready)desk+=roofRow(again);
  desk+=sideHere('shop',again);
- const extras=g.served?[action('口碑墙',()=>buzz(again,wanted),'gold ss-buzz'),action('招牌菜 R',()=>renewal(again,'cook'),'gold ss-recipe'),action('布置 V',()=>furnish(again),'teal ss-decor')]:[];
+ const extras=g.served?[action('口碑墙',()=>buzz(again,wanted),'gold ss-buzz'),action(cueText('招牌菜 R','招牌菜'),()=>renewal(again,'cook'),'gold ss-recipe'),action(cueText('布置 V','布置'),()=>furnish(again),'teal ss-decor')]:[];
  if(!sum())extras.push(action('去面摊',()=>go('chef'),'blue'));
- if(g.sold>=2)extras.push(action('清单 O',()=>agenda('now',0,again),'teal ss-agenda'));
+ if(g.sold>=2)extras.push(action(cueText('清单 O','清单'),()=>agenda('now',0,again),'teal ss-agenda'));
  const footer=actLine(...extras,action('下海备货',()=>go('dive'),'blue'),action('去老屋休息',()=>go('house'),'blue'),action('收摊',dismiss,'teal'));
  const days=TideLedger.plateDays(g);
- const board='<div class="ss-board">'+pantry+'<div class="ss-columns"><section>'+customer+menu+notes+'</section><aside>'+desk+stallTakings(days,again)+'</aside></div>'+footer+'</div>';
+ const board='<div class="ss-board">'+pantry+'<div class="ss-columns"><section>'+customer+menu+notes+'</section><aside>'+marketNote(again,TideMarketCycle.locked(g)?1:0,true)+desk+stallTakings(days,again)+'</aside></div>'+footer+'</div>';
  panel('红棚小摊 · 晚市','dish0',board,dismiss,true);
  modalPlayer=TidePad.stallKeys(overlay.querySelector('.ss-board'));
  portrait(overlay.querySelector('.ss-guest canvas'),guest.name);
@@ -4060,6 +4604,7 @@ function hangLamp(){
  say(A.lineGroup(fullText,'4.1-挂灯'),()=>{toast('去老屋休息，明早下海取信')})
 }
 function orderDish(i,gift=false,job='',dailyOrder=false,booking=null,returnToBook=null,preferred=-1,approved=false){
+ if(!gift&&nightChoice(()=>orderDish(i,gift,job,dailyOrder,booking,returnToBook,preferred,approved)))return;
  const extra=dailyOrder?L.menu(g,P):null;
  if(dailyOrder&&(!L.isOpen(g,'A')||L.paid(g,'A')||extra.dish!==i))return;
  if(job&&(V.status(g,job)!=='taken'||V.entries[job].dish!==i))return;
@@ -4086,18 +4631,22 @@ function orderDish(i,gift=false,job='',dailyOrder=false,booking=null,returnToBoo
  const regular=R.patrons[who];
  const special=job&&V.entries[job],hot=job==='D2'||job==='A3'&&!g.jobs.events[job].pick;
  const [id,name,request,fav]=dailyOrder?[extra.role,extra.client,extra.request,extra.fav]:job?[job==='D2'?'aunt':'chef',special.client,hot?'香辣点，提提神。':'清淡点，别盖住鲜味。',hot?'spicy':'light']:gift?['father','父亲','做清淡些，姜拍碎了再放。','light']:[regular.role,regular.name,booking?'熟客单 · '+(regular.fav==='light'?'清淡':'香辣')+' · '+P.fish[used]:regular.request,regular.fav];
- runKitchen(i,used,{id,name,request,fav,plate},cancel,
-  ({quality,taste})=>{
+ runKitchen(i,used,{id,name,request,fav,plate,omitHerbs:extra?.omitHerbs},cancel,
+  ({quality,taste,waited,work})=>{
+    const wait=waited==null||work&&(dailyOrder||job||prefs.relaxed)?null:TidePatience.assess(g,quality,waited);
+    if(wait)quality=wait.quality;
     const first=g.served===0,firstSoup=!booking&&!dailyOrder&&!job&&i===5&&!g.soup;
-    const result=gift||dailyOrder||job?P.serve(g,i,used,quality,taste,fav,gift,extra?.omitHerbs):R.serve(g,P,who,i,used,quality,taste,booking?.day);
+    const result=TideChef.finish(g,work,()=>gift||dailyOrder||job?P.serve(g,i,used,quality,taste,fav,gift,extra?.omitHerbs):R.serve(g,P,who,i,used,quality,taste,booking?.day));
     if(!result){if(booking)returnToBook();else stall();return}
+    if(wait){TidePatience.commit(g,wait);result.wait=wait}
+    const shift=result.assist?hint(TideChef.caption(result.assist)):(g.dishes[i]===TideChef.threshold&&!gift?hint('这道菜已做满 3 份，下次可自动做或雇厨师。'):'');
     if(job)V.mark(g,job,'kitchen',i);
     if(gift){g.gift='sent';g.giftDay=g.day}
     if(firstSoup){g.soup=taste;g.neighbors.soup=g.day}
     if(first)g.lampsAt=g.day;
     const tales=first?A.firstOrder(g,prefs.brief):firstSoup?[taste==='spicy'?'3.4-香辣':'3.4-清淡']:gift?['33send']:[];
     A.queue(g,words,tales,prefs.brief);
-    P.log(g,gift?'把姜汁鱼饭送上了船':(booking?'熟客 · '+name+' · ':'')+plate+' '+('★'.repeat(quality))+'　收入 '+result.earned+' 枚');
+    P.log(g,gift?'把姜汁鱼饭送上了船':(booking?'熟客 · '+name+' · ':'')+plate+' '+('★'.repeat(quality))+'　菜钱净收 '+TideChef.net(result)+' 枚'+(result.assist?' · '+TideChef.caption(result.assist):''));
     // 菜钱、鱼货、当班报酬和报纸必须一起存，避免重开时重复领班。
     dirty();if(!dailyOrder)save();sfx(gift?'good':'coin');
     if(dailyOrder){
@@ -4105,12 +4654,12 @@ function orderDish(i,gift=false,job='',dailyOrder=false,booking=null,returnToBoo
      if(!r?.article)return;
      P.log(g,'晚市头盘 · '+plate+' · +'+r.payment+' 枚');save();dirty();
      const slip=TideMealReceipt.single(result,{dish:i,fish:used,client:name,daily:r.payment});
-     const show=()=>panel('晚市头盘 · '+plate,'dish'+i,receiptHeading('合计到账 '+(result.earned+r.payment)+' 枚',slip,show)+row('dish'+i,'<span class="stars">'+'★'.repeat(r.rating)+'☆'.repeat(3-r.rating)+'</span>　'+(result.matched?'正合口味':'下次记得口味'),name+' · 菜价 '+result.earned+' 枚'+TideMealReceipt.includes(result.quote)+'　·　额外报酬 '+r.payment+' 枚') +stockReceipt(result)+hint('今日晚报　《'+esc(r.article.name)+'》')+
+     const show=()=>panel('晚市头盘 · '+plate,'dish'+i,receiptHeading('合计到账 '+(TideChef.net(result)+r.payment)+' 枚',slip,show)+shift+row('dish'+i,'<span class="stars">'+'★'.repeat(r.rating)+'☆'.repeat(3-r.rating)+'</span>　'+(result.matched?'正合口味':'下次记得口味'),name+' · 菜价 '+result.earned+' 枚'+TideMealReceipt.includes(result.quote)+'　·　额外报酬 '+r.payment+' 枚') +stockReceipt(result)+hint('今日晚报　《'+esc(r.article.name)+'》')+
      actLine(action('打开晚报',()=>{dismiss();say(L.pages(g,'A'),()=>readDaily('A',returnToBook||daily))}),...(returnToBook?[action('返回清单',returnToBook,'teal')]:[]),action('回到码头',dismiss,'blue')));show();return
     }
     if(job){
      const slip=TideMealReceipt.single(result,{dish:i,fish:used,client:name});
-     const show=()=>panel(special.title,'dish'+i,row('dish'+i,'<span class="stars">'+'★'.repeat(quality)+'☆'.repeat(3-quality)+'</span> · '+P.food[i],name+'已收菜，菜价 '+result.earned+' 枚'+TideMealReceipt.includes(result.quote)+'。委托酬金另计。',receiptButton(slip,show))+stockReceipt(result)+actLine(action('交委托 · '+special.fee+' 枚',()=>giveJob(job,returnToBook||dismiss,!!returnToBook)),action('稍后结算',returnToBook||dismiss,'teal')));show();return
+     const show=()=>panel(special.title,'dish'+i,row('dish'+i,'<span class="stars">'+'★'.repeat(quality)+'☆'.repeat(3-quality)+'</span> · '+P.food[i],name+'已收菜，菜价 '+result.earned+' 枚'+TideMealReceipt.includes(result.quote)+'。委托酬金另计。',receiptButton(slip,show))+shift+stockReceipt(result)+actLine(action('交委托 · '+special.fee+' 枚',()=>giveJob(job,returnToBook||dismiss,!!returnToBook)),action('稍后结算',returnToBook||dismiss,'teal')));show();return
     }
     if(gift){
      story('33send',()=>chapterCard());return
@@ -4125,7 +4674,7 @@ function orderDish(i,gift=false,job='',dailyOrder=false,booking=null,returnToBoo
     const slip=TideMealReceipt.single(result,{dish:i,fish:used,client:name});
     const review=TideBuzz.review(P.food[i],quality,result.matched);
     const show=()=>panel('上菜 · '+P.food[i],'dish'+i,row('dish'+i,'<span class="stars">'+'★'.repeat(quality)+'☆'.repeat(3-quality)+'</span>　'+(taste==='light'?'清淡':'香辣'),name+' · '+review)+(result.matched?'':hint(fav==='light'?'下回记得做清淡。':'下次请多放辣。'))+
-    '<p>'+TideMealReceipt.explain(result.quote)+(booking?'　赏钱 +'+result.tip:'')+'</p>'+booked+stockReceipt(result)+receiptHeading('收款 '+result.earned+' 枚　·　余鱼 '+sum()+' 尾',slip,show)+
+    (wait&&wait.reason!=='ok'?hint(TidePatience.note(wait)):'')+'<p>'+TideMealReceipt.explain(result.quote)+(booking?'　赏钱 +'+result.tip:'')+'</p>'+shift+booked+stockReceipt(result)+receiptHeading('到手 '+TideChef.net(result)+' 枚　·　余鱼 '+sum()+' 尾',slip,show)+
     actLine(action(first||firstSoup?'继续':booking?(booking.fromPier?'看看其他人':booking.fromList?'返回清单':booking.fromFish?'返回分鱼明细':'回熟客簿'):'接下一单',next),...(!first&&!firstSoup?[action('收摊',dismiss,'teal')]:[])),first||firstSoup?next:dismiss);
     show()
   },false,{gift,job,daily:dailyOrder,booking,back:!!returnToBook});
@@ -4252,12 +4801,12 @@ function lunch(preferred=-1){
  modalPlayer=TideLunchUI.open(g,P,preferred,{a:action,bar:actLine,icon,hint,panel,neighbors,change:lunch,cook,fish,leave,back:close})
 }
 function crewNote(){
- if(g.crewAway)return g.period==='day'?'正在浅海，黄昏送到摊前':'正在浅海，明早收鱼';
+ if(g.crewAway)return (g.crewCatch>=5?'正在深海':'正在浅海')+(g.period==='day'?'，黄昏送到摊前':'，明早收鱼');
  return g.crewLast===g.day?'今天已经卸过货':'在码头等你安排'
 }
 function crewPickup(back){
  if(!g.crew||!g.crewAway||g.period!=='day')return '';
- return row('net','阿涛在浅海 · 三尾鱼',TideShallow.label(P.crewManifest(g))+'，返航或黄昏送到。',action('等到黄昏',()=>{
+ return row('net',(g.crewCatch>=5?'阿涛在深海':'阿涛在浅海')+' · 三尾鱼',TideShallow.label(P.crewManifest(g))+'，返航或黄昏送到。',action('等到黄昏',()=>{
   if(!P.evening(g))return;
   save();dirty();fade();sfx('stamp');back()
  },'teal'))
@@ -4273,21 +4822,23 @@ function crewOrderDesk(back=crewDesk,rule=g.crewOrder,focus=false){
  const title='<div class="haul-line"><span>'+subtitle+'</span><span>'+message+' · 当前选「'+was+'」</span></div>';
  const cards=S.labels.map((name,i)=>{
   const q=P.chooseCrew(g,i);
+  if(!q)return action('<b>'+name+'</b><span>'+icon('anchor')+'</span><small>声望 4 级</small>',()=>toast(S.denied(g,i)),'blue');
   const buckets=q.fish.flatMap((n,j)=>Array(n).fill(icon('fish'+j))).join('');
   return action('<b>'+name+'</b><span>'+buckets+'</span><small>'+(i===4?'看订单再配':S.label(q.fish,true))+'</small>',()=>crewOrderDesk(back,i,true),i===rule?'gold':'blue')
  }).join('');
- const table='<table class="haul-table"><thead><tr>'+['浅海鱼','订单','家中','在途','还缺','下趟','仍要补'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
-  [0,1].map(i=>'<tr><th scope="row">'+icon('fish'+i)+P.fish[i]+'</th>'+[wanted[i],g.stock[i],current[i],missing[i],fish[i],left[i]].map(n=>'<td>'+(n||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ const far=rule===5;
+ const table='<table class="haul-table"><thead><tr>'+[far?'深海鱼':'浅海鱼','订单','家中','在途','还缺','下趟','仍要补'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+  (far?[2,3]:[0,1]).map(i=>'<tr><th scope="row">'+icon('fish'+i)+P.fish[i]+'</th>'+[wanted[i],g.stock[i],current[i],missing[i],fish[i],left[i]].map(n=>'<td>'+(n||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  const deep=left[2]+left[3];
- const result='预计送 '+S.label(fish)+'。'+(missing[0]||missing[1]?'可补 '+covered+' 尾。':'浅海订单已够用。')+(deep?'另有 '+deep+' 尾深水鱼要自己捕。':'');
- const explain=rule===4?'出发时按备菜单补浅海鱼。够用时照旧送两银一鲷。':'每趟按选好的数量送到。表里已算入预约、委托和预排菜。';
+ const result=far?'预计送 '+S.label(fish)+'。补单 '+covered+' 尾，深水尚缺 '+deep+' 尾。':'预计送 '+S.label(fish)+'。'+(missing[0]||missing[1]?'可补 '+covered+' 尾。':'浅海订单已够用。')+(deep?'另有 '+deep+' 尾深水鱼要自己捕。':'');
+ const explain=far?'月光鱿和金灯鱼各一尾。第三尾优先补缺，缺口相同带月光鱿。':rule===4?'出发时按备菜单补浅海鱼。够用时照旧送两银一鲷。':'每趟按选好的数量送到。表里已算入预约、委托和预排菜。';
  const commit=()=>{
   if(!S.change(g,rule))return;
   save();dirty();sfx('stamp');back();toast('下一趟 · '+S.labels[rule]+(onWater?'　·　在途这篓照旧':''))
  };
  panel('阿涛配鱼 · 下一趟','net',title+'<div class="haul-rule">'+cards+'</div>'+table+
   '<div class="haul-quote"><b>'+result+'</b><br>'+explain+'</div>'+
-  '<div class="haul-actions"><span>1 至 5 预览　·　每趟三尾，不占你的鱼篓</span>'+
+  '<div class="haul-actions"><span>1 至 6 预览　·　每趟三尾，不占你的鱼篓</span>'+
   action('返回',back,'blue')+action(rule===g.crewOrder?'已选用':'下趟照此配',commit,'gold',rule===g.crewOrder)+'</div>',back,true);
  const boxes=overlay.querySelectorAll('.haul-rule button');
  boxes.forEach((el,i)=>{el.setAttribute('aria-pressed',String(i===rule));el.setAttribute('aria-label',(i+1)+' '+S.labels[i])});
@@ -4301,10 +4852,10 @@ function crewDesk(){
  };
  const depart=()=>{
   if(!P.dispatchCrew(g))return;
-  P.log(g,'派阿涛下浅海');save();dirty();sfx('bell');crewDesk()
+  P.log(g,g.crewCatch>=5?'派阿涛下深海':'派阿涛下浅海');save();dirty();sfx('bell');crewDesk()
  };
  const cargo=P.crewManifest(g);
- panel('浅海伙计 · 阿涛','net',
+ panel('出海伙计 · 阿涛','net',
  row('fish0',crewNote(),(cargo?'在途 · '+TideShallow.label(cargo):'每趟三尾，直接送回家。')+'　下趟 · '+TideShallow.labels[g.crewOrder],action('阿涛配鱼',()=>crewOrderDesk(),'teal'))+
  row('anchor','累计送到 '+g.crewCount+' 尾',g.crewLast?'最近一次卸货 · 第 '+g.crewLast+' 天':'尚未卸货')+
  row('book','现在 · '+(g.crewAuto?'每日出海':'手动派遣'),g.crewAuto?'每天早上自动出发，改排班后仍送回在途鱼货。':'每次派一趟。每日最多收一篓，随时能改回自动。',action(g.crewAuto?'改为手动':'每日出海',change,'teal'))+
@@ -4329,6 +4880,7 @@ function shipyard(){
  for(const [id,ic,name,desc] of [['tank','shell','备用气瓶','单次潜水时间延长 22 秒'],['bag','bag','加宽鱼篓','单次下海可多带 5 尾鱼']]){
   body+=row(ic,name,desc,action(g[id]?'已装配':'购入 · '+P.cost[id],()=>buyGear(id),'blue',g[id]||g.coins<P.cost[id]||g.sold<2));
  }
+ if(TideRevival.started(g))body+=actLine(action('后院装备成长',()=>renewal(shipyard,'equipment'),'teal'));
  if(g.sold<2)body+=hint('完成两次供货后，船坞开放装备采购。');
  const target=TidePierBudget.goals(g,P).find(q=>q.place==='ship'&&g.coins<q.cost);
  const plan=target?action('去面摊试算',()=>quoteAtPier(target.id),'teal'):'';
@@ -4416,7 +4968,7 @@ function prepareDrill(){
  if(!run||run.phase!=='ready')return;
  const stage=run.stage;
  dismiss();mode='boss';scenery.className='battle';fade();TidePaint.image('sludge');TidePaint.image('hit');
- boss=createTideBattle({stage,review:true,tank:run.tank,elite:run.elite,steady:prefs.steady,relaxed:run.relaxed,sound:sfx,
+ boss=createTideBattle({stage,review:true,tank:run.tank,elite:run.elite,steady:prefs.steady,relaxed:run.relaxed,sound:battleSound,
  onClear:n=>{if(drill===run&&n===stage)drillComplete(run,boss.state)},
  onFail:n=>{if(drill===run&&Dr.lose(run,n))drillLoss(run)}});
  dirty();
@@ -4478,7 +5030,9 @@ function tactic(stage,back,label='返回备战'){
  if(!sample){toast('本关示范暂不可用，可以直接开始战斗。');return}
  modalPlayer=TideReelUI.open([sample],{name:Dr.titles[stage+1],back,panel,close:label})
 }
+function battleSound(name){sfx(name==='bad'?'hurt':name==='bell'?'alarm':name)}
 function battleScene(){
+ sfx('alarm');
  dismiss();clearInput();mode='boss';scenery.className='battle';fade();TidePaint.image('sludge');TidePaint.image('hit')
 }
 function resumeBattle(p){
@@ -4491,7 +5045,7 @@ function startBattle(retry=false,clears=retry?(boss?.clears||[]):[],resume=null)
  if(!g.traced||g.heart)return;
  battleScene();
  const stage=g.bossStage||0,brief=resume?.brief??prefs.brief;
- boss=createTideBattle({stage,review:true,steady:prefs.steady,relaxed:prefs.relaxed,tank:g.tank,elite:g.elite,sound:sfx,onLastHit:clearStage,onClear:winStage,onFail:loseStage});
+ boss=createTideBattle({stage,review:true,steady:prefs.steady,relaxed:prefs.relaxed,tank:g.tank,elite:g.elite,sound:battleSound,onLastHit:clearStage,onClear:winStage,onFail:loseStage});
  boss.clears=clears;
  dirty();
  const instruct=()=>{
@@ -4814,12 +5368,12 @@ function coastDesk(back=dismiss,focus='D'){
    '<div class="sea-spots">'+line+'</div><div><span>本区下潜 '+log.trips+' 次　最深 '+log.maxDepth+' 米</span><span>今日漂来 '+zone.loose.length+' 件　剩 '+drift+' 件</span></div><div class="sea-catch">'+catchLine+reviewTrace+'</div></div>';
  const toWater=(target=-1)=>{dismiss();submerge(focus,target)};
  const when=departure.later?'明早':'现在';
- const seaNote='第 '+departure.day+' 天　·　'+when+'出海　·　'+departure.weather+'　　'+(upcoming.pressure?'浅层银鳞减少':upcoming.shoals?.length?'有街坊指点的鱼群':(departure.later?'新漂来 '+upcoming.loose.length+' 件':'固定点还剩 '+(upcoming.n-upcoming.fixed.length)+' 件'));
+ const seaNote='第 '+departure.day+' 天　·　'+when+'出海　·　'+departure.weather+'　　'+(E.fishNote(g,departure,P.fish)||(departure.later?'新漂来 '+upcoming.loose.length+' 件':'固定点还剩 '+(upcoming.n-upcoming.fixed.length)+' 件'));
  const call=group?(record?'已留六尾合影 '+record.mag+'×':'六尾一起入镜')+' · V 跟游，等队形靠拢按 C，E 放大。':'水下按 X 排路线，固定点清完不会复原。回港更新渔获，只记亲手捕的鱼。';
  const next=upcoming.more?action((departure.later?'明早清理':'下潜清理')+' · '+upcoming.more+' 件',()=>toWater(-2)):action((departure.later?'明早':'去')+'看回游鱼群',group?chase:()=>toWater());
  panel('海域手记','shell','<div class="sea-tabs">'+cards+'</div>'+details+
   hint(seaNote+'<br>'+call)+
-  actLine(next,...(upcoming.more?[action(departure.later?'明早自由下潜':'自由下潜',()=>toWater(),'teal')]:[]),...(g.route?[action('鱼灯引路 F',()=>guideBoard(()=>coastDesk(back,focus)),'teal')]:[]),action('返回',back,'blue')),back,true);
+  actLine(next,...(upcoming.more?[action(departure.later?'明早自由下潜':'自由下潜',()=>toWater(),'teal')]:[]),...(g.route?[action('鱼灯引路 F',()=>guideBoard(()=>coastDesk(back,focus)),'teal')]:[]),action('采集蓝图',()=>driftBook(focus,()=>coastDesk(back,focus)),'blue'),action('返回',back,'blue')),back,true);
  for(const pic of overlay.querySelectorAll('[data-sea]')){
   const img=waters[pic.dataset.sea];
   const draw=()=>{
@@ -4967,7 +5521,7 @@ function embark(zone){
 // 今日差事属于已走过的归宿。重温过后，其他航线的奖章、报纸、委托都保留。
 function daily(returnTo=dismiss){
  if(!g.route||mode!=='harbor')return;
- let body='<div class="todo-hint"><span>第 '+g.day+' 天　·　今天想接哪一班？</span>'+action('今日清单 O',()=>agenda('now',0,()=>daily(returnTo)),'blue')+'</div>';
+ let body='<div class="todo-hint"><span>第 '+g.day+' 天　·　今天想接哪一班？</span>'+action(cueText('今日清单 O','今日清单'),()=>agenda('now',0,()=>daily(returnTo)),'blue')+'</div>';
  const q=TideStreet.offer(g);
  body+=row('lamp',q.title,q.done?'今日已记下 · 可回看':'港口小事 · '+q.site,action(q.done?'看小事簿':'去看看',()=>streetBook(()=>daily(returnTo)),q.done?'blue':'teal'));
  for(const k of L.routes){
@@ -5344,14 +5898,21 @@ function updateGuide(dt,dx,dy){
 }
 
 function cmd(k){
+ if(k==='coast-map'){walkChart();return}
+ if(k==='coast-stop'||k==='use'&&stroll){stopStroll();return}
+ if(k==='west'||k==='east'){walkGate(k==='west'?-1:1);return}
+ if(onStrand()&&(k==='use'||k?.startsWith('coast-'))){beach().act(k);return}
  switch(k){
  case 'sound':toggleSound();break;
+ case 'theme':if(mode==='title')audioOptions(dismiss);break;
  case 'prev':onPrev?.();break;
  case 'full':fullscreen();break;
  case 'play':begin(!saved);break;
+ case 'watch':auditorium();break;
+ case 'previous-book':previewOlder();break;
  case 'slots':slots();break;
  case 'preferences':preferences();break;
- case 'new':confirmDialog('新的旅程','从老屋门前重新开始？原来的旅程会留在换档备份中，手动记录保持原样。','重新开始',()=>switchJourney(P.newGame(),dismiss));break;
+ case 'new':restartMenu();break;
  case 'help':help();break;
  case 'gohome':returnHomeFromAny();break;
  case 'drawer':openDrawer();break;
@@ -5360,6 +5921,7 @@ function cmd(k){
  case 'dockmenu':dockMenu();break;
  case 'netGlance':catchPreview();break;
  case 'nav':diveChart();break;
+ case 'runMap':runMap();break;
  case 'supplies':supplyDesk(diveChart);break;
  case 'salvage':salvageDesk('all',null,diveChart);break;
  case 'log':traceLive();break;
@@ -5393,7 +5955,7 @@ function cmd(k){
  case 'return':surface('manual');break;
  case 'cast':cast();break;
  case 'use':{const {id}=SP.primary(g,nearest,objective()[0]);if(id===nearest)use(id);else toSpot(id);break}
- case 'switch':queuedCast=0;if(dive?.state.charging){holdCast=false;keys.delete('Space');castId=null}dive?.switchWeapon();if(dive)diveUI();sfx('tap');break;
+ case 'switch':queuedCast=0;holdCast=false;keys.delete('Space');castGrip.reset();dive?.switchWeapon();if(dive)diveUI();sfx('tap');break;
  case 'retreat':retreat();break;
  case 'pace':toggleRace();break;
  }
@@ -5409,8 +5971,8 @@ $game.addEventListener('click',e=>{
  const el=tapped(e);
  if(el&&overlay.contains(el)&&!presses.click(e,el))return;
  if(!el||busy||modal&&!overlay.contains(el))return;
- audio();sfx('tap');
- if(el.disabled||['cast','fryLight','fryFind'].includes(el.dataset.cmd)&&e.detail>0)return;
+ audio();sfx(el.dataset.cmd==='drawer'||el.dataset.cmd==='preferences'?'open':'tap');
+ if(el.disabled||['cast','fryLight','fryFind'].includes(el.dataset.cmd)&&(e.detail>0||e.pointerType))return;
  if(el.dataset.job)buttonActions[el.dataset.job]?.();
  else if(el.dataset.scene)switchScene(el.dataset.scene);
  else if(el.dataset.go)toSpot(el.dataset.go);
@@ -5419,6 +5981,7 @@ $game.addEventListener('click',e=>{
 function point(e,pick=false){
  const v=TidePad.point(e,canvas),x=v.x*640,y=v.y*360;
  if(mode==='harbor'){
+  if(onStrand()){beach().point(x,y);return}
   comingTo='';dest=clamp(x,25,610);afterWalk=null
  }else if(mode==='sail')voyage?.point(y);
  else if(mode==='guide'){forceStop=false;guiding?.point(x,y,e.pointerType!=='mouse')}
@@ -5439,8 +6002,11 @@ $game.addEventListener('pointerdown',e=>{
   if(e.target.closest('.tour-instructions')){onNext?.();return}
   const p=TidePad.point(e,canvas);stageWalk.click?.(p.x*640,p.y*360);return
  }
- audio();if(modal||busy||mode==='title')return;
- if(e.target.closest('#swimPad')&&prefs.pad&&(mode==='dive'||mode==='boss'||mode==='guide')){
+ // 触控的首次按下还没有播放权限。等手指抬起再建音频上下文。
+ if(e.pointerType==='mouse')audio();
+ if(modal||busy||mode==='title')return;
+ if(stroll&&!e.target.closest('.sw-going'))stopStroll();
+ if(e.target.closest('#swimPad')&&usingPad()&&(mode==='dive'||mode==='boss'||mode==='guide')){
   pad.start(e);if(pad.id===e.pointerId)takeDiveControl();return
  }
  const el=e.target.closest('[data-walk],[data-cmd]');
@@ -5449,11 +6015,15 @@ $game.addEventListener('pointerdown',e=>{
   return
  }
  if(el?.dataset.walk){
-   dest=null;afterWalk=null;comingTo='';const direction=el.dataset.walk==='1'?'right':'left';walkingPointers.set(e.pointerId,direction);keys.add(direction);el.setPointerCapture(e.pointerId);
- }else if(el?.dataset.cmd==='cast'){castId=e.pointerId;el.setPointerCapture(e.pointerId);holdCast=true;beginStrike()}
- else if(e.target===canvas){
-  if(mode==='harbor'&&(e.button!==0||dragId!==null))return;
-  dragId=e.pointerId;canvas.setPointerCapture(e.pointerId);
+   if(!TidePad.capture(e,$game))return;
+   dest=null;afterWalk=null;comingTo='';
+   const direction=el.dataset.walk==='1'?'right':'left';
+   walkingPointers.set(e.pointerId,direction);keys.add(direction);
+ }else if(el?.dataset.cmd==='cast'){
+  if(!keys.has('Space')&&castGrip.begin(e,el)){holdCast=true;beginStrike()}
+ }else if(e.target===canvas){
+  if(dragId!==null||!TidePad.capture(e,canvas))return;
+  dragId=e.pointerId;
   const actor=mode==='harbor'?actorAt(e):null;
   if(actor){
    dest=null;afterWalk=null;comingTo='';
@@ -5482,14 +6052,26 @@ function release(e){
  if(dragId===e.pointerId)dragId=null;
  const direction=walkingPointers.get(e.pointerId);walkingPointers.delete(e.pointerId);
  if(direction&&![...walkingPointers.values()].includes(direction))keys.delete(direction);
- if(e.pointerId===castId){holdCast=false;castId=null;releasePulse(e.type==='pointercancel')}
+ const action=castGrip.end(e);
+ if(action){
+  holdCast=false;
+  if(action==='cancel')queuedCast=0;
+  releasePulse(action==='cancel')
+ }
 }
-window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
-window.addEventListener('blur',()=>{modalPlayer?.pause();releaseInput();if(['dive','boss','sail','guide'].includes(mode)&&!modal&&!busy)menu()});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,release);
+function interruptPlay(){
+ modalPlayer?.pause();releaseInput();
+ if(['dive','boss','sail','guide'].includes(mode)&&!modal&&!busy)menu()
+}
+window.addEventListener('blur',interruptPlay);
 window.addEventListener('keydown',e=>{
  if(e.metaKey||e.altKey||e.ctrlKey||busy||e.target===by('turn'))return;
+ // 短按可能在两帧之间松开。立刻取消指路，转场遮罩内也能停步。
+ if(stroll&&!modal&&['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(e.code))stopStroll();
  if(crossing.covered){e.preventDefault();return}
  const k=e.code;audio();
+ if(e.target?.matches?.('.mix-level input')&&!['Tab','Escape'].includes(k))return;
  const confirm=k==='Enter'||k==='Space'||k==='KeyE';
  if(modal&&modalPlayer?.keydown(e)){e.preventDefault();return}
  if(modal&&overlay.querySelector('.dock-cards')){
@@ -5517,7 +6099,7 @@ window.addEventListener('keydown',e=>{
   if(!modal){e.preventDefault();help();return}
  }
  if(modal){
-  if(k==='KeyZ'&&overlay.querySelector('.dialogue .dialog.minimal')){
+  if(!audience&&k==='KeyZ'&&overlay.querySelector('.dialogue .dialog.minimal')){
    e.preventDefault();if(!e.repeat){prefs.bigText=!prefs.bigText;applySettings()}return
   }
   const focused=overlay.contains(document.activeElement)&&document.activeElement?.matches('button:not(:disabled)');
@@ -5550,6 +6132,7 @@ window.addEventListener('keydown',e=>{
   }
   if(k==='KeyP'&&overlay.querySelector('[aria-label="暂停"]')){e.preventDefault();onEscape?.();return}
   if(k==='KeyG'&&overlay.querySelector('.open-supply')){e.preventDefault();overlay.querySelector('.open-supply').click();return}
+  if(k==='KeyI'&&by('soundings')){e.preventDefault();runMap();return}
   if(k==='KeyG'&&by('soundings')&&overlay.querySelector('[data-cmd="supplies"]')){e.preventDefault();supplyDesk(diveChart);return}
   if(overlay.querySelector('.haul-rule')&&k.startsWith('Digit')){
    e.preventDefault();overlay.querySelectorAll('.haul-rule button')[Number(k.slice(5))-1]?.click();return
@@ -5635,8 +6218,15 @@ window.addEventListener('keydown',e=>{
   if(k==='Tab'){e.preventDefault();guidePause();return}
   keys.add(k);return
  }
+ if(mode==='harbor'&&prefs.compact&&FH.level(g)<4&&(/^Key[HJBXRZKNOMVYCLGIFT]$/.test(k)||k==='Tab')){
+  const name=k==='Tab'?'J':(e.shiftKey?'Shift+':'')+k.slice(3);
+  if(!FH.keys(g).has(name)){
+   e.preventDefault();openDrawer({more:true,top:0});toast('更多入口在「全部功能」里。');return
+  }
+ }
  if(k==='KeyJ'||k==='Tab'){e.preventDefault();book();return}
  if(k==='KeyB'){book('bag');return}
+ if(k==='Space'&&castGrip.active)return;
  keys.add(k);
  if(mode==='harbor'){
   if(confirm)cmd('use');
@@ -5648,7 +6238,7 @@ window.addEventListener('keydown',e=>{
   else if(k==='KeyN'&&e.shiftKey)streetBook();
   else if(k==='KeyK'&&e.shiftKey)bondBook();
   else if(/^Key[MHOVZYCKLNGIFT]$/.test(k))dockShortcut(k.slice(-1));
-  else if(['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(k)){dest=null;afterWalk=null;comingTo=''}
+  else if(['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(k)){shore?.stop();dest=null;afterWalk=null;comingTo=''}
  }else if(mode==='sail'){
   if(['KeyW','ArrowUp','KeyA','ArrowLeft'].includes(k))voyage?.steer(-1);
   if(['KeyS','ArrowDown','KeyD','ArrowRight'].includes(k))voyage?.steer(1);
@@ -5662,9 +6252,15 @@ window.addEventListener('keydown',e=>{
   if(mode==='dive'&&confirm&&k!=='Space'&&dive?.state.atPier&&!dive.state.hand&&!dive.state.mark){surface('pier');return}
   if(k==='Space')beginStrike();else if(confirm)cast();
   if(k==='KeyQ')cmd('switch');
+  if(mode==='dive'&&dive?.state.hunting&&!dive.state.hand&&/^(Digit|Numpad)[1-4]$/.test(k)){
+   const tool=Number(k.at(-1));
+   if(!dive.equipWeapon(tool)){toast(tool===4?'还没获得潮汐之心':'达到 Lv.'+tool+' 解锁'+TideHunt.types[tool]);return}
+   queuedCast=0;holdCast=false;keys.delete('Space');castGrip.reset();diveUI();sfx('tap');return
+  }
   if(k==='KeyR'&&mode==='dive')surface('manual');
   if(k==='KeyY'&&mode==='dive')catchPreview();
   if(k==='KeyM'&&mode==='dive')diveChart();
+  if(k==='KeyI'&&mode==='dive')runMap();
   if(k==='KeyK'&&mode==='dive')seaTalk();
   if(k==='KeyC'&&mode==='dive')useCamera();
   if(k==='KeyV'&&mode==='dive')followShoal();
@@ -5683,15 +6279,18 @@ function update(dt){
  const dy=Number(held('KeyS','ArrowDown'))-Number(held('KeyW','ArrowUp'));
  if(mode==='harbor'){
   if(roomActive){enterHome();return}
-  let step=dx;
+  const axis=guideStep(dx),fast=!!stroll||held('ShiftLeft','ShiftRight');
+  if(onStrand()){beach().tick(dt,axis,fast);return}
+  let step=axis;
   if(dest!=null){
    if(Math.abs(dest-g.x)<Math.max(2,dt*159)){g.x=dest;dest=null;let f=afterWalk;afterWalk=null;if(f){walk=false;if(typeof f==='function')f();else use(f);return}}
    else step=Math.sign(dest-g.x);
   }
-  walk=!!step;if(step)dir=step;g.x=clamp(g.x+step*dt*158,25,610);
+  const pace=dest==null&&fast?248:158;
+  walk=!!step;if(step)dir=step;g.x=clamp(g.x+step*dt*pace,25,610);
   if(!crossing.pending&&dest==null){
-   if(portZone==='dock'&&dx>0&&g.x>=606){switchScene('market','__fromLeft');return}
-   if(portZone==='market'&&dx<0&&g.x<=30){switchScene('dock','__fromRight');return}
+   if(axis>0&&g.x>=606){moveGate(portZone==='dock'?'market':'east',1);return}
+   if(axis<0&&g.x<=30){moveGate(portZone==='market'?'dock':'west',-1);return}
   }
   refresh()
  }else if(mode==='guide')updateGuide(dt,dx,dy);
@@ -5707,11 +6306,16 @@ function update(dt){
    if(wanted===dive.state.weapon&&!seaNear(dive.state))cast(true)
   }else if(dive?.state.charging){
    if(dive.advanceCharge(dt))releasePulse()
-  }else if((holdCast||keys.has('Space'))&&!modal)cast(true);
+  }else if((holdCast||keys.has('Space'))&&!modal){
+   // 追鱼途中就按住出叉键，到达射程时再开始瞄准，保留松手判定的机会。
+   const s=dive?.state;
+   if(s?.hunting&&s.weapon===2&&s.markReady&&s.mark?.id>=0&&!s.cooldown)beginStrike();
+   else cast(true)
+  }
   if(modal)return;
   let input=pad.id===null?{dx,dy,target,stop:forceStop}:{dx:pad.dx,dy:pad.dy,stop:forceStop};target=null;forceStop=false;
   if(mode==='dive'){
-   input.padCamera=prefs.pad;input.course=courseId;steer(input);
+   input.padCamera=usingPad();input.course=courseId;steer(input);
    dive.update(dt,input);checkSalvage()
   }else{
    boss.update(dt,input);
@@ -5721,6 +6325,7 @@ function update(dt){
  }
 }
 function frame(now){
+ if(!(frameCounter%2))mixScene();
  const dt=Math.min(.075,(now-prev)*.001);prev=now;frameCounter++;
  if(modal&&cue?.frame&&!busy)cue.frame(dt);
  else if(modal&&stageWalk&&!busy){
@@ -5733,9 +6338,10 @@ function frame(now){
  if(movie?.advance)movie.advance();
  const seaClose=modal&&TideSeaStory.active(cue?.id);
  if(seaClose||cue?.room||cue?.short||cue?.plate||cue?.bond||cue?.market||cue?.interlude||cue?.paper)cue.clock+=dt;
- if(now-lastFrame>26||mode==='boss'||mode==='dive'||mode==='sail'||mode==='guide'){
+ const sheet=mode==='dive'&&modal&&modalPlayer?.stillWater?modalPlayer:null;
+ if(!sheet?.painted&&!modalPlayer?.launch&&(now-lastFrame>(mode==='harbor'&&(roomActive?roomActor.walking:walk)?13:26)||mode==='boss'||mode==='dive'||mode==='sail'||mode==='guide')){
   lastFrame=now;
-  if(mode==='title')view.title(gameTime);
+  if(mode==='title'&&audience!=='feast')view.title(gameTime);
   const illustrated=cue?.plate&&TidePaint.scene(c,view,cue.plate,cue.clock,cue.still);
   if(illustrated){/* 保留此刻的远景，实战和走位在对白结束后再绘制。 */}
   else if(cue?.room)TideRoomArt.scene(c,view,g,cue);
@@ -5745,22 +6351,31 @@ function frame(now){
   else if(cue?.interlude)TideInterludeArt.draw(c,view,cue);
   else if(cue?.short)TideNeighborsArt.show(c,view,g,cue,cue.clock);
   else if(seaClose)TideSeaStory.show(c,view,cue);
-  else if(mode==='harbor'&&rehearsal)TideRepriseArt.draw(c,view,rehearsal,gameTime,prefs.steady,cue);
+  else if(audience==='feast'&&rehearsal&&!rehearsal.seats[rehearsal.id])TideRepriseArt.supper(c,view,rehearsal.scene,prefs.steady?1.8:gameTime);
+  else if((mode==='harbor'||audience==='feast')&&rehearsal)TideRepriseArt.draw(c,view,rehearsal,gameTime,prefs.steady,cue);
   else if(mode==='harbor'&&cue?.extra)TideRepriseArt.draw(c,view,{id:cue.id,index:cue.index,scene:g,seats:{}},gameTime,prefs.steady,null);
   else if(mode==='harbor'&&cue?.table)TideRepriseArt.supper(c,view,cue.table,prefs.steady?1.8:gameTime,cue.id);
-  else if(mode==='harbor'){if(roomActive){if(g.home&&roomFloor!=='down')TideRoomArt.draw(c,view,g,gameTime,roomFocus,Math.max(0,petUntil-gameTime),g.room.portrait?pierCam.printForRoom(g.room.portrait):darkroom.printForRoom(g.room.photo));else if(!TidePaint.scene(c,view,'kitchen',gameTime,prefs.steady))TideRoomArt.draw(c,view,g,gameTime,roomFocus,0,null)}else if(by('routeChart'))TideChart.draw(by('routeChart').getContext('2d'),gameTime,g.route,chartPoint);else if(movie){if(!movie.afterword||!TidePaint.scene(c,view,'counter',gameTime,prefs.steady))TideFinale(c,view,movie,gameTime)}else if(cue?.id==='2.3-隔日')TideScenes.greyDawn(c,view,cue,gameTime);else if(cue?.id==='终4')TideScenes.cleanup(c,view,g,cue,gameTime);else if(flashback&&TidePaint.scene(c,view,flashback,gameTime,prefs.steady)){}else if(cue?.waiting&&TidePaint.scene(c,view,'kitchen',gameTime,prefs.steady)){}else if(cue?.id==='square')TideScenes.square(c,view,g,gameTime);else if(cue?.id==='4.4')TideScenes.reveal(c,view,cue,gameTime);else if(cue)drawMarketStory(c,view,cue,gameTime);else{if(festive&&tableHost)view.port(g,gameTime,walk,dir,dest,festive,false,true,null,'');else if(festive)view.market(g,gameTime,walk,dir,dest,true,null,'',prefs.steady);else if(portZone==='dock')view.dock(g,prefs.steady?0:gameTime,walk,dir,dest,pierside(),comingTo||hoverId,dockImage,g.period==='day'?seascapes.C:seascapes.B);else view.market(g,gameTime,walk,dir,dest,false,pierside(),comingTo||hoverId,prefs.steady,dockImage);if(!festive)TideNeighborsArt.weather(c,view,NN.weather(g),gameTime,prefs.steady,g.bonds.keeper.done)}}
+  else if(onStrand()&&!cue&&!flashback&&!by('routeChart')&&!stageWalk)beach().draw(gameTime,walk,dir);
+  else if(mode==='harbor'){if(roomActive){
+   if(g.home&&roomFloor!=='down')TideRoomArt.draw(c,view,g,gameTime,roomFocus,Math.max(0,petUntil-gameTime),
+    g.room.portrait?pierCam.printForRoom(g.room.portrait):darkroom.printForRoom(g.room.photo),roomActor);
+   else if(TidePaint.scene(c,view,'kitchen',gameTime,prefs.steady)){TideRoomArt.porch(view);TideRoomArt.walker(c,view,gameTime,roomActor)}
+   else TideRoomArt.draw(c,view,g,gameTime,roomFocus,0,null,roomActor)
+  }else if(by('routeChart'))TideChart.draw(by('routeChart').getContext('2d'),gameTime,g.route,chartPoint);else if(movie){if(!movie.afterword||!TidePaint.scene(c,view,'counter',gameTime,prefs.steady))TideFinale(c,view,movie,gameTime)}else if(cue?.id==='2.3-隔日')TideScenes.greyDawn(c,view,cue,gameTime);else if(cue?.id==='终4')TideScenes.cleanup(c,view,g,cue,gameTime);else if(flashback&&TidePaint.scene(c,view,flashback,gameTime,prefs.steady)){}else if(cue?.waiting&&TidePaint.scene(c,view,'kitchen',gameTime,prefs.steady)){}else if(cue?.id==='square')TideScenes.square(c,view,g,gameTime);else if(cue?.id==='4.4')TideScenes.reveal(c,view,cue,gameTime);else if(cue)drawMarketStory(c,view,cue,gameTime);else{if(festive&&tableHost)view.port(g,gameTime,walk,dir,dest,festive,false,true,null,'');else if(festive)view.market(g,gameTime,walk,dir,dest,true,null,'',prefs.steady);else if(portZone==='dock')view.dock(g,prefs.steady?0:gameTime,walk,dir,dest,pierside(),comingTo||hoverId,dockImage,g.period==='day'?seascapes.C:seascapes.B);else view.market(g,gameTime,walk,dir,dest,false,pierside(),comingTo||hoverId,prefs.steady,dockImage);if(!festive)TideNeighborsArt.weather(c,view,NN.weather(g),gameTime,prefs.steady,g.bonds.keeper.done)}}
   else if(mode==='dive'&&dive){dive.draw(c,dive.elapsed,!dive.state.mark&&!!seaNear(dive.state));drawSea(gameTime);if(courseId==='trace')TideDiveLogUI.pin(c,dive.state);TideRescueLessonUI.ring(c,dive.state,rescueMark(dive.state))}
   if(stageWalk&&stageWalk.actor.kind!=='counter')TideWalk.draw(c,view,stageWalk.actor,gameTime,prefs.steady);
   else if(tableHost&&festive&&!cue&&!movie)TideWalk.draw(c,view,tableHost,gameTime,prefs.steady);
   if(mode==='boss'&&boss&&!illustrated)boss.draw(c,drill?.racing?drawRace:null);
   if(mode==='guide'&&guiding)TideEscortArt.draw(c,guiding,waters[guiding.state.z],prefs.steady,homeTime);
-  if(mode==='sail'&&voyage)voyage.draw(c)
+  if(mode==='sail'&&voyage)voyage.draw(c);
+  if(sheet)sheet.painted=true
  }
  if(modal&&!busy&&modalPlayer)modalPlayer.tick(dt);
  requestAnimationFrame(frame)
 }
 function turn(on){
- releaseInput();
+ // 触屏横竖屏切换期间看不到完整舞台。停住火候、水下耗氧和小赛，等玩家手动继续。
+ if(touchHints())interruptPlay();else releaseInput();
  const active=narrow.matches&&on;
  if(kitchen.firstElementChild)kitchen.dispatchEvent(new Event('tide-turn'));
  document.body.classList.toggle('turned',active);
@@ -5771,6 +6386,8 @@ function turn(on){
 by('turn').onclick=()=>turn(!document.body.classList.contains('turned'));
 narrow.addEventListener('change',()=>turn(false));
 function saveBeforeHide(){
+ if(audience)return;
+ if(onStrand())save();
  if(mode==='sail'&&voyage?.state.active)save();
  keepCatch(true);
  if(movie?.advance&&g.passage?.step==='caption'){
@@ -5778,11 +6395,19 @@ function saveBeforeHide(){
   if(ms>g.passage.elapsedMs){g.passage.elapsedMs=ms;save()}
  }
 }
-window.addEventListener('pagehide',()=>{saveBeforeHide()});
-document.addEventListener('freeze',()=>{saveBeforeHide();releaseInput()});
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){modalPlayer?.pause();saveBeforeHide();releaseInput();if(['dive','boss','sail','guide'].includes(mode)&&!modal&&!busy)menu()}
-});
+function suspendPlay(){
+ mixer.hide(true);interruptPlay();saveBeforeHide()
+}
+function resumeAudio(){if(!document.hidden)mixer.hide(false)}
+window.addEventListener('pagehide',suspendPlay);
+window.addEventListener('pageshow',resumeAudio);
+window.addEventListener('pointerup',e=>{
+ if(e.pointerType==='pen'||e.pointerType==='touch'&&mixer.status.context!=='running')audio()
+},{passive:true});
+window.addEventListener('touchend',audio,{passive:true,once:true});
+document.addEventListener('freeze',suspendPlay);
+document.addEventListener('resume',resumeAudio);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendPlay();else resumeAudio()});
 if(!review)window.addEventListener('storage',e=>{
  if(e.key!==null&&e.key!==keyName&&e.key!==keyName+'.return'||!otherJourney())return;
  if(mode==='title'&&!modal&&persistent){readSave();title();return}
@@ -5791,14 +6416,22 @@ if(!review)window.addEventListener('storage',e=>{
 });
 readSettings();readSave();title();
 if(review?.entry){
- const jump=review.entry.at(window.location.hash,P);
+ const jump=review.entry.coast?.(window.location.hash)??review.entry.at(window.location.hash,P);
  if(jump){
   reviewExtra=jump.group==='C'&&jump.i>=12;
   reviewRun=jump.group==='A'?'after':jump.group==='R';
   reviewIntro=jump.group==='C'?review.entry.intro(jump.i):null;
   if(Object.hasOwn(review.harborStarts,jump.group))reviewSet={group:jump.group,part:Math.floor(jump.i/6)};
-  saved=jump.record;begin(false,jump.open)
+  saved=jump.record;
+  // 在导航内等待 iframe 获得焦点后再启动。装载时的焦点交接不能中断出航或消耗氧气。
+  if(jump.open?.startsWith('walk-')&&window!==window.top&&document.readyState!=='complete'){
+   $game.style.visibility='hidden';
+   window.addEventListener('load',()=>requestAnimationFrame(()=>{
+    $game.style.removeProperty('visibility');begin(false,jump.open)
+   }),{once:true})
+  }else begin(false,jump.open)
  }
 }
-requestAnimationFrame(frame)
+// 在第一次输入可能到达之前选定音乐。播放仍等真实手势解锁。
+mixScene();requestAnimationFrame(frame)
 })();

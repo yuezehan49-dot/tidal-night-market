@@ -1,0 +1,112 @@
+{
+  "bgm": [
+    {
+      "id": "bgm-theme",
+      "file": "素材/音频/v2/tidal-lantern-theme.m4a",
+      "bytes": 1631232,
+      "duration": 68.571429,
+      "volume": 0.71
+    },
+    {
+      "id": "bgm-tower",
+      "file": "素材/音频/v2/bgm-tower.m4a",
+      "bytes": 1626354,
+      "duration": 68.571,
+      "volume": 0.64
+    },
+    {
+      "id": "bgm-market-open",
+      "file": "素材/音频/v2/market-open.m4a",
+      "bytes": 1625149,
+      "duration": 67.368413,
+      "volume": 0.64
+    },
+    {
+      "id": "bgm-market-full",
+      "file": "素材/音频/v2/market-full.m4a",
+      "bytes": 1474620,
+      "duration": 61.935488,
+      "volume": 0.62
+    },
+    {
+      "id": "bgm-market-close",
+      "file": "素材/音频/v2/market-close.m4a",
+      "bytes": 1568867,
+      "duration": 65.454535,
+      "volume": 0.62
+    },
+    {
+      "id": "bgm-market-beat",
+      "file": "素材/音频/v2/market-beat.m4a",
+      "bytes": 1495676,
+      "duration": 61.935488,
+      "volume": 0.68
+    },
+    {
+      "id": "bgm-market-crowd",
+      "file": "素材/音频/v2/market-crowd.m4a",
+      "bytes": 762543,
+      "duration": 32.0,
+      "volume": 0.56
+    }
+  ],
+  "sfx": [
+    {
+      "id": "sfx-coin-earn",
+      "file": "素材/音频/v2/sfx-coin.wav",
+      "bytes": 289122,
+      "duration": 1.0,
+      "volume": 0.78
+    },
+    {
+      "id": "sfx-bubble-rise",
+      "file": "素材/音频/v2/sfx-bubble.wav",
+      "bytes": 116662,
+      "duration": 0.438,
+      "volume": 0.62
+    },
+    {
+      "id": "sfx-ui-click",
+      "file": "素材/音频/v2/sfx-click.wav",
+      "bytes": 50150,
+      "duration": 0.186,
+      "volume": 0.56
+    },
+    {
+      "id": "sfx-ui-open",
+      "file": "素材/音频/v2/sfx-open.wav",
+      "bytes": 132918,
+      "duration": 0.458,
+      "volume": 0.58
+    },
+    {
+      "id": "sfx-chop-slice",
+      "file": "素材/音频/v2/sfx-chop.wav",
+      "bytes": 83546,
+      "duration": 0.313,
+      "volume": 0.76
+    },
+    {
+      "id": "sfx-net-cast",
+      "file": "素材/音频/v2/sfx-cast.wav",
+      "bytes": 39384,
+      "duration": 0.146,
+      "volume": 0.72
+    },
+    {
+      "id": "sfx-jar-scoop",
+      "file": "素材/音频/v2/sfx-jar-scoop.wav",
+      "bytes": 127698,
+      "duration": 0.479,
+      "volume": 0.68
+    }
+  ],
+  "marketMix": {
+    "fade": 0.92,
+    "open": 0.94,
+    "full": 1.0,
+    "close": 0.84,
+    "beat": 0.72,
+    "crowd": 0.5
+  }
+}

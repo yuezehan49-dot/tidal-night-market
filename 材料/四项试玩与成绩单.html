@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>潮汐夜市 · 四项试玩与成绩单</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../art/font/index.css">
+<style>
+:root{--ink:#102f3f;--teal:#04615f;--sea:#102939;--gold:#ffc66a;--line:#d1c6ae;--pixel:"Fusion Pixel 12px Proportional SC","PingFang SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f0df;color:var(--ink);font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--teal);text-underline-offset:.24em;text-decoration-thickness:1px;touch-action:manipulation}
+a:focus-visible,summary:focus-visible{outline:3px solid #f2822e;outline-offset:3px}
+a:hover{color:#97401e}
+.wrap{width:min(1100px,92%);margin:auto}
+header,footer{background:var(--sea);color:#fff4d9}
+header a,footer a{color:#acebdd}header a:hover,footer a:hover{color:#fff}
+.brand,.row,.actions,footer .wrap,.links{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}
+.brand{padding:11px 0;font-size:14px}
+.brand b{font:26px/1.3 var(--pixel);margin-right:auto}
+.brand b span,h1 span{color:var(--gold)}
+.hero{background:linear-gradient(90deg,#102839 0%,#102839eb 30%,#10283926 95%),url("../素材/场景/03-海底旧街与沉船.png") center 56%/cover;border-block:1px solid #34616d;padding:24px 0 28px}
+h1,h2,p,figure{margin:0}
+h1{font:clamp(38px,4.6vw,53px)/1.26 var(--pixel);text-shadow:0 3px #0c2434}
+.hero p{color:#d7fff9;text-shadow:0 1px 3px #0c2434;margin-bottom:6px;font-size:15px}
+.hero .row{margin-top:18px;gap:9px}
+.hero a{display:inline-flex;align-items:center;justify-content:center;padding:8px 17px;border:1px solid #80beb6;color:#dcffef;background:#10384bed;text-decoration:none;min-height:44px}
+.hero a:hover,.hero a:first-child{color:#142d3c;border-color:var(--gold);background:var(--gold)}
+.hero a:first-child:hover{background:#ffdf98}
+nav{background:#e3eadf;border-bottom:1px solid #c2cdbd}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav a{display:block;text-align:center;padding:12px 2px;font:19px/1.2 var(--pixel);text-decoration:none}
+nav a:hover{background:#d1e3da}
+nav i{font:15px/1 var(--pixel);margin-right:.7em;color:#805329}
+main{padding-block:24px 32px}
+#guide{font-size:15px;margin-bottom:17px;color:#375657}
+article{scroll-margin-top:16px;display:grid;grid-template-columns:44% 1fr;align-items:center;gap:18px 25px;background:#fffdf5;border:1px solid var(--line);border-top:4px solid #176565;padding:21px;box-shadow:0 3px #e0d6bf;margin-bottom:23px}
+article:nth-of-type(2n){border-top-color:#cd8241}
+.shot{display:block;border:3px solid var(--sea);background:var(--sea)}
+.shot:hover{border-color:#ce7539}
+.shot img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:contain}
+h2{font:30px/1.28 var(--pixel);margin-bottom:9px}
+h2 span{color:#a64d28;font-size:21px;margin-right:.68em}
+p+p{margin-top:7px}
+.actions{gap:9px;margin-top:15px}
+.play{display:inline-flex;align-items:center;justify-content:center;padding:8px 17px;min-height:44px;background:var(--teal);color:#fff9de;text-decoration:none;font-weight:650;border-bottom:3px solid #093e3e}
+.play+.play{background:#f9c66d;color:var(--sea);border-color:#be803a}
+.play:hover,.play:focus-visible{background:var(--sea);color:#fff}
+kbd{font:600 13px/1.35 ui-monospace,monospace;padding:1px 4px;background:#edf2e9;border:1px solid #a8bbae;border-bottom-width:2px;border-radius:3px;white-space:nowrap}
+.result{display:flex;align-items:baseline;gap:7px 15px;flex-wrap:wrap;grid-column:1/-1;padding-top:13px;border-top:1px dashed var(--line);font-size:15px}
+.result b{font-weight:650;color:var(--teal)}
+.result span{flex:1;min-width:min(260px,100%)}
+details{grid-column:1/-1;font-size:15px}
+summary{color:var(--teal);cursor:pointer;font-weight:650}
+.links{gap:4px 21px;margin-top:6px}
+.links a{padding:6px 0}
+.notes{background:#e2eee7;padding:19px 23px;border:1px solid #acc9bc}
+.notes h2{font-size:24px}
+.notes p{font-size:15px}
+footer .wrap{padding-block:15px;font-size:14px}
+footer a:last-child{margin-left:auto}
+@media(max-width:900px){article{grid-template-columns:40% 1fr;gap:16px;padding:16px}h2{font-size:26px}body{font-size:15px}}
+@media(max-width:740px){
+ article{grid-template-columns:1fr;gap:14px;padding:14px;margin-bottom:19px}
+ .hero{padding:19px 0 24px;background-position:60% center}
+ .hero .row{margin-top:14px}.hero a{padding:8px 12px}
+ .brand{gap:8px 14px;font-size:13px}.brand b{font-size:22px}
+ nav i{display:none}nav a{font-size:17px;padding:14px 0}
+ main{padding-block:17px 24px}.play{padding-inline:12px}
+ .notes{padding:16px}footer .wrap{gap:6px 15px}summary{padding:5px 0}
+}
+@media(max-width:400px){.wrap{width:93%}.result{display:block}.result b{display:block}.brand a{font-size:12px}h1{font-size:34px}nav a{font-size:16px}article{padding:12px}}
+@media print{body{background:white;font-size:11pt}header,footer,.hero{background:none;color:var(--ink);padding:0}nav,.actions,.brand,.hero .row,details,footer{display:none}.hero p,h1,h1 span{color:var(--ink);text-shadow:none}article,.notes{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="wrap brand"><b>潮汐<span>夜市</span></b><a href="潮汐夜市-试玩导航.html">全部关卡</a><a href="进阶玩法试玩.html">港湾小赛</a></div>
+<div class="hero"><div class="wrap">
+<p>横版 · 系统线　/　2027 年 1 月 2 日</p>
+<h1>四项试玩<span>与成绩单</span></h1>
+<div class="row"><a href="../潮汐夜市-直接玩.html">完整旅程 · 可存档 ▶</a><a href="#checks">994 项测试通过 ↓</a></div>
+</div></div>
+</header>
+<nav aria-label="跳到试玩项目"><div class="wrap"><a href="#map"><i>01</i>随机海图</a><a href="#stove"><i>02</i>厨房分工</a><a href="#fish"><i>03</i>捕鱼时机</a><a href="#plan"><i>04</i>潮汐日历</a></div></nav>
+<main class="wrap">
+<p id="guide">每个试玩入口都从临时进度开始。刷新可重试，后退可换项目。手机建议横屏，点截图看原图。</p>
+<article id="map">
+<figure><a class="shot" href="评审截图/夜间四项/海图定版.png" aria-label="看大图 · 本趟海图"><img src="评审截图/夜间四项/海图定版.png" alt="三层海域、九处采集与事件点，标出前往夜光石的航线" width="1280" height="720"></a></figure>
+<div>
+<h2><span>01</span>本趟海图</h2>
+<p>选海沟的 7 号采集点，先看沿途能收多少、还剩多少氧气，再点「前往」。水下按 <kbd>I</kbd> 或点「海图」重选目标。</p>
+<p>每次下海重排地形、洋流、鱼群、六处样本和三处事件。同层采齐两份天然样本，获得本趟加成。返港后图鉴、蓝图和各海区最深记录保留。</p>
+<div class="actions"><a class="play" href="../分章验收.html#tune=drift">先去海沟 ▶</a></div>
+</div>
+<div class="result"><b>海图 1AHYVYC</b><span>途中采到琉璃砂和夜光石。预估与抵达时都为 14 枚、余氧 93.9%。</span></div>
+<details><summary>查看4张过程截图</summary><div class="links">
+<a href="评审截图/夜间四项/优化后海图.png">出发前</a>
+<a href="评审截图/夜间四项/优化后抵达.png">抵达后</a>
+<a href="评审截图/夜间四项/01-本趟海图.png">另一趟航线</a>
+<a href="评审截图/夜间四项/01-海沟实收.png">另一趟实收</a>
+</div></details>
+</article>
+<article id="stove">
+<figure><a class="shot" href="评审截图/夜间四项/02-单灶选择.png" aria-label="看大图 · 谁来掌勺"><img src="评审截图/夜间四项/02-单灶选择.png" alt="同一道菜的自动做、雇厨师和亲自掌勺选项" width="1280" height="720"></a></figure>
+<div>
+<h2><span>02</span>谁来掌勺</h2>
+<p>同一道菜上桌 3 份后，点「做法」。自动做免工钱，用时 4.2 秒。初级帮厨每份 8 枚，用时 1.8 秒，累计做完 3 份升熟手、8 份升主厨。</p>
+<p>双灶选六桌。两边各点「开启连做」，左灶雇厨，右灶自动做。也可依次按 <kbd>B</kbd> <kbd>N</kbd> <kbd>Z</kbd> <kbd>2</kbd>。停连做会做完手头这份。</p>
+<div class="actions"><a class="play" href="../分章验收.html#tune=galley">看单灶报价 ▶</a><a class="play" href="../分章验收.html#tune=score">试双灶连做 ▶</a></div>
+</div>
+<div class="result"><b>六桌结算</b><span>自动做 2 份，厨师做 4 份并升为熟手。已扣工钱 31 枚，净收 546 枚。</span></div>
+<details><summary>查看5张过程截图</summary><div class="links">
+<a href="评审截图/夜间四项/02-雇工实收.png">单灶实收</a>
+<a href="评审截图/夜间四项/双灶定版.png">双灶选单</a>
+<a href="评审截图/夜间四项/02-双灶分工.png">横屏分工</a>
+<a href="评审截图/夜间四项/02-双灶连做.png">两边连做</a>
+<a href="评审截图/夜间四项/02-六桌结算.png">六桌小票</a>
+</div></details>
+</article>
+<article id="fish">
+<figure><a class="shot" href="评审截图/夜间四项/03-电脑精准捕获.png" aria-label="看大图 · 抓住出手时机"><img src="评审截图/夜间四项/03-电脑精准捕获.png" alt="鱼叉精准捕获异色月光鱿，开启两秒连刺" width="1280" height="720"></a></figure>
+<div>
+<h2><span>03</span>抓住出手时机</h2>
+<p>点带星号的鱼追踪。银鳞鱼合群时下网，晚霞鲷折返时快刺。月光鱿伏击、金灯鱼逃跑时打声波，震停 2.4 秒，按 <kbd>Q</kbd> 换网补捕。</p>
+<p>水下按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 换网、鱼叉和声波炮。按住空格或出叉键，进入绿区松手。精准命中后两秒内再蓄力，绿区变宽。</p>
+<div class="actions"><a class="play" href="../分章验收.html#tune=hunt">追踪异色鱼 ▶</a></div>
+</div>
+<div class="result"><b>声波接渔网</b><span>一次捕到 7 尾深水鱼，其中 1 尾异色，巧捕 6 次。返港额外入账 35 枚。</span></div>
+<details><summary>查看7张过程截图</summary><div class="links">
+<a href="评审截图/夜间四项/03-装备推荐.png">渔具建议</a>
+<a href="评审截图/夜间四项/03-鱼叉绿区.png">鱼叉绿区</a>
+<a href="评审截图/夜间四项/03-反制时机.png">反制窗口</a>
+<a href="评审截图/夜间四项/03-声波反制.png">声波震停</a>
+<a href="评审截图/夜间四项/03-合围时机.png">合围窗口</a>
+<a href="评审截图/夜间四项/03-合围捕获.png">合围捕获</a>
+<a href="评审截图/夜间四项/03-返港结算.png">返港小票</a>
+</div></details>
+</article>
+<article id="plan">
+<figure><a class="shot" href="评审截图/夜间四项/04-三档预报.png" aria-label="看大图 · 明晚卖什么"><img src="评审截图/夜间四项/04-三档预报.png" alt="次日月光鱿鱼情、三档报价与备料缺口并列" width="1280" height="720"></a></figure>
+<div>
+<h2><span>04</span>明晚卖什么</h2>
+<p>选明晚的墨汁面、精选、3 份。点「试排明细」比较现货和补齐后的菜单，再决定主打。薄利招来更多客人，精选提高单份菜价。</p>
+<p>点「定好并过夜」。按现货开摊，或去旧街补两尾月光鱿。海图上的主打缺口会扣掉已有鱼货和伙计送货，优先留足旧单。</p>
+<div class="actions"><a class="play" href="../分章验收.html#tune=calendar">安排明晚的菜 ▶</a></div>
+</div>
+<div class="result"><b>第 22 天</b><span>现货与补齐两种菜单的底价分别为 211、297 枚。两边都自动做，加上火候、调味和加赏，实收 253、345 枚。</span></div>
+<details><summary>查看9张过程截图</summary><div class="links">
+<a href="评审截图/夜间四项/04-试排明细.png">试算两份菜单</a>
+<a href="评审截图/夜间四项/04-翌日主打.png">次日备料</a>
+<a href="评审截图/夜间四项/04-实际排菜.png">现货排菜</a>
+<a href="评审截图/夜间四项/04-实际小票.png">现货小票</a>
+<a href="评审截图/夜间四项/04-补鱼航图.png">补鱼海图</a>
+<a href="评审截图/夜间四项/04-还差一尾.png">差一尾</a>
+<a href="评审截图/夜间四项/04-补齐鱼货.png">备料齐</a>
+<a href="评审截图/夜间四项/04-补齐排菜.png">补齐排菜</a>
+<a href="评审截图/夜间四项/04-补齐小票.png">补齐小票</a>
+</div></details>
+</article>
+<aside id="checks" class="notes">
+<h2>本地复验</h2>
+<p><b>994 项自动测试通过。</b>保留原 966 项，新增 28 项。横版小镇、主线和三种归宿照旧。四项试玩都使用正式玩法，各自提供临时进度。</p>
+<p><b>海图通行。</b>256 张海图共模拟 20,736 条航线，全部到达。普通节奏下，三个水层的基础耗氧为 1、1.18、1.42 倍。样本分别值 2、5、9 枚，深海每尾多得 2 枚，海沟多得 5 枚。</p>
+<p><b>跨日经营。</b>256 张海图 × 4 种模拟帧率 × 2 种双灶分工，共 2,048 趟。每趟都从预订、读档、下海采集、追鱼，走到返港出菜、过夜和再次入水。补齐后全部自动做收入 345 枚，左灶雇厨、右灶自动做扣工钱后收入 329 枚。</p>
+<p><b>操作与性能。</b>使用 EGO Lite 键鼠和横屏触控模拟。844 × 390 窗口下，两次各测 145 个回调，海图停留期间脚本平均用时由 1.29 降至 0.05 毫秒。静态页也出现约 200 毫秒的回调间隔。手机真机帧率、续航和触控仍需实测。</p>
+</aside>
+</main>
+<footer><div class="wrap"><span>潮汐夜市　·　横版离线验收</span><a href="../分章验收.html">分章选关</a><a href="#top">回到页首 ↑</a></div></footer>
+</body>
+</html>

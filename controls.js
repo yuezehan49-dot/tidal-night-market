@@ -42,6 +42,11 @@ function vector(pos){
  if(Math.abs(dx)<.17){dx=0;dy=Math.sign(dy)}else if(Math.abs(dy)<.17){dy=0;dx=Math.sign(dx)}
  return {dx,dy,px:50+x*reach,py:50+y*reach}
 }
+// 系统可能在按下和捕获之间撤销触点。先确认捕获，再改移动和出招状态。
+function capture(e,element){
+ if(e.pointerId==null||e.button>0)return false;
+ try{element.setPointerCapture?.(e.pointerId);return true}catch{return false}
+}
 function make(elem,stop){
  const knob=elem.firstElementChild;
  const pad={id:null,dx:0,dy:0};
@@ -57,13 +62,30 @@ function make(elem,stop){
   elem.classList.remove('held');stop()
  }
  function start(e){
-  if(pad.id!==null)return;
-  e.preventDefault();pad.id=e.pointerId;elem.setPointerCapture(pad.id);
+  if(pad.id!==null||!capture(e,elem))return;
+  e.preventDefault();pad.id=e.pointerId;
   elem.classList.add('held');stop();move(e)
  }
  elem.addEventListener('pointermove',move);
  elem.addEventListener('lostpointercapture',release);
  return Object.assign(pad,{start,release})
+}
+// 出招和移动可以各占一根手指。第二次按在同一个出招键上不能接管第一根手指。
+function grip(){
+ let owner=null;
+ return {
+  get active(){return owner!==null},
+  begin(e,element){
+   if(owner!==null||!capture(e,element))return false;
+   owner=e.pointerId;return true
+  },
+  end(e){
+   if(owner===null||e.pointerId!==owner)return '';
+   owner=null;
+   return e.type==='pointerup'?'release':'cancel'
+  },
+  reset(){owner=null}
+ }
 }
 // 只把菜牌上的现有按钮交给键盘。换料重绘、退出小摊或打开其他面板都会释放这一组键。
 function stallKeys(board){
@@ -74,7 +96,7 @@ function stallKeys(board){
   byCode.set((/[0-9]/.test(key)?'Digit':'Key')+key,button)
  };
  board.querySelectorAll('.stockpick').forEach((b,i)=>bind(String(i+1),b));
- const targets={O:'.ss-agenda',T:'.ss-rush',G:'.reg-line .action',Z:'.ss-today',R:'.ss-recipe',V:'.ss-decor'};
+ const targets={O:'.ss-agenda',T:'.ss-rush',Y:'.ss-relay',G:'.reg-line .action',Z:'.ss-today',R:'.ss-recipe',V:'.ss-decor'};
  for(const [key,selector] of Object.entries(targets))bind(key,board.querySelector(selector));
  return {pause(){},tick(){},keydown({code,repeat}){
   const button=byCode.get(code);
@@ -84,6 +106,6 @@ function stallKeys(board){
   return true
  }}
 }
-const api={local,point,vector,make,neighbor,stallKeys};
+const api={local,point,vector,make,neighbor,stallKeys,grip,capture};
 if(typeof module!=='undefined')module.exports=api;else host.TidePad=api
 })(globalThis);

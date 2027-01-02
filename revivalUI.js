@@ -38,6 +38,8 @@ function open(g,ops,start='plan'){
   else if(start==='signature')detail(ops.slot,0,back);
   else if(start==='celebrate')celebrate();
   else if(start==='workshop')workshop();
+  else if(start==='preserves')preserves();
+  else if(start==='equipment')equipment();
   else garden()
  }
  function gate(){
@@ -79,6 +81,17 @@ function open(g,ops,start='plan'){
    ...(event?[a(ready?'看短剧升声望':'还差 '+Y.aims(g).filter(q=>!q.ok).length+' 项',()=>tale(i,plan,true),'gold',!ready)]:[a('看锦旗',()=>visit('loft',plan))])),back,0,'street')
  }
  const move=(fn,i,key)=>{if(fn(g,i))finish(key,garden)};
+ function planFields(){
+  const q=Y.fieldPlan(g);
+  if(!q)return gate();
+  const list=q.actions.map(({type,id,i})=>'<p>第 '+(i+1)+' 块田　'+({harvest:'收获 × 3',sow:'播种并浇水',water:'补浇水'})[type]+' · '+Y.crops[id].name+'</p>').join('');
+  const demand=q.gap.map((n,i)=>n?Y.crops[i].short+' '+n+' 份':'').filter(Boolean).join('、');
+  const commit=()=>{if(Y.tend(g,q))finish('后院已打理',garden,'good');else garden()};
+  show('按单种植','sun','<h3>'+(demand?'备菜单缺 '+demand:'备菜单不缺香料')+'</h3>'+
+   (list||'<p>当前没有待收、待浇或需要补种的空地。</p>')+
+   hint('优先补订单，再种没有余量的品种。保留生长期的作物，收获后才入库。种植不花钱。')+
+   bar(a('返回',garden,'blue'),a('备菜单',()=>prep(planFields),'teal'),a('确认打理',commit,'gold',!list)),garden)
+ }
  function garden(){
   if(!begun()){gate();return}
   const rows=[0,1,2].map(i=>{
@@ -91,7 +104,7 @@ function open(g,ops,start='plan'){
   }).join('');
   const note=Y.rain(g)?'小雨 · 播种就能接到雨水。':Y.has(g,0)?'灌溉槽已接通，播种自动浇水。':'晴天记得浇水，浇一次即可。';
   show('海边后院　·　'+Y.beds(g)+' 块田','sun',edge()+'<div class="rv-fields">'+rows+'</div>'+
-    hint(note+'长熟会一直等你来收。')+bar(a('返回',back,'blue'),a('买香料',()=>supply(garden),'teal'),a('休息',()=>wake(garden))),plan,1,'garden')
+    hint(note+'长熟会一直等你来收。')+bar(a('返回',back,'blue'),a('按单种植',planFields,'gold'),a('买香料',()=>supply(garden),'teal'),a('休息',()=>wake(garden))),plan,1,'garden')
  }
  function seed(i){
   const list=Y.crops.map((d,id)=>row(icon(['dish0','dish4','dish5'][id]),d.name,'浇水 '+d.days+' 天后收 3 份　·　已收 '+r.harvest[id]+' 批',
@@ -110,8 +123,22 @@ function open(g,ops,start='plan'){
   show('街角香料铺','bag',list+hint('购入可立即下锅。复兴计划只计算亲手收获。家里搪瓷盆里的葱花给家常菜用。')+
    bar(a('返回',again,'blue'),a('自己种',garden,'teal')),again)
  }
+ function equipment(leave=back){
+  TideWorkbench.open(g,{...ops,back:leave,plan})
+ }
+ function preserves(leave=start==='preserves'?back:workshop){
+  const J=TidePreserves,again=()=>preserves(leave);
+  const rows=J.recipes.map((d,i)=>{
+   const q=J.info(g,i),title=d.name+' × '+q.stock+'　·　'+q.herb+' 2 份 / '+d.days+' 天';
+   const state=q.ready?'可收取':q.left?'还需 '+q.left+' 天':q.can?'开始加工':'缺原料';
+   const cook=()=>{if(q.ready?J.collect(g,i):J.start(g,i))finish(d.name+(q.ready?'已收取':'开始加工'),again,'stamp')};
+   return row(icon('dish'+Y.dishes[d.dish].kind),title,Y.dishes[d.dish].name+' +'+d.price+' 枚　·　空闲原料 '+q.free+' 份',a(state,cook,q.ready?'gold':'teal',!q.ready&&!q.can))
+  }).join('');
+  show('后院加工 · 配方','dish0',strip()+rows+hint('每种有一个加工罐。不会取走备菜单预留的香料。满月挂灯后，做对应节庆菜时自动用一份成品。')+
+   bar(a('返回',leave,'blue'),a('买香料',()=>supply(again),'teal'),a('去菜地',garden,'teal'),a('休息',()=>wake(again))),leave)
+ }
  function workshop(){
-  const rows=Y.tools.map((t,i)=>{
+  const rows=Y.tools.slice(0,3).map((t,i)=>{
    const own=Y.has(g,i),locked=r.level<t.level;
    const label=own?'已装好':locked?'声望 '+t.level+' 级':t.cost+' 枚';
    return row(icon(['sun','shell','net'][i]),t.name+(own?'':' · '+t.parts+' 零件'),t.desc,
@@ -119,7 +146,7 @@ function open(g,ops,start='plan'){
   }).join('');
   const repair=TideBonds.goal(g,'keeper').type==='repair';
   show('后院工作台','anchor',(repair?'<div class="rv-repair">'+row(icon('lamp'),'老罗的旧铜怀表','擦净表盘，把齿轮按回去。',a('修旧怀表',()=>visit('repair',workshop)))+rows+'</div>':rows+hint('净海每 2 件、深潜每 3 尾、菜地每 2 批各攒 1 零件。到 4 级可切换高端定价，再加一成。'))+
-   bar(a('返回',back,'blue'),a('装备成长',()=>TideWorkbench.open(g,{...ops,back:workshop,plan}),'gold'),a('查看计划',plan,'teal'),a(r.premium?'恢复常价':'高端定价',()=>{if(Y.premium(g))finish(r.premium?'启用高端定价':'恢复常价',workshop)},'gold',r.level<4)),plan,3)
+   bar(a('返回',back,'blue'),a('装备成长',()=>equipment(workshop),'gold'),a('香料加工',()=>preserves(workshop),'teal'),a(r.premium?'恢复常价':'高端定价',()=>{if(Y.premium(g))finish(r.premium?'启用高端定价':'恢复常价',workshop)},'gold',r.level<4)),plan,3)
  }
  const herbs=i=>Y.dishes[i].need.map(id=>Y.crops[id].short).join('、');
  const fresh=i=>{
@@ -139,7 +166,7 @@ function open(g,ops,start='plan'){
   }).join('');
   show('招牌菜　·　已做 '+r.made.filter(Boolean).length+' / '+Y.dishes.length,'dish2','<div class="rv-dishes">'+list+'</div>'+
    hint('复兴用金汤鱼羹、葱油银鲷和墨玉捞面。上桌才扣鲜货与香料。主鱼篓和预订不变。')+
-   bar(a('返回',back,'blue'),a('深潜鲜箱',()=>visit('box',cook),'teal'),a('招牌备菜 '+r.prep.length+'/6',()=>prep(),'teal'),a('买香料',()=>supply(cook))),start==='cook'?back:plan,2)
+   bar(a('返回',back,'blue'),a('加工配方',()=>preserves(cook),'teal'),a('深潜鲜箱',()=>visit('box',cook),'teal'),a('招牌备菜 '+r.prep.length+'/6',()=>prep(),'teal'),a('买香料',()=>supply(cook))),start==='cook'?back:plan,2)
  }
  function detail(i,n=0,again=cook){
   const d=Y.dishes[i],items=Y.usable(g,i),x=items[n]||items[0];
@@ -150,7 +177,7 @@ function open(g,ops,start='plan'){
   const shift=k=>()=>detail(i,(n+items.length+k)%items.length,again);
   const fish=x?'<canvas class="rv-sample" width="120" height="76" data-id="'+x.id+'"></canvas><b>'+name(x)+' · '+x.cm+' cm</b>':'<b>还没有合用的鲜货</b>';
   const target=d.ids.map(id=>B.list[id].name).join('、');
-  const side=x?'鲜价 '+cost.tag+' 枚　·　做菜 '+cost.base+'–'+(cost.base+20)+' 枚':'请从图鉴追踪下方任意一种鱼。';
+  const side=x?'鲜价 '+cost.tag+' 枚　·　做菜 '+cost.base+'–'+(cost.base+(cost.flat?8:20))+' 枚'+(cost.flat?' · 固定价':'')+(cost.topping?' · 含'+cost.topping.name+' +'+cost.topping.price:''):'请从图鉴追踪下方任意一种鱼。';
   const planned=ticket?.slot>=0;
   const how=note||!x?'':!ticket?'缺香料或已留给别的菜。':planned?'已备菜，上桌后销去一份。':(d.fav==='light'?'清淡':'香辣')+'口味，三星合口可拿满。';
   const add=()=>{if(S.add(g,i))save('备菜加一份 · '+d.name,'stamp');prep(again)};
@@ -160,7 +187,7 @@ function open(g,ops,start='plan'){
   const body=strip()+'<div class="rv-prep"><div>'+fish+cycle+'</div><section><b>'+d.guest+' · '+(d.fav==='light'?'清淡':'香辣')+'</b>'+
    '<span>配料　'+herbs(i)+(d.need.length>1?' 各一份':' 一份')+'</span><span>'+side+'</span><small>'+(note||how)+'</small></section></div>'+
    hint('鲜箱任选一尾　'+target)+bar(a('返回',again,'blue'),a('找原料',()=>ingredients(i,reopen),'teal'),a('买香料',()=>supply(reopen),'teal'),
-    planned||r.prep.length>=S.limit?a('看备菜',()=>prep(again),'teal'):a('加入备菜',add,'teal'),a(ticket?'掌勺':label,ticket?()=>prepare(ticket,reopen,again):offer));
+    planned||r.prep.length>=S.limit?a('看备菜',()=>prep(again),'teal'):a('加入备菜',add,'teal'),a(ticket?(r.made[i]>=3?'做法 ›':'掌勺'):label,ticket?()=>prepare(ticket,reopen,again):offer));
   show(d.name,'dish'+d.kind,body,again,-1,'',-1,items.length>1?{KeyA:shift(-1),KeyD:shift(1)}:{})
  }
  function ingredients(i,reopen){
@@ -173,16 +200,18 @@ function open(g,ops,start='plan'){
  }
  function prepare(ticket,reopen,again){
   const d=Y.dishes[ticket.i],speaker={keeper:'aunt',guest:'neighbor',king:'owner'}[d.speaker]||d.speaker;
-  const guest={id:speaker,name:d.guest,plate:d.name,request:d.fav==='spicy'?'香辣一份，趁热！':'做清淡些，留住鲜味。',fav:d.fav,fresh:ticket.item.id,judge:ticket.i===4};
-  kitchen(d.kind,0,guest,reopen,({quality,taste})=>{
-   const q=Y.finish(g,Port,ticket,quality,taste);
+  const guest={id:speaker,name:d.guest,plate:d.name,request:d.fav==='spicy'?'香辣一份，趁热！':'做清淡些，留住鲜味。',fav:d.fav,fresh:ticket.item.id,judge:ticket.i===4,signature:ticket.i,
+   freshQuote:q=>Y.quote(g,ticket.i,ticket.item,q,d.fav)};
+  kitchen(d.kind,0,guest,reopen,({quality,taste,work})=>{
+   const q=TideChef.finish(g,work,()=>Y.finish(g,Port,ticket,quality,taste));
    if(!q){reopen();return}
-   save(d.name+' · '+quality+' 星，收款 '+(q.earned+q.reward)+' 枚','coin');
+   save(d.name+' · '+quality+' 星，到手 '+(TideChef.net(q)+q.reward)+' 枚','coin');
    function bill(){
     const showScene=q.i===3||q.i===4&&q.quality===3&&q.matched;
     const stars='★'.repeat(q.quality)+'☆'.repeat(3-q.quality);
     show('上桌　·　'+d.name,'dish'+d.kind,(d.fest?edge():'')+'<h3>'+stars+'　'+(q.matched?'正合口味':'下次记得口味')+'　+ '+q.earned+' 枚</h3>'+
-     '<p>菜价 '+q.base+'　火候 +'+q.heat+'　口味 +'+q.flavor+'<br>'+name(q.item)+' '+q.item.cm+' cm　·　'+herbs(q.i)+(d.need.length>1?'各用一份':'用一份')+'　·　鲜箱余 '+q.left+' 尾</p>'+
+     '<p>菜价 '+q.base+(q.topping?'（含'+q.topping.name+' +'+q.topping.price+'）':'')+(q.flat?'　固定价':'　火候 +'+q.heat)+(q.study?'　含研发 +'+q.study:'')+'　口味 +'+q.flavor+'<br>'+name(q.item)+' '+q.item.cm+' cm　·　'+herbs(q.i)+(d.need.length>1?'各用一份':'用一份')+'　·　鲜箱余 '+q.left+' 尾</p>'+
+     (q.assist?hint(TideChef.caption(q.assist)+' · 到手 '+(TideChef.net(q)+q.reward)+' 枚'):r.made[q.i]===3?hint('已做满 3 份，下次可自动做或雇厨师。'):'')+
      '<div class="sl-buzz">'+d.guest+' · '+TideBuzz.review(d.name,q.quality,q.matched)+'</div>'+
      (q.reserved?hint('这份已上桌。招牌备菜单还剩 '+r.prep.length+' 份。'):'')+
      (q.favor?hint('海港万人迷　·　街坊送来 2 零件，每次满月一份。'):'')+
@@ -194,26 +223,38 @@ function open(g,ops,start='plan'){
   })
  }
  function festivalScene(k,again){say(M.feasts[k],'节庆'+(k+1),again)}
+ function fairStatus(f){
+  if(f.complete)return f.id==='king'?'评鉴满分 · 珍珠已领':'鱼面已上桌 · 可续单';
+  const brief=f.id==='king'?'炙烤金鲷 · 三星香辣':'月华金汤鱼面 · 双倍菜价';
+  if(!f.today||!Y.eventOn(g))return brief;
+  if(f.ready)return brief+' · 可上桌';
+  const needs=[...(f.needsFish?['主料']:[]),...f.missing.map(k=>Y.crops[k].short)];
+  return (f.served?'再冲满分':brief)+' · 缺'+needs.join('、')
+ }
  function celebrate(){
-  const active=Y.eventOn(g),king=Y.holiday(g,14),moon=Y.holiday(g,7);
-  const dates=[7,14].map(k=>Math.ceil(g.day/k)*k);
-  const events=[['满月放鱼灯','月华金汤鱼面 · 双倍菜价'],['海王诞评鉴会','炙烤金鲷 · 三星香辣有彩蛋']].map(([title,desc],k)=>{
-   const today=k?king:moon,done=k?r.perfect:!!r.made[3];
-   return row(icon(k?'dish0':'lamp'),title+' · '+(today?'今晚':'第 '+dates[k]+' 天'),desc,
-    (done?a('重看',()=>festivalScene(k,celebrate),'blue'):'')+a(today?'备菜':'食材',()=>detail(k+3,0,celebrate),'teal'))
-  }).join('');
-  const note=active?'今晚已挂灯。两班共十二桌，熟客和双灶基础小费翻倍。':moon?'挂灯后再开灶。上第一道菜才推进到夜晚。':'每 7 天满月，两节同日可先后举办。';
-  const fish=moon?bar(...(king?[14,23,15]:[14,23]).map(id=>
-   a('找'+B.list[id].name+(B.when(g,id)?' ›':' · 夜里'),()=>visit('fish',celebrate,id),'teal'))):'';
+  const cal=Y.calendar(g),today=cal.events.filter(f=>f.today),moon=!!today.length;
+  const events=cal.events.map(f=>row(icon(f.scene?'dish0':'lamp'),f.name+' · '+(f.today?'今晚':'第 '+f.date+' 天'),fairStatus(f),
+    (f.replay?a('重看',()=>festivalScene(f.scene,celebrate),'blue'):'')+
+    a(f.ready?'掌勺':f.today?'备菜':'食材',()=>detail(f.dish,0,celebrate),f.ready?'gold':'teal'))).join('');
+  const friends=cal.favor?'街坊礼已领':cal.friends===12?'首道节庆菜 +2 零件':'街坊 '+cal.friends+'/12 · 全员相识后首菜 +2 零件';
+  const note=cal.lit?'已挂灯 · 双班小费翻倍　'+friends:moon?'先挂灯开席，入夜可追满月鱼。每届评鉴满分可得珍珠。':'每 7 天满月，14 天双节同庆。点食材可提前备菜。';
+  const fish=moon?bar(...today.flatMap(f=>f.fish).map(({id,now,extra})=>
+   a(B.list[id].name+(extra?' · 收藏':now?' ›':' · 夜'),()=>visit('fish',celebrate,id),'teal'))):'';
+  const wait=()=>ops.confirm('等到夜晚','今天直接入夜，白天的鱼要等明早再捕。鱼灯和备菜单保留，满月鱼开始出没。','进入夜市',()=>{
+   const q=Y.fairNight(g,Port,cal.day);
+   if(!q){celebrate();return}
+   finish('已入夜，满月鱼出没'+(q.delivery?' · 阿涛已交货':''),celebrate,'wave')
+  },celebrate);
   show('夜市节庆　·　'+(Y.season(g)||'潮汐表'),'moon',events+fish+hint(note)+
-   bar(a('返回',back,'blue'),a('看潮',()=>visit('book',celebrate),'teal'),a('休息',()=>wake(celebrate),'blue'),
-   active?a('游客双班',()=>visit('visitors',celebrate),'gold'):a(moon?'挂灯开席':'等满月',()=>{if(Y.festival(g))finish('夜市鱼灯已挂起',celebrate,'bell')},'gold',active||!moon)),plan,4)
+   bar(a('返回',back,'blue'),a('看潮',()=>visit('book',celebrate),'teal'),
+    cal.canWait?a('等到夜晚',wait,'gold'):a('休息',()=>wake(celebrate),'blue'),
+    cal.lit?a('游客双班',()=>visit('visitors',celebrate),'gold'):a(moon?'挂灯开席':'等满月',()=>{if(Y.festival(g,cal.day))finish('夜市鱼灯已挂起',celebrate,'bell')},'gold',!moon)),plan,4)
  }
  if(!begun())gate();
  else if(start==='prep')prep(back,ops.slot);
  else if(start==='soup')detail(5,0,back);
  else if(start==='signature')detail(ops.slot,0,back);
- else ({plan,garden,workshop,cook,celebrate}[start]||plan)()
+ else ({plan,garden,workshop,equipment,cook,celebrate,preserves}[start]||plan)()
 }
 root.TideRevivalUI={open}
 })(globalThis);

@@ -36,3 +36,7 @@
 #game .moon-fair{position:absolute;left:2.25cqw;top:10.6cqw;display:flex;align-items:center;gap:.75cqw;font-size:1.7cqw;min-height:4.45cqw;color:#ffeb9a;background:#5e2942f5;border:.22cqw solid #ffbc5c;padding:.53cqw .92cqw;box-shadow:0 .29cqw #21172e;pointer-events:auto}
 #game .moon-fair:is(:hover,:focus-visible){background:#8c3d3b}
 #game .moon-fair .ic{width:2.55cqw;height:2.55cqw}
+.rd-stock{display:flex;align-items:center;justify-content:space-between;padding:.72cqw 1.11cqw;background:#17495b;color:#ffe49a}
+.rd-grid{display:grid;grid-template-columns:1fr 1fr;gap:.91cqw 1cqw;margin:1cqw 0}
+#game .buzz .rd-item{display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:.84cqw;font-size:1.82cqw;min-height:6.45cqw;padding:.63cqw 1.08cqw .81cqw}
+.rd-item small{display:block;font-size:1.59cqw;margin-top:.38cqw}

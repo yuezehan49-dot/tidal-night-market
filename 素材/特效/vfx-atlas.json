@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "game": "潮汐夜市",
+    "format": "RGBA8888",
+    "pixelArt": true
+  },
+  "effects": {
+    "shockwave_tidal": {
+      "file": "vfx-shockwave-tidal.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 8,
+      "fps": 14,
+      "loop": false,
+      "blendMode": "additive",
+      "usage": "潮汐之心蓄力净海与成片捕鱼蓝金冲击波"
+    },
+    "shockwave_sonic": {
+      "file": "vfx-shockwave-sonic.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "blendMode": "additive",
+      "usage": "声波炮水下定向冲击波（震碎巨鱼锁扣与锈潮号核心）"
+    },
+    "sparks_hit": {
+      "file": "vfx-sparks-hit.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 8,
+      "fps": 18,
+      "loop": false,
+      "blendMode": "additive",
+      "usage": "鱼叉断链、砸碎卷网机锁扣、击中锈潮号关节金属火花"
+    },
+    "sparks_cook": {
+      "file": "vfx-sparks-cook.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "blendMode": "additive",
+      "usage": "葱香煎鱼油星四溅、绿区完美起锅灶火特效"
+    },
+    "particles_pack": {
+      "file": "vfx-particles-pack.png",
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "columns": 8,
+      "rows": 4,
+      "rowsGuide": [
+        "Row 0: 水泡(0-3) + 雨滴水花(4-7)",
+        "Row 1: 灯笼萤火光粒(0-3) + 银鳞/潮汐星芒(4-7)",
+        "Row 2: 热面蒸汽/灶烟(0-3) + 灶火火星(4-7)",
+        "Row 3: 锈潮号黑水滴(0-3) + 短剧对白情绪微粒:爱心/感叹号/汗滴/怒筋(4-7)"
+      ]
+    },
+    "sludge_splash": {
+      "file": "vfx-sludge-splash.png",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "blendMode": "normal",
+      "usage": "锈潮号排污口黑水喷涌与激流碰撞水花"
+    }
+  }
+}

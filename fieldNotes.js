@@ -1,3 +1,4 @@
+/* 自动提取自图鉴联动词条，见 tools/compile_field_notes.py。 */
 (function(root){
 'use strict';
 const data={

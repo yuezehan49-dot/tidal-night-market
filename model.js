@@ -1,6 +1,10 @@
 /* 可序列化的存档、交易与任务条件，和渲染分离。 */
 ((host)=>{
 'use strict';
+const Pastimes=typeof module!=='undefined'?require('./pastimes.js'):host.TidePastimes;
+const Chef=typeof module!=='undefined'?require('./sousChef.js'):host.TideChef;
+const Run=typeof module!=='undefined'?require('./tideRun.js'):host.TideRun;
+const cycle=typeof module!=='undefined'?require('./marketCycle'):host.TideMarketCycle;
 const street=typeof module!=='undefined'?require('./street'):host.TideStreet;
 const visitors=typeof module!=='undefined'?require('./visitors.js'):host.TideVisitors;
 const counter=typeof module!=='undefined'?require('./counter.js'):host.TideCounter;
@@ -19,8 +23,10 @@ const coast=typeof module!=='undefined'?require('./coast.js'):host.TideCoast;
 const regulars=typeof module!=='undefined'?require('./regulars.js'):host.TideRegulars;
 const friends=typeof module!=='undefined'?require('./bonds'):host.TideBonds;
 const revival=typeof module!=='undefined'?require('./revival.js'):host.TideRevival;
+const strand=typeof module!=='undefined'?require('./strand.js'):host.TideStrand;
 const fishBook=typeof module!=='undefined'?require('./fishBook.js'):host.TideFishBook;
 const interludes=typeof module!=='undefined'?require('./interludes.js'):host.TideInterludes;
+const memory=typeof module!=='undefined'?require('./tideMemory'):host.TideMemory;
 const pierBudget=typeof module!=='undefined'?require('./pierBudget.js'):host.TidePierBudget;
 const homeward=typeof module!=='undefined'?require('./homeward.js'):host.TideHomeward;
 const passage=typeof module!=='undefined'?require('./passage.js'):host.TidePassage;
@@ -167,21 +173,21 @@ function evening(g,period='dusk'){
 function fishFor(g,id,source=''){return counter.ingredient(g,id,-1,source)?.used??-1}
 function recipes(g){return [g.sold>=2,g.served>0,g.chest,g.king,g.ginger||Boolean(g.family)&&g.family!=='skip',g.served>0]}
 // 食谱试做和正式上菜共用售价。预看不会消耗葱花、鱼或待办。
-function menuPrice(g,id){return revival.price(g,mealPrice[id])}
+function menuPrice(g,id,offset=0,slot=0){return cycle.adjust(g,id,revival.priceParts(g,mealPrice[id],id),offset,slot).total}
 function dishQuote(g,id,quality,matched,gift=false,omitHerbs=false){
  if(!Number.isInteger(id)||id<0||id>=mealPrice.length||![1,2,3].includes(quality))return null;
  const garnish=!gift&&!omitHerbs;
  const fromNeighbor=garnish&&g.neighbors.herb===1;
  const herbs=fromNeighbor||garnish&&g.room.herbs>0?5:0;
- const pricing=gift?null:revival.priceParts(g,mealPrice[id]);
- const base=pricing?.total||0,heat=gift?0:(quality-1)*6,flavor=!gift&&matched?8:0;
+ const pricing=gift?null:cycle.adjust(g,id,revival.priceParts(g,mealPrice[id],id),0,0,quality,matched);
+ const base=pricing?.total||0,heat=gift||pricing.flat?0:(quality-1)*6,flavor=!gift&&matched?8:0;
  const street=!gift&&matched&&g.bonds?friends.bonus(g):0;
  return {fromNeighbor,herbs,base,heat,flavor,...(pricing?{pricing}:{}),...(street?{street}:{}),earned:base+heat+flavor+herbs+street}
 }
-function serve(g,id,used,quality,taste,fav,gift=false,omitHerbs=false){
+function serve(g,id,used,quality,taste,fav,gift=false,omitHerbs=false,burnt=false){
   if(!Number.isInteger(id)||!Number.isInteger(used)||used<0||used>3||gift&&(id!==4||g.gift)||!g.shop||!recipes(g)[id]||!g.stock[used]||![1,2,3].includes(quality)||!['spicy','light'].includes(taste))return null;
   if(id>=1&&id<=3&&id!==used)return null;
-  const matched=taste===fav;
+  const matched=!burnt&&taste===fav;
   const quote=dishQuote(g,id,quality,matched,gift,omitHerbs);
   const {fromNeighbor,herbs,earned,street=0}=quote;
   // 单价和加赏按这盘菜上桌时封存。同一晚后面的菜，葱花和加赏可能已经变了。
@@ -233,7 +239,7 @@ function readRoof(value,g){
 function sleep(g){
   let result=[];
   if(collectCrew(g))result.push('阿涛带回了'+shallow.label(shallow.cargo(g))+'。');
-  ++g.day;g.period='day';if(g.visitors)g.visitors.today=[];ledger.roll(g);
+  ++g.day;cycle.roll(g);delete g.rush.incidents;g.period='day';if(g.visitors)g.visitors.today=[];ledger.roll(g);
   const candy=street.morning(g);if(candy)result.push(candy);
   if(g.crewAuto)dispatchCrew(g);
   if(g.gift==='sent'&&!g.reunion){g.reunion=true;g.buckle=true;result.push('船工还了饭盒，夹层里有一枚锈红网扣。')}
@@ -247,6 +253,7 @@ function settle(g,s){
   s.bag.forEach((n,i)=>{ledger.move(g,'sea',i,n);g.caught[i]+=n});
   if(s.chest)g.chest=true;if(s.found)g.lamp=true;if(s.elite)g.elite=true;if(s.boss)g.rescued=true;
   if(g.heart&&s.pulses>0)g.trial=true;
+  Run.commit(g,s.run,ledger);
   return coast.commit(g,s);
 }
 // 只认本关的首个胜利。上岸、读战后对白、查看奖励均不再结算。
@@ -274,6 +281,7 @@ function readProgress(data){
  const invalid=()=>{throw new TypeError('存档数据不完整或版本不支持')};
  if(!data||data.version!==1||!Array.isArray(data.stock))invalid();
  const g=newGame(),number=x=>Number.isSafeInteger(x)&&x>=0&&x<=999999999;
+ if(Object.hasOwn(data,'memory'))g.memory=memory.read(data.memory,api);
  const cleanText=x=>typeof x==='string'&&x.length<256&&!/[<>&]/.test(x);
  const groups={stock:4,caught:4,dishes:6,best:6};
  for(const k of Object.keys(g)){
@@ -306,7 +314,6 @@ function readProgress(data){
  }
  const values={period:['day','night','dusk'],firstBuild:['','home','shop'],family:['','skip','直说','圆场','挪碗'],gift:['','skipped','sent'],soup:['','light','spicy'],route:['',...Object.keys(routes)]};
  for(const [k,opts] of Object.entries(values))if(!opts.includes(g[k]))invalid();
- if(!shallow.validSave(g))invalid();
  if(data.openingPlate!=null){
   const {dish,fish}=data.openingPlate;
   if(!g.served||!number(dish)||dish>=food.length||!number(fish)||fish>=4||
@@ -323,6 +330,7 @@ function readProgress(data){
  if(data.escort!==undefined)g.escort=escort.read(data.escort,g);
  if(data.fittings!==undefined)g.fittings=fittings.read(data.fittings,g);
  if(data.coast!==undefined)g.coast=coast.read(data.coast,g);
+ if(data.drift!==undefined)g.drift=Run.read(data.drift,g);
  if(data.photos!==undefined)g.photos=lens.read(data.photos,g);
  if(data.portraits!==undefined)g.portraits=portrait.read(data.portraits,g);
  // 床头是独立冲印的一张。要等海域与角色进度读完，再用海底相册同一套规则还原。
@@ -335,18 +343,24 @@ function readProgress(data){
   g.room.photo=lens.read([data.room.photo],g)[0]
  }
  if(data.ledger!==undefined)g.ledger=ledger.read(data.ledger,g,price);
+ const pastimes=Pastimes.read(data.pastimes,g);if(pastimes)g.pastimes=pastimes;
  if(data.neighbors!==undefined)g.neighbors=neighbors.read(data.neighbors,g);
  if(data.drills!==undefined)g.drills=drills.read(data.drills,g);
  if(data.traces!==undefined)g.traces=diveLog.read(data.traces,g);
  if(data.prep!==undefined)g.prep=counter.readPrep(data.prep,g,api);
  if(!prints.valid(g,api,g.room.picture))invalid();
+ if(data.strand!==undefined)g.strand=strand.read(data.strand,g);
  if(data.fishBook!==undefined)g.fishBook=fishBook.read(data.fishBook,g);
  g.street=street.verify(data.street===undefined?street.fresh():data.street,g,data.revival?.start||0);
  g.revival=revival.read(data.revival===undefined?revival.fresh():data.revival,g);
+ if(data.galley!==undefined)g.galley=Chef.read(data.galley,g);
+ else if(g.ledger?.some(p=>p.money.chef))invalid();
+ if(!shallow.validSave(g))invalid();
  const prior=data.bonds===undefined?friends.fresh(g.heart?(g.trial?Math.max(0,g.day-1):g.day):0):data.bonds;
  g.bonds=friends.read(prior,g);street.match(g);
  g.visitors=visitors.read(data.visitors===undefined?visitors.fresh():data.visitors,g,api);
  if(data.interludes!==undefined)g.interludes=interludes.read(data.interludes,g);
+ if(Object.hasOwn(data,'tide'))g.tide=cycle.read(data.tide,g,api);
  g.passage=passage.read(data.passage,g,fish,api);
  if(Object.hasOwn(data,'afterDive'))g.afterDive=homeward.read(data.afterDive,g,api);
  if(Object.hasOwn(data,'afterSale')){
@@ -359,6 +373,7 @@ function readProgress(data){
   if(g.pending.length)g.pendingBrief=data.pendingBrief
  }
  if(g.passage?.step==='interlude'&&g.interludes[g.passage.n]!==interludes.variant(g,g.passage.n,cost))invalid();
+ if(host.document?.documentElement?.dataset?.demo==='true'&&host.TideProgram&&!host.TideProgram.demoAllowed(g))invalid();
  return g
 }
 

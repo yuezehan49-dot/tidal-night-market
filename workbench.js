@@ -12,7 +12,7 @@ function routes(g){
   return {id,name,desc,icon,own,cost,need,reason,can:!!id&&!reason}
  }
  function tool(i,icon){
-  const d=Y.tools[i],lock=!Y.started(g)?'先开垦':rank<d.level?'声望 '+d.level+' 级':'';
+  const d=Y.tools[i],lock=!Y.started(g)?'先开垦':rank<d.level?'声望 '+d.level+' 级':g.xp<(d.xp||0)?'还差 '+(d.xp-g.xp)+' XP':'';
   return row('part'+i,d.name,d.desc,icon,Y.has(g,i),d.cost,lock,d.parts)
  }
  const next=g.fishBook.suit;
@@ -24,8 +24,8 @@ function routes(g){
   {note:'深潜氧气加时 '+((g.tank?22:0)+(Y.has(g,1)?18:0))+' 秒',items:[
    row('tank','备用气瓶','每趟下潜多 22 秒氧气。','shell',g.tank,P.cost.tank,gate),tool(1,'shell')]},
   {note:gear+' · '+g.xp+' XP',items:[
-   row(null,'渔网 → 鱼叉 → 声波炮','捕鱼积累经验，10 / 30 XP 自动解锁。','net',g.xp>=30,0,g.xp>=10?'差 '+(30-g.xp)+' XP':'差 '+(10-g.xp)+' XP'),
-   row(null,'潮汐之心','击败锈潮号后获得，可以蓄力净海。','heart',g.heart,0,'终战奖励'),tool(2,'net')]},
+   row(null,'渔网 → 鱼叉 → 声波炮 → 潮汐之心','10 / 30 XP 解锁，终战后获得潮汐之心。','net',g.xp>=30,0,g.xp>=10?'差 '+(30-g.xp)+' XP':'差 '+(10-g.xp)+' XP'),
+   tool(3,'net'),tool(2,'net')]},
   {note:'普通 '+P.capacity(g)+' 尾 · 深潜 '+(g.bag?6:4)+' 尾 · '+Y.beds(g)+' 块田',items:[
    row('bag','加宽鱼篓','普通下海 +5 尾，深潜 +2 尾，二楼另加普通容量 3 尾。','bag',g.bag,P.cost.bag,gate),tool(0,'sun')]}
  ]

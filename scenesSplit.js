@@ -31,7 +31,7 @@ const META={
  sea:{id:'sea',label:'海底',title:'潮汐海底',sub:'深海捕鱼 · 净海与探索',icon:'net',theme:'deep'}
 };
 
-const DOCK_ACTOR_IDS=new Set(['crew','walker']);
+const DOCK_ACTOR_IDS=new Set(['crew','walker','king']);
 
 function zoneOf(spot){
  return SPOT_ZONE[spot]||'market';
@@ -59,7 +59,7 @@ function arrival(goal,landed=false,journey=null){
 }
 
 // 每项依次是角色脚下的位置和主角停步的位置。父子之间留出一个空位，摊前为主角留空。
-const DOCK_SEATS={crew:[466,502],walker:[285,250]};
+const DOCK_SEATS={king:[353,320],crew:[466,502],walker:[285,250]};
 const MARKET_SEATS={
  sailor:[106,138],father:[170,138],customer:[234,202],neighbor:[288,320],
  keeper:[370,402],cat:[434,466],chef:[534,502]

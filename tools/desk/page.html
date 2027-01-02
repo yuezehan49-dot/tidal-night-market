@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>潮汐夜市 · 试玩导航</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../art/font/index.css">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<a class="skip" href="#find">跳到搜索</a>
+<header>
+ <nav aria-label="项目材料" class="bound">
+  <div class="wordmark"><svg viewBox="0 0 44 38" aria-hidden="true" width="43" height="38">
+   <path fill="#f7934e" d="M3 16H41V21H38V26H34V30H28V34H16V30H10V26H6V21H3Z"/>
+   <path fill="#ffe2a1" d="M0 15H44V19H0ZM7 23H36V26H7ZM13 32H31V35H13Z"/>
+   <path fill="#87dfd6" d="M10 13V8H6V4H10V8H15V5H20V2H28V5H32V10H28V13H15V10H12V13Z"/><path fill="#153246" d="M25 6H28V9H25Z"/>
+  </svg><span>潮汐夜市</span><small>游戏三</small></div>
+  <div class="docs"><a href="潮汐夜市-剧情创作大纲-v0.3.pdf">剧情大纲</a><a href="潮汐夜市-快速试玩.md">操作说明</a><a href="潮汐夜市-任务分工与验收.md">原始记录</a></div>
+ </nav>
+</header>
+<main>
+ <div class="poster">
+  <div class="bound">
+   <div class="kicker"><i></i> 五章　/　锈潮号终战　/　三种归宿</div>
+   <h1>想从哪一晚<span>开始？</span></h1>
+   <p>选一段直接试玩。临时进度只在本次画面有效，不改正式存档。</p>
+   <div class="launch"><button id="first">从第一章试玩 <b>▶</b></button><a href="../潮汐夜市-直接玩.html">正式版 · 可存档 <b>↗</b></a></div>
+  </div>
+ </div>
+ <div class="bound shelf">
+  <section class="coast-start" aria-label="横版沿岸快速试玩">
+   <div class="coast-head"><h2>横版沿岸</h2><p>按住 A、D 或左右方向键走出港口。手机用屏幕左右键。</p><button id="coast-album">看沿岸截图</button></div>
+   <div class="coast-row">
+    <button data-coast="west"><img src="评审截图/横版沿岸/灯塔岬.png" alt=""><strong>灯塔岬</strong><span>礁岸垂钓</span></button>
+    <button data-coast="launch"><img src="评审截图/横版沿岸/登船.png" alt=""><strong>出海仪式</strong><span>登船到跃海</span></button>
+    <button data-coast="sea"><img src="评审截图/横版沿岸/海底.png" alt=""><strong>海底捕鱼</strong><span>直接入水</span></button>
+    <button data-coast="afterdark"><img src="评审截图/横版沿岸/灯棚.png" alt=""><strong>风铃街夜景</strong><span>放花灯</span></button>
+   </div>
+   <div class="coast-links">
+    <button data-coast="quay">港湾码头</button><button data-coast="east">风铃街白昼</button>
+    <button data-coast="post">邮灯站浅滩</button><button data-coast="reef">珊瑚湾礁群</button>
+    <button data-coast="atlas">深潜图鉴</button>
+    <a href="../tests/marine.html" title="含尚未发现的物种，不改变图鉴进度">查看全部 34 种造型 ›</a>
+   </div>
+   <div class="coast-links tune-links" aria-label="进阶玩法">
+    <b>进阶玩法</b>
+    <button data-tune="drift">随机海域</button><button data-tune="hunt">异色鱼追踪</button>
+    <button data-tune="galley">自动做与雇厨</button><button data-tune="score">双灶分工</button>
+    <button data-tune="shore">退潮赶海</button><button data-tune="relay">夜市传菜</button>
+    <a href="四项试玩与成绩单.html">四项试玩与成绩单 ›</a>
+    <a href="进阶玩法试玩.html">带图试玩说明 ›</a>
+   </div>
+   <div class="coast-links tune-links">
+    <b>系统试玩</b>
+    <button data-tune="rod">鱼竿对决</button><button data-tune="score">双灶听音乐</button>
+    <button data-tune="calendar">排明晚主打</button><button data-tune="home">老屋走动</button>
+    <button data-tune="weather">天气突变</button><button data-tune="critic">美食家暗访</button>
+    <button data-tune="trouble">醉汉闹事</button>
+    <button id="system-album">系统截图</button>
+    <a href="../tests/marketMix.html" title="只试听，不改存档">晚市混音台 ›</a>
+   </div>
+  </section>
+  <div id="find">
+   <div class="mode" role="group" aria-label="浏览方式"><button id="scenes" aria-pressed="true">试玩起点 <span></span></button><button id="history" aria-pressed="false">验收记录 <span></span></button></div>
+   <label class="search"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input type="search" id="query" aria-label="搜索起点与记录" placeholder="搜锈潮号、做菜留鱼、编号…" maxlength="72" autocomplete="off"><kbd>/</kbd></label>
+  </div>
+  <div id="filters" role="group" aria-label="筛选"></div>
+  <div id="context"><span id="explain" role="status" aria-live="polite"></span><button id="order" hidden>最新在前 ↓</button></div>
+  <section id="content" aria-label="试玩结果"></section>
+  <nav aria-label="翻页" id="pages"></nav>
+ </div>
+</main>
+<footer class="bound"><div>潮汐夜市　/　游戏三　·　离线验收</div><span id="total"></span><a href="../分章验收.html">分章选关 ↗</a></footer>
+<dialog id="theatre" aria-labelledby="stage-name">
+ <div class="stagebar"><button id="leave">‹ 返回目录</button><b id="stage-name"></b><div class="stage-tools"><button id="restart">从头再试</button><a id="solo">单独打开 ↗</a></div></div>
+ <div id="mount"></div>
+</dialog>
+<dialog id="photo" aria-labelledby="caption">
+ <div class="stagebar"><button id="photo-close">‹ 返回记录</button><b id="counter"></b><a id="raw" target="_blank" rel="noopener">原图 ↗</a></div>
+ <div class="imageboard"><button id="prev" aria-label="上一张">‹</button><img id="zoom" alt=""><button id="next" aria-label="下一张">›</button></div>
+ <div id="caption"></div>
+</dialog>
+<script id="index-data" type="application/json">/*PAYLOAD*/</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
+

@@ -1,6 +1,7 @@
 /* 三片海域各自保留固定清理点。活动漂浮物按游戏内的天数换位，不覆盖修复记录。 */
 ((root)=>{
 'use strict';
+const cycle=typeof module!=='undefined'?require('./marketCycle'):root.TideMarketCycle;
 const neighbors=typeof module!=='undefined'?require('./neighbors.js'):root.TideNeighbors;
 const zones=['D','B','C'];
 const sites={
@@ -70,7 +71,7 @@ function survey(g,z){
  const active=z==='D'?g.heart:full&&log.first<g.day;
  const loose=active?drift(z,g.day,z==='D'&&!g.trial):[];
  const taken=active&&log.tide===g.day?log.taken.slice():[];
- const shoals=z==='D'?neighbors.shoals(g):[];
+ const shoals=z==='D'?[...neighbors.shoals(g),...cycle.shoals(g)]:[];
  return {z,fixed,n,full,active,loose,taken,...(shoals.length?{shoals}:{}),more:n-fixed.length+loose.length-taken.length,
   pressure:z==='D'&&pressure(g)}
 }
@@ -80,6 +81,18 @@ function forecast(g,z){
  if(!open(g,z))return null;
  const later=overnight(g),at=later?{...g,day:g.day+1,period:'day'}:g;
  return {day:at.day,later,weather:neighbors.weather(at)||'晴',water:survey(at,z)}
+}
+// 用实际的入水日期分别读街坊线索与日历，避免把潮汐加鱼说成街坊送的。
+function fishNote(g,departure,names){
+ const {day,water}=departure,notes=[];
+ if(water.pressure)notes.push('浅层银鳞减少');
+ if(water.z==='D'){
+  const at=day===g.day?g:{...g,day,period:'day'};
+  const surge=cycle.shoals(at);
+  if(surge.length)notes.push('潮汐 '+names[surge[0][0]]+' +'+surge.length);
+  if(neighbors.shoals(at).length)notes.push('街坊指点鱼群')
+ }
+ return notes.join(' · ')
 }
 function commit(g,s){
  const z=s.zone||'D';
@@ -109,6 +122,6 @@ function collect(state,item){
   if(!state.fixed.includes(item.point)){state.fixed.push(item.point);state.repaired++}
  }else if(item.drift!=null&&!state.taken.includes(item.drift))state.taken.push(item.drift)
 }
-const api={zones,sites,overnight,forecast,tags,clarity,crossed,fresh,read,survey,done,open,restored,pressure,shore,commit,make,collect,driftBottle};
+const api={zones,sites,overnight,forecast,fishNote,tags,clarity,crossed,fresh,read,survey,done,open,restored,pressure,shore,commit,make,collect,driftBottle};
 if(typeof module!=='undefined')module.exports=api;else root.TideCoast=api
 })(globalThis);

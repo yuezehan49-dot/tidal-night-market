@@ -489,7 +489,7 @@
     }
   };
 
-  window.createKitchen = ({ root, dish, fish, guest, onDone, onCancel, sound, relaxed=false, steady=false, drillHeat=false, practice=null, onPractice=null, orderName='' }) => {
+  window.createKitchen = ({ root, dish, fish, guest, onDone, onCancel, sound, relaxed=false, steady=false, drillHeat=false, practice=null, onPractice=null, orderName='', patience=0, waitMs=0, free=false }) => {
     window.TidePaint?.image('cook');
     const panel = document.createElement('div');
     panel.className = 'kt-shade';
@@ -533,6 +533,12 @@
       paint(el.getContext('2d'))[draw]();
       return el;
     }
+    const timer=window.TidePatience;
+    let waited=waitMs/1000;
+    if(patience)$('.kt-stage').insertAdjacentHTML('beforeend',timer.bar);
+    const counter=$('.guest-clock');
+    const showTime=()=>timer.paint(counter,patience,waited,false,free);
+    showTime();
     const back = layer('backdrop'), front = layer('counter');
     const pauseButton=$('.kt-pause'),resume=$('.kt-resume'),cover=$('.kt-break'),work=$('.kt-window');
     const stroke=window.TideSlicing.create(),pan=window.TideStovetop.create();
@@ -546,17 +552,19 @@
       else{prior=performance.now();document.activeElement?.blur();cover.querySelector('b').textContent='料理台已暂停';cover.querySelector('span').textContent='火候保持在暂停的位置。'}
     }
     const onBlur=()=>pause(true),onHidden=()=>{if(document.hidden)pause(true)};
+    // 普通窗口微调仅中断正在划动的手指。转屏、系统切走时连同火候和耐心一起暂停。
     const onLayout=()=>{if(pan.path||stroke.path)pause(true)};
     const parts = [];
     let step=0, elapsed=0, t=0, chops=0, chopTime=-2, quality=0, taste='light';
     let raf=0, prior=performance.now(), ended=false, pointer;
     const stove=window.TideStovetop;
     const canSave=typeof onPractice==='function'&&!drillHeat;
-    let phase=0,lastPractice=practice&&JSON.stringify(practice);
+    let phase=0,lastClock=waitMs,lastPractice=practice&&JSON.stringify(practice);
     function remember(){
       if(!canSave||ended)return;
       const p=stove.practice(step,chops,phase,taste),key=JSON.stringify(p);
-      if(lastPractice!==key){lastPractice=key;onPractice(p)}
+      const ms=Math.floor(waited*1000);
+      if(lastPractice!==key||lastClock!==ms){lastPractice=key;lastClock=ms;onPractice(p,ms)}
     }
     function cuts(){
       detail.querySelectorAll('i').forEach((line,i)=>line.classList.toggle('kt-lit',i<chops));
@@ -639,7 +647,7 @@
         stroke.cancel();
         const label=$('.kt-cut-cue');label.textContent='沿亮线下划';label.classList.remove('kt-offline');
         chopTime=t;actions.querySelector('button').disabled=true;
-        play('tap');
+        play('chop');
         scatter(51+chops*17,94,9,[white,gold,'#a3db4e']);
         chops++;
         cuts();
@@ -648,7 +656,7 @@
       } else if(step===2) {
         quality=heat.quality;
         if(drillHeat)rounds.push(heat);
-        play(quality>1?'good':'bad');
+        play(quality===3?'perfect':quality===2?'good':'miss');
         scatter(179,80,quality*9,[white,gold,red]); show(3); remember();
       } else if(step===4) {
         if(choice==='light'||choice==='spicy') taste=choice;
@@ -661,9 +669,9 @@
       window.removeEventListener('keydown',keydown,true);
       window.removeEventListener('blur',onBlur);
       window.removeEventListener('resize',onLayout);
-      root.removeEventListener('tide-turn',onLayout);
+      root.removeEventListener('tide-turn',onBlur);
       document.removeEventListener('visibilitychange',onHidden);
-      window.removeEventListener('pagehide',remember);
+      window.removeEventListener('pagehide',onBlur);
       resetHands();
       scene.removeEventListener('pointerdown',startStroke);
       scene.removeEventListener('pointermove',moveStroke);
@@ -709,7 +717,7 @@
         panHint()
       }
       e.preventDefault();
-      scene.setPointerCapture(e.pointerId);
+      if(!window.TidePad.capture(e,scene))cancelStroke(e);
     }
     function moveStroke(e){
       if(pan.path&&pan.move(e.pointerId,...boardPoint(e))){panHint();e.preventDefault()}
@@ -756,7 +764,7 @@
       if(pan.path||stroke.path)return;
       if(btn) return act(btn.dataset.kt);
       // 触摸、鼠标和笔只在 pointerup 时结算。浏览器补出的 click 不能落到下一步。
-      if(e.target===scene&&e.detail===0&&step!==4)act();
+      if(e.target===scene&&e.detail===0&&!e.pointerType&&step!==4)act();
     }
     function keydown(e) {
       if(ended||e.metaKey||e.ctrlKey||e.altKey) return;
@@ -913,6 +921,11 @@
       if(paused){prior=now;raf=requestAnimationFrame(frame);return}
       const dt=min(.075,max(0,(now-prior)*.001));
       prior=now; t+=dt; elapsed+=dt;
+      if(patience&&step!==5&&waited<patience){
+        waited=Math.min(patience,waited+dt);
+        showTime();
+        if(waited===patience||waited*1000-lastClock>=5000)remember()
+      }
       if(step===0&&chops>0&&t-chopTime>.17){const cut=actions.querySelector('button');if(cut.disabled)cut.disabled=false}
       if(step===1&&dish===4&&elapsed>=.48&&elapsed-dt<.48)play('tap');
       if(step===1&&elapsed>=.9){ play('cook'); show(2); }
@@ -927,7 +940,7 @@
       }
       if(step===5&&elapsed>=1.55){
         stop();
-        onDone({quality,taste});
+        onDone({quality,taste,waited:patience?waited:null});
         return;
       }
       draw(dt);
@@ -937,9 +950,9 @@
     window.addEventListener('keydown',keydown,true);
     window.addEventListener('blur',onBlur);
     window.addEventListener('resize',onLayout);
-    root.addEventListener('tide-turn',onLayout);
+    root.addEventListener('tide-turn',onBlur);
     document.addEventListener('visibilitychange',onHidden);
-    if(canSave)window.addEventListener('pagehide',remember);
+    window.addEventListener('pagehide',onBlur);
     if(canSave&&practice){
       const last=stove.resumePractice(practice,relaxed,dish);
       ({chops,quality,taste,phase}=last);

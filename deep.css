@@ -69,6 +69,7 @@
 .dp-detail>div:last-child{display:flex;flex-direction:column;justify-content:center;gap:.88cqw}
 .dp-detail b{font-size:2.24cqw;color:#934327}
 .dp-detail span{color:#146061}
+.dp-detail .dp-print span{color:inherit;line-height:1.32;font-size:1.7cqw}
 .dp-detail p{font-size:1.78cqw!important;line-height:1.56!important;margin:0!important}
 .dp-detail small,.dp-list small{font-size:1.56cqw;color:#804627}
 .dp-list{display:flex;align-items:center;gap:1.21cqw;border-bottom:.17cqw dashed #bc7941;min-height:7.48cqw;padding:.57cqw .65cqw}

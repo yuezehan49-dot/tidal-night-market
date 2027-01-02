@@ -4,7 +4,10 @@
 const B=TideSaveBook,P=Port,Z=TideArchives;
 const period={day:'白天',dusk:'黄昏',night:'夜晚'};
 const describe=p=>[p.relaxed?'舒缓':'标准',p.brief?'精简对白':'完整短剧',p.bigText?'大字':'常规字',
- p.steady?'减弱动态':'默认动态','摇杆'+(p.pad?'开':'关'),'实战光圈'+(p.rescue?'开':'关'),'街坊提醒'+(p.farewell?'开':'关'),'音效'+(p.sound?'开':'关')].join('　·　');
+ p.steady?'减弱动态':'默认动态','摇杆'+(p.pad?'开':'关'),'实战光圈'+(p.rescue?'开':'关'),'街坊提醒'+(p.farewell?'开':'关'),'音效'+(p.sound?p.mix?p.mix.effectsVolume+'%':'开':'关'),
+ ...(p.mix?['音乐'+(p.mix.music?p.mix.musicVolume+'%':'关'),'水声'+(p.mix.ocean?'开':'关')]:[]),
+ ...(typeof p.fullLaunch==='boolean'?[p.steady?'跳过出海仪式':p.fullLaunch?'每次完整出海':'首航完整出海']:[]),
+ ...(typeof p.compact==='boolean'?[p.compact?'简洁界面':'完整界面']:[])].join('　·　');
 function open(book,outgoing,{db,icon,action,actLine,row,hint,panel,confirmDialog,saveLabel,toast,back,load,apply,download,allowMain,refreshed}){
  const {pages,options}=book,ids=Object.keys(pages),label=id=>B.labels[id];
  const fileName='潮汐夜市-整簿-'+ids.length+'页.json';
@@ -28,7 +31,7 @@ function open(book,outgoing,{db,icon,action,actLine,row,hint,panel,confirmDialog
  function restore(ids){
   const fresh=ids.includes('auto');
   const text='即将填入 '+ids.length+' 个空位<br>'+ids.map(label).join('、')+'。<br>'+
-    (fresh?'自动记录也会移入标题页，可以继续旅程。':'当前自动进度保持原样。')+'设置需单独套用。';
+    (fresh?'自动记录也会移入标题页，可以继续旅程。':'当前自动进度保持原样。')+(book.previous?'旧版原记录和设置保持不变。':'设置需单独套用。');
   confirmDialog('确认恢复空位',text,'填入空位',()=>{
    const ok=db.restore(book,ids,allowMain());
    if(ok&&fresh)refreshed();show();
@@ -57,17 +60,17 @@ function open(book,outgoing,{db,icon,action,actLine,row,hint,panel,confirmDialog
    '<b>'+P.labels[chapter]+'　'+P.chapterNames[chapter]+'</b></div></div>'+
    '<div class="sb-grid">'+metrics.map(([k,amount])=>'<span>'+k+'<b>'+amount+'</b></span>').join('')+'</div>'+
    '<div class="sb-story">'+(bookmark?'<span class="sb-reading">'+bookmark+'</span>':'')+(v.route?P.routes[v.route]+'　·　已走过 '+v.endings.length+' / 3 条归宿':current==='trip'?'此页包含临时返航的鱼货和经验。':bookmark?'':'按左侧数字换页，进度保持原样。')+'</div>';
-  const info=outgoing?describe(options):
+  const info=outgoing?describe(options):book.previous?'仅复制可用进度，旧版记录与设置保持不变。':
    available.length?'可恢复 '+available.length+' 个空位。已有记录不会被批量替换。':'没有可填的空位。可单独复制一页，或载入选中页。';
   const read=()=>confirmDialog('载入'+label(current),saveLabel(v)+'<br>当前自动进度将放入换档备份，手动记录保持原样。','载入',()=>load(v,show),show);
   const buttons=outgoing?actLine(action('单独下载本页',()=>download(JSON.stringify(v),'潮汐夜市-'+label(current)+'-第'+v.day+'天.json'),'blue'),
    action('下载整簿',()=>download(B.encode(book),fileName))):
    actLine(action('复制到手动记录',slots,'blue'),action('载入选中页',read));
-  const footer=outgoing?'':action('套用设置',importPrefs,'blue',!options)+action('恢复空位 '+available.length,()=>restore(available),'gold',!available.length);
+  const footer=outgoing?'':(book.previous?'':action('套用设置',importPrefs,'blue',!options))+action('恢复空位 '+available.length,()=>restore(available),'gold',!available.length);
   const skipped=book.ignored.length?'<div class="sb-error">无法带入　'+book.ignored.join('、')+'</div>':'';
   const body='<div id="save-book"><nav>'+shelf+'</nav><div class="sb-right">'+detail+buttons+'</div></div>'+skipped+
    '<div class="sb-footer"><span>'+info+'</span>'+footer+action('返回',back,'teal')+'</div>';
-  panel((outgoing?'整簿备份':'导入预览')+'　·　'+ids.length+' 页','book',body,back,true)
+  panel((outgoing?'整簿备份':book.previous?'接回旧版 · 预览':'导入预览')+'　·　'+ids.length+' 页','book',body,back,true)
  }
  show()
 }

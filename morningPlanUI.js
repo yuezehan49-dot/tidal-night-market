@@ -2,7 +2,7 @@
 window.TideMorningPlanUI=(()=>{
 'use strict';
 const Q=TideMorningPlan,P=Port;
-function open(g,{back,action,panel,icon,overlay,go,rest,week,steady,refresh},state={tab:0,index:0,target:''}){
+function open(g,{back,business,action,panel,icon,overlay,go,rest,week,steady,refresh},state={tab:0,index:0,target:''}){
  const data=Q.preview(g),again=()=>refresh(state);
  const selected=data.early.find(o=>o.id===state.target);
  if(!selected)state.target='';
@@ -48,7 +48,10 @@ function open(g,{back,action,panel,icon,overlay,go,rest,week,steady,refresh},sta
  const tip=selected?'起床后 · '+selected.title+'。在「明早先做」可改选或取消。':stock?g.crew?(g.crewAuto?'再送是明早出发的鱼，返港、开火或睡前到家。':'手动派遣。明早不自动出发，已经出发的会照送。'):'没请伙计。现有鱼留到明早，按订单计算还缺几尾。':
   early?'选一件事，再点下方按钮。起床后先听消息，再去办。':
   data.leaving.length?'标红的故事过夜会错过，通关后可以回看。':'点卡片现在去办，或选「明早先做」安排起床后的事。';
- const footer='<div class="dawn-foot"><span>'+tip+'</span>'+action('返回',back,'blue')+
+ const outlook=business&&TideMarketCycle.active(g)?TideMarketCycle.forecast(g,g.day+1):null;
+ const plan=outlook?action('安排明晚',()=>business(again,1),'teal tc-open'):'';
+ const note=outlook&&!selected&&!early&&!stock?'明日 '+P.fish[outlook.fish]+' +3 · 预计 '+outlook.seats+' 桌':tip;
+ const footer='<div class="dawn-foot"><span>'+note+'</span>'+plan+action('返回',back,'blue')+
   action(selected?'睡醒'+selected.label:'睡到明早',()=>rest(selected?.id||'',again),'gold')+'</div>';
  panel('老屋 · 明早安排','moon','<div class="dawn-grid">'+scenery+'<section>'+nav+(stock?ledger():'<div class="dawn-list">'+cards+'</div>'+pager)+'</section></div>'+footer,back,true);
  overlay.querySelectorAll('.dawn-mode button:nth-child(-n+3)').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===tab)));

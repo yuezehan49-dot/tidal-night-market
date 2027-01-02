@@ -40,17 +40,43 @@ function intro(i){
  const art={2:'market',5:'wreck',7:'storm'}[i];
  return art?{art,label:review.list[i][1],name:review.list[i][2]}:null
 }
-const api={list,at,locate,names,intro};
+// 横版直达入口只在验收页生成临时进度，不加入原有章节编号。
+const previews=['west','east','quay','launch','sea','atlas','afterdark','post','reef'];
+const tuning=['rod','score','calendar','home','weather','critic','trouble','galley','shore','relay','drift','hunt'];
+function coast(hash){
+ if(typeof hash!=='string')return '';
+ if(hash.startsWith('#tune='))return tuning.includes(hash.slice(6))?hash.slice(6):'';
+ if(!hash.startsWith('#walk='))return '';
+ const id=hash.slice(6);return previews.includes(id)?id:''
+}
+function sample(hash,P=root.Port){
+ const id=coast(hash);if(!id)return null;
+ const jump=at('#play=H10',P);
+ if(['weather','critic','trouble'].includes(id)){
+  const C=node?require('../marketCycle'):root.TideMarketCycle,N=node?require('../nightEvents'):root.TideNight;
+  const g=jump.record;
+  C.begin(g);
+  // 按实际日历推进，选一个两种方案客流不同的夜晚。正式档没有任何强制事件入口。
+  for(let n=0;n<100;n++){
+   const base=C.forecast(g).base;
+   if(N.pending(g)?.id===id&&(id==='critic'?base<=4:base>=4))break;
+   P.sleep(g)
+  }
+  jump.record=P.readProgress(g);jump.open='walk-score'
+ }else jump.open='walk-'+id;
+ return jump
+}
+const api={list,at,locate,names,intro,coast:sample};
 if(node)module.exports=api;
 else{
- api.desk=()=>root.location.assign('index.html');
  review.entry=api;
  // 同一标签里打开另一个 #play 链接时浏览器只更新片段，不会重新启动脚本。
  const opened=root.location.hash;
  root.addEventListener('hashchange',()=>{
   const next=root.location.hash;
-  if(next!==opened&&(locate(next)||!next&&locate(opened)))root.location.reload()
+  if(next!==opened&&(locate(next)||coast(next)||!next&&(locate(opened)||coast(opened))))root.location.reload()
  });
+ if(root===root.top)api.desk=()=>root.location.assign('材料/潮汐夜市-试玩导航.html')
 }
 })(globalThis);
 

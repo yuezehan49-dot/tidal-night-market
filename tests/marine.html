@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮汐夜市 · 生物模型检查</title>
+<link rel="stylesheet" href="../art/font/index.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07162b;color:#fff2bf;font-family:"Fusion Pixel 12px Proportional SC","PingFang SC",sans-serif}
+main{width:min(1480px,100%);margin:auto;padding:12px}header,nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:.4em 0;font-weight:500}button{color:#b1f8ed;border:1px solid #388893;font-size:14px;background:#092d46;padding:5px 12px;cursor:pointer}
+section{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:12px}figure{position:relative;text-align:center;margin:0;padding-bottom:7px;background:linear-gradient(124deg,#13405b,#1a7993 54%,#143b62)}
+figure:nth-child(4n+1){background:linear-gradient(126deg,#163550,#0d5572 50%,#092c54)}
+figure:nth-child(4n+2){background:linear-gradient(126deg,#102b55,#234476 45%,#20284b)}
+canvas{width:100%;display:block;image-rendering:pixelated;aspect-ratio:96/56}figcaption{font-size:14px;text-shadow:1px 2px #103052;color:#e9ffff}small{position:absolute;left:7px;top:7px;color:#8debe4;font-size:12px}
+.focus{grid-template-columns:repeat(2,1fr)}.focus figure{padding-bottom:14px}.focus figcaption{font-size:20px}
+@media(max-width:760px){section{grid-template-columns:repeat(3,1fr)}.focus{grid-template-columns:1fr}}
+a{color:#87dfdf;font-size:14px;text-decoration:none}a:hover{text-decoration:underline}
+button,a{display:inline-flex;align-items:center;min-height:36px;touch-action:manipulation}
+button[aria-pressed=true]{background:#a0efe1;color:#092d46;border-color:#a0efe1}
+:focus-visible{outline:2px solid #ffe37d;outline-offset:2px}
+@media(max-width:760px){nav{gap:6px;justify-content:flex-start}button{padding:5px 8px}h1{font-size:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1>潮汐夜市　·　海洋生物</h1>
+ <a href="../材料/潮汐夜市-试玩导航.html">‹ 回试玩导航</a>
+ <nav><button id="list">全部种类</button><button id="main">常见四种</button><button id="flip">转身</button><button id="sil">剪影</button><button id="freeze">暂停</button><button id="next">下一帧</button></nav>
+</header>
+<section></section>
+</main>
+<script src="../fieldNotes.js"></script>
+<script src="../marine.js"></script>
+<script>
+const sheet=document.querySelector('section'),by=id=>document.getElementById(id);
+const names=TideFieldNotes.fish.map(v=>v.name).concat(['月光鱿','金灯鱼']);
+let shadow=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,frame=0,last=0,fish=[];
+function updateButtons(){
+ const main=sheet.classList.contains('focus');
+ by('list').setAttribute('aria-pressed',!main);by('main').setAttribute('aria-pressed',main);
+ by('sil').setAttribute('aria-pressed',shadow);
+ by('freeze').textContent=paused?'继续':'暂停'
+}
+function show(close){
+ const ids=close?TideMarine.common:names.map((_,j)=>j);
+ sheet.classList.toggle('focus',close);sheet.replaceChildren();
+ fish=ids.map(id=>{
+  const el=document.createElement('figure');
+  el.innerHTML='<small>'+(id>31?'近海':'F'+('0'+(id+1)).slice(-2))+'</small><canvas width="'+(close?68:96)+'" height="'+(close?38:56)+'"></canvas><figcaption>'+names[id]+'</figcaption>';
+  sheet.append(el);
+  return {id,c:el.querySelector('canvas').getContext('2d'),x:0,y:0,dir:1,phase:(id%3)/6}
+ });
+ updateButtons();render()
+}
+function render(){
+ for(const f of fish){
+  const c=f.c,x=c.canvas.width/2,y=c.canvas.height/2;
+  c.clearRect(0,0,x*2,y*2);
+  if(shadow)TideMarine.draw(c,f.id,x,y,f.dir,frame/12,1,true);
+  else TideMarine.swim(c,f,f.id,x,y,frame/12,false)
+ }
+}
+function loop(t){
+ if(!paused&&t-last>=80){last=t;frame++;render()}requestAnimationFrame(loop)
+}
+by('list').onclick=()=>show(false);by('main').onclick=()=>show(true);
+by('flip').onclick=()=>{
+ fish.forEach(f=>f.dir=-f.dir);
+ if(shadow)shadow=false;
+ updateButtons();render();
+ // 暂停时先给出正面姿态，再逐帧转向另一侧。
+ if(paused){frame+=2;render()}
+};
+by('sil').onclick=()=>{shadow=!shadow;updateButtons();render()};
+by('freeze').onclick=()=>{paused=!paused;updateButtons()};
+by('next').onclick=()=>{if(!paused)by('freeze').click();frame++;render()};
+show(false);requestAnimationFrame(loop)
+</script>
+</body>
+</html>

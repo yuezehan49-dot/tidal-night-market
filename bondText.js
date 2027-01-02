@@ -1,3 +1,4 @@
+/* 自动提取自角色个人支线，见 tools/compile_bonds.py。 */
 (function(root){
 "use strict";
 const data={

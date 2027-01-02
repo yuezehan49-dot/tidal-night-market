@@ -42,8 +42,8 @@ function detail(g,record,v,{icon,action,choose,dive,controls,stage}){
  const box=station(v,icon,known?star(g.best[i])+'　'+g.dishes[i]+' 份':'尚未学会');
  const money=known?'<div class="cb-price"><span>散客单灶　'+guest.name+'要'+(guest.fav==='light'?'清淡':'香辣')+'</span>'+
   '<b>'+v.low.earned+' 至 '+top.earned+' 枚</b></div>'+
-  '<div class="cb-receipt"><span>菜价 '+top.base+'</span><span>每多一星 +6</span><span>合口 +8</span><span>'+(top.herbs?'自动添葱 +5':'未备葱花')+(top.street?' · 加赏 +6':'')+'</span></div>':
-  '<div class="cb-price"><span>学会后开价</span><b>'+top.base+' 枚起</b></div>';
+  '<div class="cb-receipt"><span>菜价 '+v.low.base+'</span><span>'+(top.pricing.flat?'固定价':'每多一星 +6')+'</span><span>合口 +8</span><span>'+(top.herbs?'自动添葱 +5':'未备葱花')+(top.street?' · 加赏 +6':'')+'</span></div>':
+  '<div class="cb-price"><span>学会后开价</span><b>'+v.low.base+' 枚起</b></div>';
  const pick=free?'<div class="cb-pick">'+P.fish.map((n,k)=>action(icon('fish'+k)+'<span>'+n+' <small>× '+record.stock[k]+'</small></span>',()=>choose(k),'cb-fish '+(k===fish?'teal':'blue'))).join('')+'</div>':
   '<div class="cb-fixed">'+icon('fish'+fish)+'<b>'+P.fish[fish]+'</b><span>只能用这一种</span></div>';
  const count=dive?'家中 '+g.stock[fish]+'　鱼篓 '+(qty-g.stock[fish]):'家中 '+qty+' 尾';
@@ -51,7 +51,7 @@ function detail(g,record,v,{icon,action,choose,dive,controls,stage}){
  const pantry='<aside>'+money+'<div class="cb-need"><b>'+(free?'按 1 至 4 换鱼':'需要一尾')+'</b><span>'+count+'</span></div>'+
    pick+'<div class="cb-cost '+(v.held?'cb-held':'')+'"><b>'+P.fish[fish]+'　'+(qty?(v.held?'只剩预留 '+stock.held[fish]+' 尾':'可用 '+stock.extra[fish]+'　预留 '+stock.held[fish]):'暂无库存')+'</b>'+
    '<span>'+raw+'</span></div></aside>';
- const caption=stage||(!known?'未学会的菜可以先看做法来源。':v.held?'这尾鱼已有预订。正式开火前会再次确认，试做不动库存。':'试做不扣鱼、不收钱。正式掌勺接待散客，不代替预约和委托。');
+ const caption=stage||(known&&top.base>v.low.base?'美食家暗访 · 三星且合口味另加 '+(top.base-v.low.base)+' 枚，已计入最高预估。试做不收费。':!known?'未学会的菜可以先看做法来源。':v.held?'这尾鱼已有预订。正式开火前会再次确认，试做不动库存。':'试做不扣鱼、不收钱。正式掌勺接待散客，不代替预约和委托。');
  return '<div id="recipeDetail"><div class="cb-spread">'+box+pantry+'</div>'+
   '<div class="cb-footer">'+caption+'</div>'+controls+'</div>'
 }

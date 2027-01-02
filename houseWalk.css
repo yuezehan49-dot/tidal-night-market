@@ -1,0 +1,20 @@
+/* 方向键只在触控模式出现。家具标签保留直接操作，贴近时点亮。 */
+.loft.safe-home{touch-action:none}
+.safe-home .rw-instruction{position:absolute;left:50%;top:2.1cqw;transform:translateX(-50%);display:flex;gap:.9cqw;align-items:center;color:#c2efef;background:#10243df2;padding:.49cqw .74cqw;box-shadow:0 0 0 .17cqw #c49c63;font-size:1.65cqw}
+.safe-home .rw-use{color:#162a36;font-size:1.76cqw;min-height:3.4cqw;padding:.35cqw .85cqw;background:#ffd67e;box-shadow:inset 0 0 0 .19cqw #fff3c9,0 .24cqw #af652d}
+.safe-home .rw-use b{font-weight:400}
+.safe-home .rw-use:disabled{background:#9cdbd8;box-shadow:none}
+.safe-home .rw-use:disabled .keys-only{display:none}
+.safe-home .rw-dir{position:absolute;bottom:1.2cqw;height:6.9cqw;width:8.7cqw;touch-action:none;border:.2cqw solid #b6e7ed;background:#153d51ee;color:#ffde8d;font-size:3cqw;box-shadow:0 .32cqw 0 #10192d}
+.safe-home .rw-dir:active{background:#197665;color:white}
+.safe-home .rw-dir[data-room-move="-1"]{left:1.1cqw}
+.safe-home .rw-dir[data-room-move="1"]{right:1.1cqw}
+.safe-home .room-spot.rw-near button,.safe-home button.rw-near{outline:.26cqw solid #ffe28a;outline-offset:.33cqw}
+.safe-home .rw-mark{position:absolute;top:80.5%;pointer-events:none;transform:translate(-50%,-50%);width:2.89cqw;height:.63cqw;background:#fff0a3;box-shadow:0 .25cqw 0 #361f35}
+.safe-home .rw-mark:before{content:"";position:absolute;bottom:1.1cqw;left:.71cqw;width:1.5cqw;height:1.09cqw;background:#ffda73;clip-path:polygon(0 0,100% 0,50% 100%)}
+#game.touch-hints .safe-home .rw-instruction{top:1.6cqw}
+#game.touch-hints .safe-home .rw-use{font-size:1.98cqw;min-height:4.8cqw;min-width:13.8cqw}
+#game.touch-hints .safe-home footer.safe-dock{left:10.65cqw;right:10.65cqw;transform:none;bottom:1.2cqw;justify-content:space-between;gap:.46cqw;padding:.48cqw}
+#game.touch-hints .safe-home footer.safe-dock .action{font-size:1.56cqw;min-height:5.17cqw;min-width:0;flex:auto;padding:.53cqw .26cqw .79cqw}
+#game.touch-hints .safe-home .room-spot .action,#game.touch-hints .safe-home .room-coins .action{font-size:1.73cqw;min-height:4.35cqw}
+#game:not(.touch-hints) [data-room-move]{display:none!important}

@@ -82,7 +82,9 @@ function ctx(c){
  }
  function shadow(x,y,w){r(x-w/2,y-2,w,4,'#301d3970');r(x-w/2+4,y+1,w-8,2,'#36212f67')}
  function person(key,x,y,dir,t,act='idle',sz=1.15,portrait=false){
-  shadow(x,y,24*sz);Art.person(c,key,round(x),round(y),dir,t,act,sz,portrait)
+  shadow(x,y,24*sz);
+  if(key==='king'){Art.sea(c,key,round(x),round(y-21),dir,t,sz);return}
+  Art.person(c,key,round(x),round(y),dir,t,act,sz,portrait)
  }
  function planks(x,y,w,h){
   r(x-1,y-1,w+2,h+3,'#302037');
@@ -353,9 +355,9 @@ function ctx(c){
    if(k>.4)r((night||dusk?320:90)+sin(i*12)*((i%8)*7+10),124+(i*37)%70,4+k*9,1,night?'#d4dff390':'#fff9ce88')
   }
   // 远处渔船和排污船的信号。躲开主角及栈桥人物的交互带。
-  const ferry=g.traced&&!g.heart,fx=ferry?357:((t*5.1+190)%460)-30;
-  TideChart.boat(c,fx,152+sin(t*.7)*1.4,1,t,ferry?1.65:.83,ferry?'#963633':'#167c97');
-  if(ferry)light(fx-11,131,13+sin(t*5)*4,'#ff4524da');
+  const ferry=g.traced&&!g.heart,fx=ferry?420:((t*5.1+190)%460)-30;
+  TideChart.boat(c,fx,132+sin(t*.7)*1.4,1,t,ferry?1.25:.83,ferry?'#963633':'#167c97');
+  if(ferry)light(fx-11,116,13+sin(t*5)*4,'#ff4524da');
   // 原图左侧的木梯平移至场景的下海点。水面和桥脚只拼一次，保留栈桥下方的灯笼。
   piece(pic,544,217,96,143,0,204,96,156);
   piece(pic,0,217,544,143,96,204,544,156);
@@ -408,6 +410,7 @@ function ctx(c){
    c.globalAlpha=.83;Art.fish(c,i%2,fx,fy,1,t+i,.72);c.globalAlpha=1
   }
   if(g.route)TideEscortArt.harbor(c,g,t);
+  globalThis.TideLaunch?.moor(c,g,t);
   return true
  }
  function dock(g,t,walk,dir,marker,crowd=null,interest='',pier=null,water=null){
@@ -484,6 +487,7 @@ function ctx(c){
   r(476,266-bob,76,4,'#142a4288');
   r(470,248+bob,88,16,'#243b5c');r(474,244+bob,80,8,'#d96242');r(496,228+bob,28,16,'#fff1cc');r(502,232+bob,14,8,'#2a6282');
   if(g.traced&&!g.heart){light(512,132,26+sin(t*5)*6,'#ff4a3699');star(512,132,'#ff7a52',3)}
+  globalThis.TideLaunch?.moor(c,g,t);
   drawActorsAndHero(g,t,walk,dir,marker,crowd,interest,216)
  }
  /* 独立分屏场景：潮汐夜市（专用 02-潮汐夜市街景 背景 + 夜市专属摊位与人物） */

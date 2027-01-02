@@ -1,6 +1,8 @@
 // 港湾下的老街。实体用世界坐标，指针与公开的 x、y 用屏幕坐标。
 (() => {
   'use strict';
+  const Hunt=typeof module!=='undefined'?require('./fishHunt.js'):window.TideHunt;
+  const Run=typeof module!=='undefined'?require('./tideRun.js'):window.TideRun;
   const Coast=typeof module!=='undefined'?require('./coast.js'):window.TideCoast;
   const Pier=typeof module!=='undefined'?require('./pier.js'):window.TidePier;
   const Companion=typeof module!=='undefined'?require('./companion.js'):window.TideCompanion;
@@ -10,6 +12,7 @@
   const Shoals=typeof module!=='undefined'?require('./shoals.js'):window.TideShoals;
   const Throw=typeof module!=='undefined'?require('./castnet.js'):window.TideCastNet;
   const Wake=typeof module!=='undefined'?require('./heartWake.js'):window.TideHeartWake;
+  const Duel=typeof module!=='undefined'?require('./rodDuel'):window.TideDuel;
   const XP = Shoals.xp, WEAPONS = ['', '渔网', '鱼叉', '声波炮', '潮汐之心'];
   const rankOf = xp => xp >= 30 ? 3 : xp >= 10 ? 2 : 1;
   const { abs, sin, cos, hypot, round, max, min } = Math;
@@ -46,21 +49,40 @@
 
   // 远处的水母和小鱼群使用更慢的视差，轮廓与能捕捉的鱼区分开。
   function jelly(c, x, y, t) {
-    const beat = sin(t * 2);
-    glow(c, x, y, 33, '#82e4fc4a');
-    c.fillStyle = '#d8fffe8a';
-    for (let i = -2; i <= 2; ++i) {
-      for (let j = 0; j < 12 + 5 * cos(i * 3); ++j)
-        pixel(c, x + i * 3 + sin(t * 2 - j / 3 + i) * j * .22, y + j);
+    const phase=t*2.11,beat=sin(phase),rad=round(9-1.65*beat),h=round(7+1.32*beat);
+    y-=2*beat;
+    glow(c,x,y,34,'#8abfff43');
+    for(let i=-3;i<=3;i++){
+      const count=round(14+4*cos(i*3.2)+3*beat);
+      c.fillStyle=abs(i)%2?'#b3fffc7d':'#e2c5ffc4';
+      for(let j=0;j<count;j++){
+        const dx=i*rad*.24+sin(phase-j*.39+i)*j*.16;
+        pixel(c,x+dx,y+j,j<7&&abs(i)%2?2:1,1)
+      }
     }
-    for (let i = 0; i < 8; ++i) {
-      const w = round(Math.sqrt(1 - (1 - (i + 1) / 8) ** 2) * (9 - beat));
-      c.fillStyle = i === 7 || i === 0 ? '#ceffffaf' : '#a7c3ff7f';
-      pixel(c, x - w, y - 8 + i, 2 * w);
-      pixel(c, x - w, y - 7 + i, 1);
+    for(let j=0;j<=h;j++){
+      const r=round(sqrt01(1-(j/h)**2)*rad);
+      c.fillStyle=j===0?'#96e8ffaa':j>h*.64?'#d2dbffb0':'#8c8de376';
+      pixel(c,x-r,y-j,r*2+1);
+      c.fillStyle='#cbfdffc1';pixel(c,x-r,y-j,2,1);pixel(c,x+r,y-j);
+      if(j>1&&j<h-1){
+        c.fillStyle='#bdfcfb68';
+        for(const d of [-1,1])pixel(c,x+d*r*.64,y-j,1,1)
+      }
     }
-    c.fillStyle = '#fff2ffa8';
-    for (let i = 0; i < 4; ++i) pixel(c, x - 4 + 3 * i, y - 3 + beat, 2, 2);
+    c.fillStyle='#9ceaffb6';
+    for(let i=-2;i<3;i++)pixel(c,x+rad*.37*i-1,y,3,2);
+    c.fillStyle='#fff4ffd9';
+    for(let i=-1;i<2;i++)pixel(c,x-1+3*i,y-3+beat,2,2);
+    pixel(c,x-3,y-h+1,4)
+  }
+  const sqrt01=v=>Math.sqrt(max(0,v));
+  function minnow(c,x,y,d,t){
+    const a=sin(t*5.6+x*.024),k=round(1.55*a);
+    pixel(c,x-3,y-1,8,2);pixel(c,x-2,y-2,4);pixel(c,x-2,y,5);
+    pixel(c,x-4*d,y-1+k*.5,1,2);
+    pixel(c,x-5*d,y-2+k,1,4);pixel(c,x-6*d,y-3+k);pixel(c,x-6*d,y+1+k);
+    if(a>.3)pixel(c,x-d,y+1)
   }
 
   function kelp(c, x, y, size, t) {
@@ -148,8 +170,7 @@
       c.fillStyle = '#06294e66';
       for (let j = 0; j < 7; ++j) {
         const fx = x + j * 12 + 4 * sin(j + t), fy = y + sin(6 * i + j * 4) * 17 + 4 * cos(j + t);
-        pixel(c, fx, fy, 6, 2);
-        pixel(c, fx + (d > 0 ? -2 : 6), fy - 1, 2, 4);
+        minnow(c,fx,fy,d,t+j);
       }
     }
     for (let i = 0; i < 5; ++i) {
@@ -189,6 +210,10 @@
     const chest = { x: 240, y: 480 };
     const zone=s.zone=Coast.zones.includes(options.zone)?options.zone:'D';
     const habitat=Coast.make(zone,options),waste=habitat.waste;
+    const run=options.expedition&&!options.rescuePractice?Run.layout({zone,seed:options.seed,progress:options.expedition,
+      anchors:[...waste,...(options.landmarks||[])],relaxed:options.relaxed}):null;
+    if(run){s.run=run;s.hunting=options.expedition.sold>=2&&!options.trialRun}
+    const roll=run?Run.rng(run.seed^0x295e3ad):random;
     const wake=options.trialRun&&ultimate&&zone==='D'?Wake.create(s,waste,options.steady,habitat.state.taken.filter(i=>!Coast.driftBottle(zone,i)).length):null;
     s.pier=zone==='D'?Pier.ladder:null;
     s.post=zone==='D'&&options.post?{x:options.post.x,y:options.post.y}:null;
@@ -213,7 +238,8 @@
     let warn = 25, damage = 0, flash = 0, nextHint = 0;
 
     const distance = p => hypot(p.x - s.x, p.y - s.worldY);
-    const range = () => [0, reach, 151, 184, 264][s.weapon] + (upgraded && s.weapon > 1 ? 14 : 0) + (s.weapon===4?round(s.charge*100):0);
+    const radii=[0,reach,options.harpoon?169:151,184,264];
+    const range = () => radii[s.weapon] + (upgraded && s.weapon > 1 ? 14 : 0) + (Hunt.surround(s)?24:0) + (s.weapon===4?round(s.charge*100):s.weapon===2&&s.charging?round(s.charge*38):0);
     const visible = p => p.y - s.camera > 20 && p.y - s.camera < H - 22;
     const inRange = f => !f.caught && s.rank >= f.id && visible(f) && distance(f) <= range();
     function mark(id,picked=null){
@@ -232,6 +258,7 @@
       const within=(p,r)=>p&&hypot(p.x-x,p.y-y)<r;
       if(s.pier&&abs(x-s.pier.x)<26&&y<88||lamp&&!s.found&&within(lamp,25)||
         !s.chest&&within(chest,25)||tangled.some(m=>m.hp&&within(m,m.big?44:24)))return false;
+      if(run?.nodes.some(o=>!o.done&&within(o,19)))return false;
       const tip=Pier.hanging(s,x,y);
       const attached=tip<0?null:waste.find(p=>p.point===tip&&!p.done);
       if(attached)return mark(-1,attached);
@@ -262,7 +289,12 @@
       nextHint = time + 2.2;
       onMessage?.(text);
     }
-    function catchOne(id, points) {
+    function catchOne(id, points, f, perfect=false) {
+      Run?.record(run,f,perfect);
+      if(s.strike){
+        if(f.rare)s.strike.rare++;
+        if(perfect){s.strike.perfect++;sparkle(f,'#9cffe7',34)}
+      }
       ++count;
       ++s.bag[id];
       s.xp += points;
@@ -277,18 +309,22 @@
     }
     // 轻点和长按共用一次出招。瞄准、判定与潮波图形的半径来自同一处。
     function startCharge(){
-      if(ended||s.hand||s.winding||s.charging||s.weapon!==4||s.cooldown>0||s.mark||count>=s.capacity||s.chestNear||s.lampNear||s.rescue)return false;
+      if(ended||s.hand||s.winding||s.charging||s.cooldown>0||count>=s.capacity||s.chestNear||s.lampNear||s.rescue)return false;
+      if(s.hunting&&s.weapon===2){
+        if(!nearest||s.mark&&!s.markReady)return false;
+        s.sighting=nearest;s.linkAim=s.linkTime>0
+      }else if(s.weapon!==4||s.mark&&!s.mark.ref?.rare)return false;
       s.charging=true;s.charge=0;return true
     }
     function advanceCharge(dt){
       if(!s.charging||!Number.isFinite(dt)||dt<=0)return false;
-      const before=range();s.charge=clamp(s.charge+dt/.84,0,1);
+      const before=range();s.charge=clamp(s.charge+dt/(s.weapon===2?1.04:.84),0,1);
       if(s.charge>.999999)s.charge=1;
-      if(before!==range())syncAim();
+      if(before!==range()||s.sighting)syncAim();
       return s.charge===1
     }
     function cancelCharge(){
-      const reset=s.charge>0;s.charge=0;s.charging=false;s.winding=false;s.sonic=0;sonicLock=null;
+      const reset=s.charge>0||!!s.sighting;s.charge=0;s.charging=false;s.sighting=null;s.linkAim=false;s.winding=false;s.sonic=0;sonicLock=null;
       if(reset)syncAim()
     }
     function readyToAim(){
@@ -319,10 +355,11 @@
     }
     function takeNet(chosen){
       if(!chosen)return;
+      s.strike={rare:0,perfect:0,stun:0,evade:false};
       s.netHauls++;s.netFish+=chosen.length;
       const caught=[0,0,0,0];
       for(const f of chosen){
-        f.caught=true;caught[f.id]++;sparkle(f,'#ffef8b');catchOne(f.id,XP[f.id])
+        f.caught=true;caught[f.id]++;sparkle(f,'#ffef8b');catchOne(f.id,XP[f.id],f,Hunt.bonus(s,f,chosen.length,true,s.hand.wideCatch))
       }
       if(chosen.length)promote();
       else onMessage?.('空网 · 看准鱼游进圈再收');
@@ -342,14 +379,16 @@
       if(abs(h.x-s.x)>8)dir=h.x<s.x?-1:1;
       if(h.phase==='stowed')s.hand=null
     }
+    function equipWeapon(tool,notify=true) {
+      if(ended||s.hand||!Number.isInteger(tool)||tool<1||(tool>s.rank&&!(tool===4&&ultimate)))return false;
+      skipEntry();cancelCharge();if(s.weapon!==tool)s.linkTime=0;s.weapon=tool;
+      if(notify)onMessage?.(s.rank===1&&!ultimate?'累计 10 点经验解锁鱼叉':'已装备 · '+WEAPONS[tool]);
+      sense();return true
+    }
     function switchWeapon() {
       if(s.hand){filterNet();return s.weapon}
-      skipEntry();cancelCharge();
-      if (!ended) {
-        s.weapon = s.weapon < s.rank ? s.weapon + 1 : ultimate && s.weapon !== 4 ? 4 : 1;
-        onMessage?.(s.rank === 1 && !ultimate ? '累计 10 点经验解锁鱼叉' : '已装备 · ' + WEAPONS[s.weapon]);
-        sense();
-      }
+      // 震停的锁定目标仍在眼前时，优先接网。常态继续按原有武器顺序轮换。
+      equipWeapon(Hunt.toNet(s)?1:s.weapon<s.rank?s.weapon+1:ultimate&&s.weapon!==4?4:1);
       return s.weapon;
     }
     function sparkle(p, color, r = 24) {
@@ -376,10 +415,11 @@
       return true;
     }
 
-    fish.push(...Shoals.stock(zone,options.coast,options.firstNet,random,(id,x,y,first=false)=>({
-      id, x, y, homeX: x, homeY: y, first, phase: random(0, TAU),
-      dir: first || Math.random() < .5 ? -1 : 1, speed: random(12, 22) + id * 2
+    fish.push(...Shoals.stock(zone,options.coast,options.firstNet,roll,(id,x,y,first=false)=>({
+      id, x, y, homeX: x, homeY: y, first, phase: roll(0, TAU),
+      dir: first || roll(0,1) < .5 ? -1 : 1, speed: roll(12, 22) + id * 2
     })));
+    if(run)Run.populate(run,fish,options.coast,options.firstNet);
     // 第一网前只留这尾银鳞在出生点。挪动后随时可以网到外圈的鱼。
     function reserveStart(f){
       if(!options.firstNet||time>=5||f.first||fish[0].caught)return;
@@ -399,6 +439,9 @@
     }
     Pier.setPilots(fish,s.post);
     s.migration=Migration.create(s,fish,options);
+    if(run)Hunt.init(run,fish,s.hunting,s.rank);
+    const spread=Shoals.lanes(fish,57,worldH-36);
+    if(!options.firstNet)spread(1,fish[0],true);
     function endTrail(){
       if(!s.post)return;
       s.post=null;Pier.scatter(fish);sense()
@@ -409,7 +452,12 @@
     const catchLimit=()=>max(0,min(s.capacity-count,multi()?s.capacity:1));
     function inNet(){
       const targets=fish.filter(inRange);
-      return targets.sort((a,b)=>Number(s.mark?.ref===b)-Number(s.mark?.ref===a)||distance(a)-distance(b))
+      const ref=s.mark?.ref||s.sighting;
+      return targets.sort((a,b)=>Number(ref===b)-Number(ref===a)||distance(a)-distance(b))
+    }
+    function takeable(pool){
+      if(s.sighting&&pool[0]!==s.sighting)return [];
+      return Hunt.choose(s,pool,catchLimit())
     }
     function catchBlock(){
       if(ended||count>=s.capacity)return 'full';
@@ -433,7 +481,7 @@
     }
     // 回传给鱼篓的小计只含数字和标志，不泄露会移动的鱼，也不消费氧气。
     function inspectAim(){
-      const block=catchBlock(),pool=inNet(),targets=block?[]:pool.slice(0,catchLimit());
+      const block=catchBlock(),pool=inNet(),targets=block?[]:takeable(pool);
       const rows=XP.map((xp,id)=>{
         const ref=fishingPoint(id);
         return {id,held:s.bag[id],open:id<=s.rank,threshold:Shoals.threshold[id],xp,
@@ -446,11 +494,13 @@
     }
     // 上下木梯、蓄力松手和暂停可以落在两帧之间，也要立即刷新网圈。
     function syncAim(){
-      const pool=inNet(),limit=catchLimit();
+      const pool=inNet();
       nearest=pool[0]||null;
+      s.prey=s.hunting?(s.mark?.ref||s.sighting||nearest):null;
+      if(s.charging&&s.mark)s.markReady=inRange(s.mark.ref);
       s.near=nearest?.id??-1;
       selected.length=0;
-      if(!catchBlock())for(let i=0;i<pool.length&&i<limit;i++)selected.push(pool[i]);
+      if(!catchBlock())selected.push(...takeable(pool));
       s.inSight=selected.length;
       s.recovery=s.cooldown&&net?min(1,s.cooldown/net.duration):0
     }
@@ -514,16 +564,27 @@
       if(s.weapon===4){s.pulses++;if(s.charge===1)s.chargedPulses++}
       const weapon = s.weapon, gotLamp = s.lampNear, gotChest = s.chestNear;
       const recycled = recycle(weapon === 4 ? range() : reach + 16,weapon===4);
-      const take = enemy || gotLamp || gotChest ? [] : inNet().slice(0,catchLimit());
-      const hit = !!enemy || take.length > 0 || gotLamp || gotChest || recycled;
-      const target = enemy || take[0] || (gotChest ? chest : gotLamp ? lamp : null);
+      const pool=enemy||gotLamp||gotChest?[]:inNet();
+      const take=takeable(pool),focus=s.sighting||pool[0],grades=take.map(f=>Hunt.bonus(s,f,take.length));
+      const counter=s.hunting&&weapon===3&&Hunt.counter(focus);
+      const surround=Hunt.surround(s)&&take.length>=2;
+      const link=s.hunting&&weapon===2&&!!grades[0];
+      const stun=Hunt.reaction(s,fish,take,focus);
+      const strike=s.strike={rare:0,perfect:0,stun,evade:!!focus&&!take.length&&!stun};
+      if(counter)strike.counter=true;
+      if(surround)strike.surround=true;
+      if(link)strike.link=true;
+      const hit = !!enemy || take.length > 0 || gotLamp || gotChest || recycled || !!stun;
+      const target = enemy || take[0] || (gotChest ? chest : gotLamp ? lamp : focus);
       const tail=!enemy?null:enemy.big?Rescue.bucklePoint(enemy):
         {x:enemy.x-36*enemy.dir,y:enemy.y+(enemy.broken-1)*18};
       if (target) dir = target.x < s.x ? -1 : 1;
-      const duration = weapon === 1 ? (hit ? .51 : .34) : weapon === 2 ? .39 : weapon === 3 ? .28 : .56;
+      const duration = weapon === 1 ? (hit ? .51 : .34) : weapon === 2 ? (grades[0]?.24:.39) : weapon === 3 ? (stun?.52:.28) : .56;
       net = { start: time, x: s.x, y: s.worldY, duration, hit, take, gotLamp, weapon,
         tx: tail?.x ?? target?.x ?? s.x + dir * range(), ty: tail?.y ?? target?.y ?? s.worldY, dir, radius: range() };
-      s.cooldown = net.duration;cancelCharge();
+      s.cooldown = net.duration;
+      if(s.hunting)s.linkTime=link?2:0;
+      cancelCharge();
       if (hit) goal = null;
       if (gotLamp) {
         s.found = true;
@@ -556,13 +617,15 @@
           nextHint = time + 2.6;
         }
       }
-      for (const f of take) {
+      for (const [i,f] of take.entries()) {
         f.caught = true;
-        if (weapon === 4) sparkle(f, '#fcf8c8');
-        catchOne(f.id, XP[f.id]);
+        if (weapon === 4||f.rare) sparkle(f, '#fcf8c8');
+        catchOne(f.id, XP[f.id],f,grades[i]);
       }
       promote();
-      if (!hit && time - lastMiss > 2.4) {
+      if(strike.evade)onMessage?.(focus.rare?'异色鱼闪开了 · 等绿环，或用声波震停':'鱼群散开了 · 等它们重新靠拢');
+      else if(!take.length&&stun)onMessage?.((counter?'反制 · ':'')+'震停 '+stun+' 尾 · 可换网合围');
+      else if (!hit && time - lastMiss > 2.4) {
         const locked = tangled.find(m => m.hp && distance(m) < 190 && s.weapon < m.need);
         onMessage?.(locked ? '解救' + locked.name + '需要' + WEAPONS[locked.need] : '游近一点，鱼身亮起时再出招');
         lastMiss = time;
@@ -592,7 +655,8 @@
         for (const p of waste) if (!p.done && hypot(p.x - x, p.y - y) < 16) lock = p;
         for (const m of tangled) if (m.hp && hypot(m.x - x, m.y - y) < (m.big ? 44 : 22)) lock = m;
         if(s.pier&&abs(x-s.pier.x)<26&&y<88)lock=s.pier;
-        goal = lock || { x, y };
+        if(run)for(const n of run.nodes)if(!n.done&&hypot(n.x-x,n.y-y)<21)lock=n;
+        goal = lock || {x:run?Run.project(run,x,y):x,y};
       }
       if (input.dx || input.dy || input.stop || goal?.done || goal?.caught) goal = null;
     }
@@ -610,13 +674,15 @@
           dy /= max(16, distance);
         }
       }
-      const speed = (options.stamp&&(dy<0||zone==='B')?141:130) / max(1, hypot(dx, dy));
+      const speed = run?Run.speed(run,s.x,s.worldY,dx,dy,options.stamp):
+        (options.stamp&&(dy<0||zone==='B')?141:130)/max(1,hypot(dx,dy));
       const gain = 1 - Math.exp(-dt * (dx || dy ? 11 : 16));
       vx += (speed * dx - vx) * gain;
       vy += (speed * dy - vy) * gain;
       if (abs(vx) > 10) dir = vx < 0 ? -1 : 1;
       s.x = clamp(s.x + vx * dt, 28, W - 28);
       s.worldY = clamp(s.worldY + vy * dt, 62, worldH - 64);
+      if(run)s.x=Run.project(run,s.x,s.worldY);
       const focus=(input.padCamera??options.padCamera)?Rescue.frame(s,tangled,input.course):s.worldY-177;
       const desired = clamp(focus, 0, worldH - H);
       camera += (desired - camera) * (1 - Math.exp(-dt * 7));
@@ -626,20 +692,42 @@
     }
     function moveFish(dt) {
       Migration.move(s.migration,time);
+      const diver=run?{x:s.x,y:s.worldY,vx,vy}:null;
       for (const f of fish) {
         if (f.caught||s.migration&&f.migrant!=null) continue;
         if(f.lampIndex!=null&&s.post){Pier.pilot(f,f.lampIndex,options.steady?0:time,s.post);continue}
+        if(run&&(!options.firstNet||time>5)&&Hunt.swim(f,diver,run,time,dt,s.hand||s.guard||s.entering)){
+          continue
+        }
         const phase = time + f.phase;
-        const close = hypot(s.x - f.x, s.worldY - f.y) < 36;
+        const dist=hypot(s.x-f.x,s.worldY-f.y),close=dist<36;
+        const respond=!s.hand&&!s.guard&&!s.entering&&time>1&&!options.relaxed&&!run?.calm&&
+          !(options.firstNet&&time<5)&&!f.first&&dist<104;
+        const beat=time*(.61+f.id*.054)+f.phase;
+        const alert=respond?min(1,(104-dist)/42):0;
+        const speed=1+(respond?(Duel.motion(f.id,beat)-1)*alert:0);
+        f.surge=respond&&speed>1.32;
         if (f.first && time < 5) {
           f.x = f.homeX + 4 * sin(phase);
         } else {
           if (f.x < 32 || f.x < f.homeX - 128) f.dir = 1;
           else if (f.x > W - 32 || f.x > f.homeX + 128) f.dir = -1;
-          f.x += f.dir * f.speed * (1 + .32 * cos(1.7 * phase) + (close ? .45 : 0)) * dt;
+          f.x += f.dir * f.speed * speed * (1 + .32 * cos(1.7 * phase) + (close ? .45 : 0)) * dt;
         }
-        f.y = f.homeY + 9 * sin(phase * 1.23) + 5 * cos(phase * .71);reserveStart(f);
+        const sink=f.id===1?10*(1-cos(TAU*beat)):f.id===2?9*sin(TAU*2*beat):0;
+        f.dodge=(f.dodge||0)+(alert*sink-(f.dodge||0))*min(1,dt*12);
+        // 手抛网、潮流和避让改变了鱼的位置。回到泳道有速度上限，蓄力的下一帧不能瞬移出圈。
+        const waterY=f.homeY+9*sin(phase*1.23)+5*cos(phase*.71)+f.dodge;
+        const from=f.swimY==null||abs(f.swimY-f.y)>18?f.y:f.swimY;
+        f.swimY=from+clamp(waterY-from,-88*dt,88*dt);
+        f.y=f.swimY;
       }
+      spread(dt,time<5?fish[0]:null);
+      if(run)for(const f of fish)if(!f.caught&&f.lampIndex==null&&f.migrant==null){
+        const x=Run.project(run,f.x,f.y,23);
+        if(x!==f.x){f.dir=x>f.x?1:-1;f.x=x}
+      }
+      if(options.firstNet&&time<5&&!fish[0]?.caught)fish.forEach(reserveStart);
     }
     const encounter={
       relaxed:options.relaxed,
@@ -699,9 +787,26 @@
           if (b.life <= 0) bubbles.splice(i, 1);
         }
         s.cooldown = max(0, s.cooldown - step);
+        if(s.linkTime>0)s.linkTime=max(0,s.linkTime-step);
         if (s.cooldown < .000001) { net = null; s.cooldown = 0; }
-        s.oxygen = max(0, 100 * (1 - time / airTime) - damage);
-        if (time >= airTime - .000001) s.oxygen = 0;
+        if(run){
+          const previous=run.band;
+          Run.advance(run,{x:s.x,y:s.worldY},step,(o,label)=>{
+            sparkle(o,o.kind==='sample'?'#ffe17a':'#92ffec',36);
+            onMessage?.(label);options.onGather?.(o);nextHint=time+1.5
+          });
+          if(run.band>previous&&run.best<Run.layers[run.band].from&&run.band>(run.noted||0)){
+            run.noted=run.band;
+            onMessage?.(Run.layers[run.band].name+' · 返港记下航线，下趟可沿索直达')
+          }
+          run.damage=damage;
+          const used=100*run.spent/airTime+damage;
+          run.air=min(run.air,used);
+          s.oxygen=clamp(100-used+run.air,0,100)
+        }else{
+          s.oxygen = max(0, 100 * (1 - time / airTime) - damage);
+          if (time >= airTime - .000001) s.oxygen = 0
+        }
         if (count >= s.capacity) {
           if (!net&&!s.hand&&!wake?.pending(time)) leave('full');
         } else if (!s.oxygen) leave('oxygen');
@@ -751,7 +856,7 @@
           const u=(j*73+t*33)%800-55,v=100+Math.floor(j/7)*247+sin(j*2.1)*21+6*sin(1.1*t+j);
           if(v-s.camera<0||v-s.camera>H)continue;
           // 远处的幼鱼群使用剪影，和近处可捕的鱼身区分。
-          c.fillStyle=zone==='C'?'#ffe886':'#adfff0';pixel(c,u,v,7,2);pixel(c,u-2,v-1,2,4);pixel(c,u+1,v-1,4,1)
+          c.fillStyle=zone==='C'?'#ffe886':'#adfff0';minnow(c,u,v,1,t+j)
         }
       }
       c.restore()
@@ -870,8 +975,22 @@
       c.fillStyle='#142744';pixel(c,px-2,py-2,72,10);
       c.fillStyle='#faf6b0';pixel(c,px-1,py-1,70,8);
       c.fillStyle='#145771';pixel(c,px,py,68,6);
-      c.fillStyle=k>.78?'#ffbc45':'#40f1e3';pixel(c,px,py,round(68*k),6);
-      c.fillStyle='#fff6c2';pixel(c,px,py,round(68*k),2);
+      if(s.weapon===2&&!s.winding){
+        const {lo,hi}=Hunt.green(s);
+        c.fillStyle='#7ff5b0';pixel(c,px+round(68*lo),py,round(68*hi)-round(68*lo),6);
+        c.fillStyle='#172944';pixel(c,px+round(k*68)-2,py-2,5,10);
+        c.fillStyle='#ffea81';pixel(c,px+round(k*68)-1,py-2,3,10);
+        const f=s.sighting;
+        if(f){
+          for(let i=0;i<15;i++){
+            const u=i/15;
+            c.fillStyle=Hunt.charged(s)?'#87ffd7':'#feefbe';pixel(c,x+(f.x-x)*u,y+(f.y-y)*u,2,2)
+          }
+        }
+      }else{
+        c.fillStyle=k>.78?'#ffbc45':'#40f1e3';pixel(c,px,py,round(68*k),6);
+        c.fillStyle='#fff6c2';pixel(c,px,py,round(68*k),2)
+      }
       c.restore()
     }
     function drawShot(c, p) {
@@ -881,7 +1000,13 @@
       c.globalAlpha = min(1, 1.6 - p * 1.6);
       if (!options.steady) {
         if (net.weapon === 4) window.TidePaint?.frame(c,'tidal',net.x,net.y,p,Math.min(530,2*net.radius),wake?.pending(time) ? .34 : .68);
-        if (net.weapon === 3) window.TidePaint?.frame(c,'sonic',net.tx,net.ty,p,108,.66);
+        if (net.weapon === 3) {
+          window.TidePaint?.frame(c,'sonic',net.tx,net.ty,p,108,.66);
+          if(s.strike?.stun){
+            c.fillStyle='#90fff8';
+            for(let j=0;j<72;j++){const a=j*TAU/72,r=93*min(1,p*1.75);pixel(c,net.tx+r*cos(a),net.ty+r*sin(a),3,2)}
+          }
+        }
         if (net.weapon === 2 && net.hit) window.TidePaint?.frame(c,'hit',net.tx,net.ty,p,53,.74)
       }
       if (net.weapon === 4) {
@@ -944,7 +1069,7 @@
       c.save(); c.globalAlpha = min(1, 2 - p * 2);
       for (const f of net.take) {
         const fx = f.x + (s.x - f.x) * pull, fy = f.y + (s.worldY - f.y) * pull;
-        window.Art.fish(c, f.id, round(fx), round(fy), f.dir, time * 2);
+        window.Art.fish(c, f.id, round(fx), round(fy), f.dir, time * 2,1.4);
       }
       if (net.gotLamp) window.Art.icon(c, 'lamp', round(lamp.x + (s.x - lamp.x) * pull),
         round(lamp.y + (s.worldY - lamp.y) * pull), 2);
@@ -973,6 +1098,7 @@
       const cam=entry?.cam??s.camera;
       water(c,t,cam,bg,zone,Coast.clarity(s,ultimate),dust,options.mirror);
       c.translate(0, -cam);
+      if(run)window.TideRunArt.paint(c,run,options.steady?0:t,cam);
       Pier.paint(c,s,options.steady?0:t,cam);
       Pier.shine(c,s,options.steady?0:t);
       habitatLife(c,options.steady?1.5:t);
@@ -992,9 +1118,17 @@
         }
       }
       if(!blocked)drawReach(c);
-      for (const f of fish) {
+      const front=s.mark?.ref&&s.mark.id>=0?s.mark.ref:!blocked&&nearest;
+      // 后画被选中的一尾，避免被游过的鱼尾遮住。
+      for (let i=0;i<=fish.length;i++) {
+        const f=i===fish.length?front:fish[i];
+        if(!f||i!==fish.length&&f===front)continue;
         if (f.caught || f.y < s.camera - 24 || f.y > s.camera + H + 24) continue;
         const x = round(f.x), y = round(f.y);
+        if(f.surge&&!options.steady){
+          c.fillStyle='#b7fcffd0';
+          for(let j=-1;j<=1;j++)pixel(c,x-f.dir*(23+abs(j)*5)-4,y+j*4,8-abs(j)*4,1)
+        }
         const inReach = !blocked && selected.includes(f);
         if (s.mark?.ref===f){
           marker(c,x,y-28,'#ffdd71');glow(c,x,y,43,'#ffd85894')
@@ -1008,16 +1142,20 @@
           c.fillStyle='#ffffd8';glint(c,x-15,y-3,2)
         }
         if (inReach || f.id === 3) glow(c, x, y, 27, inReach ? '#b9ffbfb0' : '#ffcd5d80');
-        window.Art.fish(c, f.id, x, y, f.dir, t + f.phase);
+        const school=window.TideMarine;
+        if(school)school.swim(c,f,school.common[f.id],x,y,t,options.steady);
+        else window.Art.fish(c,f.id,x,y,f.dir,t+f.phase);
+        if(f.ai)Hunt.rings(c,f,x,y,t,options.steady,s.prey===f);
         if (inReach) {
           c.fillStyle = '#fffaa1';
-          glint(c, x + f.dir * 15, y - 7, round(1.5 + sin(t * 5 + f.phase)));
+          glint(c, x + f.dir * (f.id===3?22:18), y - 9, round(1.5 + sin(t * 5 + f.phase)));
           if (f === nearest) {
             c.fillStyle = '#eeffff';
-            const offset = round(19 + 1.5 * sin(6 * t));
+            const offset=round((f.id<2?21:24)+(options.steady?0:1.3*sin(6*t)));
+            const radius=[12,15,16,18][f.id];
             for (const i of [-1, 1]) for (const j of [-1, 1]) {
-              pixel(c, x + i * offset, y + j * 11, -4 * i);
-              pixel(c, x + i * offset, y + j * 11, -i, -4 * j);
+              pixel(c, x + i * offset, y + j * radius, -4 * i);
+              pixel(c, x + i * offset, y + j * radius, -i, -4 * j);
             }
           }
         }
@@ -1066,10 +1204,20 @@
       }
       c.restore();
     }
+    function descend(i){
+      if(!run||ended||run.usedLine||s.oxygen<=200/airTime||s.depth>8||s.hand||s.charging||s.winding||s.guard||s.cooldown||
+         ![1,2].includes(i)||run.best<Run.layers[i].from)return false;
+      const depth=Run.layers[i].from;
+      skipEntry();run.usedLine=true;run.band=i;run.spent+=2;
+      s.x=320;s.worldY=60+21*depth;s.depth=depth;s.maxDepth=max(s.maxDepth,depth);
+      s.camera=camera=clamp(s.worldY-177,0,worldH-H);s.y=s.worldY-camera;
+      s.mark=null;vx=vy=0;goal=lastTarget=null;
+      s.oxygen=max(0,s.oxygen-200/airTime);sense();return true
+    }
     function survey() {
       return {fish:fish.filter(f=>!f.caught),waste:waste.filter(p=>!p.done)};
     }
     const invite=()=>ended?'':Companion.switchMode(s,waste);
-    return { update, draw, cast, inspectAim, fishingPoint, invite, beginNet,abortNet,pointNet,filterNet,readyToAim,skipEntry, endTrail, startCharge, advanceCharge, cancelCharge, switchWeapon, survey, get elapsed(){return time}, mark, markAt, unmark, state: s };
+    return { update, draw, descend, cast, inspectAim, fishingPoint, invite, beginNet,abortNet,pointNet,filterNet,readyToAim,skipEntry, endTrail, startCharge, advanceCharge, cancelCharge, switchWeapon, equipWeapon, survey, get motion(){return {vx,vy,stamp:!!options.stamp}}, get elapsed(){return time}, mark, markAt, unmark, state: s };
   };
 })();

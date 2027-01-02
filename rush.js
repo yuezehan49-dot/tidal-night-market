@@ -1,10 +1,13 @@
 /* 双灶晚市。开火前就分配鱼货，出菜才扣料和收款，停在灶上的订单随时可撤。 */
 ((host)=>{
 'use strict';
+const Chef=typeof module!=='undefined'?require('./sousChef.js'):host.TideChef;
+const cycle=typeof module!=='undefined'?require('./marketCycle'):host.TideMarketCycle;
 const ledger=typeof module!=='undefined'?require('./ledger.js'):host.TideLedger;
 const visitors=typeof module!=='undefined'?require('./visitors'):host.TideVisitors;
 const revival=typeof module!=='undefined'?require('./revival'):host.TideRevival;
 const regulars=typeof module!=='undefined'?require('./regulars.js'):host.TideRegulars;
+const wait=typeof module!=='undefined'?require('./patience'):host.TidePatience;
 const fresh=()=>({served:0,completed:0,gold:0,pairs:0,chain:0,tips:0,bonus:0});
 function read(v,g,P){
  const book=fresh(),fail=()=>{throw TypeError('双灶晚市记录无效')};
@@ -16,6 +19,10 @@ function read(v,g,P){
  }
  const {served,completed,gold,pairs,chain,tips}=book;
  if(book.bonus>tips*(g.street?.tally?.[2]?.[0]?4:3)||served>g.served||completed*2>served||gold>served||pairs*2>gold||chain>Math.min(6,gold)||tips>gold*16||served&&!g.shop)fail();
+ if(Object.hasOwn(v,'incidents')){
+  if(!Number.isInteger(v.incidents)||v.incidents<1||v.incidents>wait.cap||v.incidents>=g.served)fail();
+  book.incidents=v.incidents
+ }
  if(Object.hasOwn(v,'menu')){
   if(!Array.isArray(v.menu)||v.menu.length<2||v.menu.length>6||!completed||v.menu.length>served||
    !Array.from(v.menu).every(i=>Number.isInteger(i)&&i>=0&&i<6))fail();
@@ -60,7 +67,7 @@ function schedule(g,P,seats=g.rush.queue||[]){
  for(const [i,q] of seats.entries()){
   if(!q||!allowed(g,P,q.dish,q.fish))return null;
   const {dish,fish}=q;
-  used[fish]++;price+=P.menuPrice(g,dish);sale+=P.price[fish];
+  used[fish]++;price+=P.menuPrice(g,dish,orders.filter(o=>o.dish===dish).length,i);sale+=P.price[fish];
   let guest=q.guest;
   if(guest===undefined){
    guest=guestAt(g,i);
@@ -87,7 +94,7 @@ function compose(g,P,dishes,pool=g.stock){
  for(const [i,id] of dishes.entries()){
   if(!Number.isInteger(id)||id<0||id>=6||!recipes[id]||id===5&&!g.soup)return null;
   if(id>=1&&id<=3){used[i]=id;if(left[id])left[id]--;else missing[id]++}
-  price+=P.menuPrice(g,id)
+  price+=P.menuPrice(g,id,dishes.slice(0,i).filter(d=>d===id).length,i)
  }
  let other=0;
  for(const i of dishes.keys()){
@@ -99,13 +106,15 @@ function compose(g,P,dishes,pool=g.stock){
  const ready=!other&&!P.total(missing);
  return {ready,left,price,other,missing,orders:ready?dishes.map((id,j)=>order(g,j,id,used[j])):[]}
 }
-function plan(g,P,count=4,pool=g.stock){
+function plan(g,P,count=wait.seats(g),pool=g.stock){
  if(!stocked(g,pool)||![2,3,4,5,6].includes(count))return [];
- const n=Math.min(P.total(pool),count);
+ const n=Math.min(P.total(pool),count,cycle.active(g)?wait.seats(g):6);
  if(n<2)return [];
  const seed=g.day*7+g.served+g.rush.completed*3;
  const menu=P.recipes(g),stock=pool.slice(),orders=[];
  for(let j=0;j<n;j++){
+  const special=cycle.pick(g,stock,j);
+  if(special){stock[special.fish]--;orders.push(order(g,j,special.dish,special.fish));continue}
   // 兼顾普通鱼和限定鱼种，未做过的怪味汤仍在普通摊位触发原剧情。
   const fish=stock.findIndex(x=>x>0);
   const specific=[0,1,2,3].filter(id=>id&&stock[id]&&menu[id]);
@@ -154,6 +163,11 @@ const quality=h=>h>=greenAt&&h<=greenEnd?3:h>=.34&&h<.92?2:1;
 function signals(state,k){
  const p=state.stoves[k];if(!p)return null;
  const h=p.heat,clock=state.pace;
+ if(p.assist){
+  const untilDone=Math.max(0,(p.opened+p.assist.seconds-state.time)*clock);
+  const last=state.receipts.at(-1),pair=last?.good&&!last.paired&&last.pot!==k&&p.assist.quality===3?(pairTime+last.at-state.time)*clock:0;
+  return {stage:'working',matched:true,untilDone,pair:pair>0&&pair>=untilDone?pair:0}
+ }
  const stage=p.stage==='cold'?'cold':h<greenAt?'warm':h<=greenEnd?'ready':'late';
  const untilGreen=Math.max(0,(greenAt-h)*p.order.seconds*clock);
  const untilLate=Math.max(0,(greenEnd-h)*p.order.seconds*clock);
@@ -161,13 +175,13 @@ function signals(state,k){
  const pair=prev?.good&&!prev.paired&&prev.pot!==k&&stage!=='late'?Math.max(0,(pairTime+prev.at-state.time)*clock):0;
  return {stage,matched:p.order.fav===p.taste,untilGreen,untilLate,pair:pair>=untilGreen?pair:0}
 }
-function create(g,P,{count=4,relaxed=false,pool=g.stock,dishes=null,seats=null,scheduled=false,tour=null}={}){
+function create(g,P,{count=wait.seats(g),pressure=true,relaxed=false,pool=g.stock,dishes=null,seats=null,scheduled=false,tour=null}={}){
  const custom=dishes!==null,regular=seats!==null;
  if(tour!==null){
   if(regular||custom||scheduled||pool!==g.stock)return null;
   const items=visitors.tickets(g,P,tour);if(!items?.length)return null;
   const orders=items.map((t,i)=>({...order(g,i,t.dish,t.fish),...t}));
-  return service(g,P,orders,{custom:false,regular:false,scheduled:false,relaxed,tour:true})
+  return service(g,P,orders,{custom:false,regular:false,scheduled:false,relaxed,pressure,tour:true})
  }
  if(regular&&(custom||pool!==g.stock||!Array.isArray(seats)))return null;
  if(scheduled&&(regular||custom||pool!==g.stock))return null;
@@ -175,7 +189,7 @@ function create(g,P,{count=4,relaxed=false,pool=g.stock,dishes=null,seats=null,s
  if(scheduled&&!scheduledMenu?.ready)return null;
  const orders=scheduled?scheduledMenu.orders:regular?reservations(g,P,seats)?.orders:custom?compose(g,P,dishes,pool)?.orders:plan(g,P,count,pool);
  if(!orders||orders.length<(scheduled?1:2))return null;
- return service(g,P,orders,{custom,regular,scheduled,relaxed})
+ return service(g,P,orders,{custom,regular,scheduled,relaxed,pressure})
 }
 // 练习只接收订单副本。在单独的灶台备齐原料，沿用实战的火候、连桌与换单规则。
 function practice(P,tickets,relaxed=false){
@@ -189,11 +203,12 @@ function practice(P,tickets,relaxed=false){
  }
  return service(temp,P,orders,{custom:false,regular:false,scheduled:false,trial:true,relaxed})
 }
+const burnt=(s,p)=>!!s.limit&&!p?.assist&&p?.stage==='hot'&&s.time-p.opened>=p.order.seconds+1;
 function setTime(state,time){
  state.time=time;
  for(const stove of state.stoves){
   if(!stove||stove.stage!=='hot')continue;
-  stove.heat=heatAt(time-stove.opened,stove.order.seconds)
+  stove.heat=heatAt(time-stove.opened,stove.assist?.seconds||stove.order.seconds)
  }
 }
 // 已核对过的桌次只恢复左、右锅。结过账的客人已经离开备货单，不能再按数组下标找余单。
@@ -202,12 +217,19 @@ function resume(g,P,state){
  state.paused=!state.ended;
  return service(g,P,state.orders,state,state)
 }
-function service(g,P,orders,{custom,regular,scheduled,trial=false,relaxed,tour=false},saved=null){
+function service(g,P,orders,{custom,regular,scheduled,trial=false,relaxed,tour=false,pressure=false},saved=null){
  const slots=scheduled?orders.map(o=>g.rush.queue?.find(q=>q.guest===o.guest)):null;
- const state=saved||{orders,custom,regular,scheduled,trial,tour,loyal:0,pace:relaxed?1.5:1,stoves:[],receipts:[],next:0,time:0,paused:false,closed:false,ended:false,chain:0,best:0,earned:0,tips:0,pairs:0};
+ const state=saved||{pressure,limit:pressure&&!relaxed?wait.limit(g):0,free:!wait.remaining(g),crowd:wait.crowd(g),orders,custom,regular,scheduled,trial,tour,loyal:0,pace:relaxed?1.5:1,stoves:[],receipts:[],next:0,time:0,paused:false,closed:false,ended:false,chain:0,best:0,earned:0,tips:0,pairs:0};
+ // 本轮连做只记在两口灶各自的内存里。重开时仅恢复已确认开火的客单，后续派工重新选择。
+ const repeat=[null,null];
+ const repeating=k=>repeat[k]||null;
+ function stopRepeat(k){
+  if(!active()||!repeat[k])return false;
+  repeat[k]=null;return true
+ }
  const prep=k=>{
   const i=state.next++;
-  state.stoves[k]=orders[i]?{order:orders[i],taste:'light',stage:'cold',heat:0,opened:0}:null
+  state.stoves[k]=orders[i]?{order:orders[i],since:state.time,taste:'light',stage:'cold',heat:0,opened:0}:null
  };
  if(!saved){prep(0);prep(1)}
  const active=()=>!state.ended&&!state.closed&&!state.paused;
@@ -215,13 +237,47 @@ function service(g,P,orders,{custom,regular,scheduled,trial=false,relaxed,tour=f
   if(state.ended||state.closed)return false;
   state.paused=!!value;return true
  }
+ // 按上桌时间推进，包括本帧内连做接下的下一份。左右灶同刻完成时仍由左灶先接新桌。
  function update(dt){
   if(!active()||!Number.isFinite(dt)||dt<=0)return;
-  setTime(state,state.time+dt/state.pace)
+  const end=state.time+dt/state.pace;
+  let paid;
+  for(let n=0;n<orders.length;n++){
+   let next=-1,when=Infinity;
+   for(let k=0;k<2;k++){
+    const p=state.stoves[k];
+    if(p?.assist&&p.opened+p.assist.seconds<when){next=k;when=p.opened+p.assist.seconds}
+   }
+   if(next<0||when>end+1e-10)break;
+   setTime(state,when);
+   const bill=use(next);
+   if(!bill)break;
+   (paid??=[]).push(bill)
+  }
+  if(!state.ended)setTime(state,Math.max(state.time,end));
+  return paid
+ }
+ function offer(k){
+  const stove=state.stoves[k];
+  if(trial||!stove||stove.stage!=='cold'||!Chef.qualified(g,stove.order.dish))return null;
+  const job=Chef.quote(g,stove.order.dish,'hire');
+  return {job,short:Math.max(0,job.fee-g.coins),occupied:state.stoves.some(p=>p?.assist?.mode==='hire')}
+ }
+ function delegate(k,mode,again=false){
+  if(!active()||![0,1].includes(k))return null;
+  const choice=offer(k),p=state.stoves[k];
+  if(!choice||mode==='hire'&&choice.occupied)return null;
+  const work=Chef.start(g,p.order.dish,mode);
+  if(!work||tour&&!visitors.active(g,p.order))return null;
+  // 同一帧也能先派人、再手动起另一锅。记下此时已出多少桌，读档才能复原先后。
+  repeat[k]=again===true&&state.next<orders.length?mode:null;
+  work.startRow=state.receipts.length;
+  p.taste=p.order.fav;p.opened=state.time;p.assist=work;p.stage='hot';
+  return {type:'started',order:p.order,assist:work}
  }
  function season(k){
   const stove=state.stoves[k];
-  if(!active()||![0,1].includes(k)||!stove)return false;
+  if(!active()||![0,1].includes(k)||!stove||stove.assist)return false;
   stove.taste=stove.taste==='light'?'spicy':'light';
   return true
  }
@@ -234,13 +290,16 @@ function service(g,P,orders,{custom,regular,scheduled,trial=false,relaxed,tour=f
    stove.stage='hot';stove.opened=state.time;
    return {type:'started',order:o}
   }
-  if(stove.heat<.12)return null;
-  const q=quality(stove.heat);
+  if(stove.heat<.12||stove.assist&&Math.abs(state.time-stove.opened-stove.assist.seconds)>1e-8)return null;
+  const raw=stove.assist?.quality??quality(stove.heat);
+  const effect=state.limit?wait.assess(g,raw,state.time-stove.since,burnt(state,stove)):null;
+  const q=effect?.quality??raw,spoiled=effect?.reason==='burnt';
   const reserved=scheduled?g.rush.queue?.indexOf(slots[o.id-1]):-1;
   if(scheduled&&!(reserved>=0))return null;
   // 熟客赏钱已计入这份菜的实收。连桌小费另记，不能再加一次赏钱。
-  const result=regular?regulars.serve(g,P,o.regular,o.dish,o.fish,q,stove.taste,o.when):P.serve(g,o.dish,o.fish,q,stove.taste,o.fav);
+  const result=Chef.finish(g,stove.assist,()=>regular?regulars.serve(g,P,o.regular,o.dish,o.fish,q,stove.taste,o.when,spoiled):P.serve(g,o.dish,o.fish,q,stove.taste,o.fav,false,false,spoiled),true);
   if(!result)return null;
+  if(effect){wait.commit(g,effect);state.free=!wait.remaining(g);result.wait=effect}
   if(scheduled){
    g.rush.queue.splice(reserved,1);
    if(!g.rush.queue.length)delete g.rush.queue
@@ -254,12 +313,19 @@ function service(g,P,orders,{custom,regular,scheduled,trial=false,relaxed,tour=f
   if(pair){prev.paired=true;state.pairs++;g.rush.pairs++}
   const bill={type:'served',order:o,pot:k,at:state.time,opened:stove.opened,heat:stove.heat,tip,baseTip,loyal,good,pair,paired:pair,...meal};
   if(tour){bill.bonus=visitors.mark(g,bill);bill.earned+=bill.bonus}
+  // quality 始终表示压线火候，wait.quality 是实际记入账本和口碑的星级。
+  bill.quality=raw;
+  if(bill.assist)bill.assist.startRow=stove.assist.startRow;
+  if(bill.assist?.fee)state.fees=(state.fees||0)+bill.assist.fee;
   state.receipts.push(bill);state.earned+=tip+bill.earned;state.tips+=tip;state.loyal+=loyal;
   ledger.cash(g,'rush',baseTip);
   const book=g.rush;
   book.served++;book.tips+=baseTip;book.bonus=(book.bonus||0)+tip-baseTip;book.chain=Math.max(book.chain,state.best);
   if(good)book.gold++;
   prep(k);
+  // 每份都重查菜品熟练度、工钱、现金与厨师占用。遇到未熟练菜品、缺钱或没有下一桌即停。
+  if(repeat[k]&&!delegate(k,repeat[k],true))repeat[k]=null;
+  if(state.next>=orders.length)repeat.fill(null);
   if(state.receipts.length===orders.length){
    state.ended=true;
    if(orders.length>=2){
@@ -269,9 +335,10 @@ function service(g,P,orders,{custom,regular,scheduled,trial=false,relaxed,tour=f
   }
   return bill
  }
- function close(){state.closed=true}
- return {state,pause,update,season,use,close}
+ function close(){state.closed=true;repeat.fill(null)}
+ return {state,pause,update,season,use,close,offer,delegate,repeating,stopRepeat}
 }
-const api={resume,setTime,practice,greenAt,greenEnd,fresh,read,plan,compose,reservations,quality,create,signals,pairTime,allowed,schedule,reserve};
+const rating=m=>m.wait?.quality??m.quality;
+const api={rating,burnt,resume,setTime,practice,greenAt,greenEnd,fresh,read,plan,compose,reservations,quality,create,signals,pairTime,allowed,schedule,reserve};
 if(typeof module!=='undefined')module.exports=api;else host.TideRush=api
 })(globalThis);

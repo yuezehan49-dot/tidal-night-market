@@ -41,6 +41,47 @@ function stock(zone,plan,firstNet=false,random=midpoint,make=(id,x,y,first=false
  }
  return set
 }
+// 小范围交会时各让半个身位。只改变当帧的真实泳道，显示、锁定和鱼网仍读同一坐标。
+// 领路鱼、洄游编队、首潜教学与已在收网圈内的主目标不参与让行。
+function lanes(pool,low,high,deep=false){
+ const offset=new Float32Array(pool.length),push=new Float32Array(pool.length),fixed=new Uint8Array(pool.length);
+ return (dt,lock=null,initial=false)=>{
+  if(dt<=0)return;
+  const n=pool.length;
+  push.fill(0);
+  for(let i=0;i<n;i++){
+   const f=pool[i];
+   fixed[i]=+(f.caught||f===lock||f.migrant!=null||f.lampIndex!=null||false);
+   if(fixed[i])offset[i]=0;
+   else f.y+=offset[i]
+  }
+  for(let i=0;i<n;i++){
+   const a=pool[i];if(a.caught)continue;
+   for(let j=i+1;j<n;j++){
+    const b=pool[j];
+    if(b.caught||fixed[i]&&fixed[j])continue;
+    const dx=Math.abs(a.x-b.x);
+    if(dx>=(deep?58:46))continue;
+    const dy=a.y-b.y,dist=Math.abs(dy);
+    const ry=deep?32:a.id>1||b.id>1?25:22;
+    if(dist>=ry)continue;
+    const weight=Math.min(1,((deep?58:46)-dx)/17);
+    // 与静止编队同一点重合时交替分流，避免相邻两尾被挤到同一侧。
+    const sign=dy?Math.sign(dy):fixed[j]?(i%2?1:-1):fixed[i]?(j%2?-1:1):-1;
+    const gap=sign*(ry-dist)*weight;
+    push[i]+=fixed[j]?gap:gap*.5;push[j]-=fixed[i]?gap:gap*.5
+   }
+  }
+  for(let i=0;i<n;i++){
+   if(fixed[i])continue;
+   const f=pool[i],y=f.y-offset[i],max=deep?18:15;
+   const move=initial?push[i]:Math.min(1,dt*9)*push[i]-offset[i]*Math.min(1,dt*1.48);
+   const cap=initial?max:Math.min(max,dt*28);
+   offset[i]=Math.max(-max,Math.min(max,offset[i]+Math.max(-cap,Math.min(cap,move))));
+   f.y=Math.max(low,Math.min(high,y+offset[i]))
+  }
+ }
+}
 function inspect(fish,id,player){
  if(!Number.isInteger(id)||id<0||id>3)return null;
  const result={id,xp:xp[id],required:threshold[id],rank:Math.max(1,id),short:Math.max(0,threshold[id]-player.xp),
@@ -134,6 +175,6 @@ function draw(c,art,sea,id,t){
  }
  art.fish(c,id,Math.round(w*.5+12*Math.sin(t*.92)),Math.round(h*.51+5*Math.sin(t*1.28)),1,t,id===3?3.45:3.95)
 }
-const api={xp,threshold,height,depth,stock,inspect,unlockPath,upgrade,draw};
+const api={xp,threshold,height,depth,stock,lanes,inspect,unlockPath,upgrade,draw};
 if(typeof module!=='undefined')module.exports=api;else root.TideShoals=api
 })(globalThis);

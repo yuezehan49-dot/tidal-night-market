@@ -23,8 +23,8 @@ const now=g=>mark(g.day,g.period);
 const light=g=>periodNames[periods.indexOf(g.period)];
 function record(g,id){
  if(!valid(id))return null;
- const k=regular.indexOf(id),d=g.fishBook?.records?.[id];
- return {n:(d?.n||0)+(k===-1?0:g.caught[k]),best:Math.max(d?.best||0,k===-1?0:g.fishBook?.regular[k]||0)}
+ const k=regular.indexOf(id),d=g.fishBook?.records?.[id],old=g.memory?.atlas[id];
+ return {n:(old?.n||0)+(d?.n||0)+(k===-1?0:g.caught[k]),best:Math.max(old?.best||0,d?.best||0,k===-1?0:g.fishBook?.regular[k]||0)}
 }
 const count=g=>list.reduce((n,f)=>n+Number(record(g,f.id).n>0),0);
 const open=(g,k)=>Number.isInteger(k)&&k>=0&&k<4&&(g.fishBook?.suit>=k|| (k===3?!!g.route:g.xp>=layers[k].xp));
@@ -71,7 +71,7 @@ function sell(g,items){
  g.fishBook.box=g.fishBook.box.filter(item=>!items.includes(item));ledger.cash(g,'freshFish',amount);ledger.open(g).deepSold+=items.length;
  return amount
 }
-const crowned=g=>!!g.fishBook&&Object.keys(g.fishBook.records).length>=30&&count(g)===32;
+const crowned=g=>!!g.fishBook&&(g.memory||Object.keys(g.fishBook.records).length>=30)&&count(g)===32;
 function frame(g){
  if(!crowned(g)||!g.home)return false;
  if(!g.room.owned.includes('frame')){g.room.owned.push('frame');g.fishBook.wood=false}
@@ -90,7 +90,7 @@ function milestones(g){
  const n=count(g);
  return medals.slice(0,4).map((m,i)=>({...m,need:(i+1)*8,unlocked:n>=(i+1)*8}))
 }
-const menuBonus=(g,price)=>g.fishBook&&Object.keys(g.fishBook.records).length>=22&&count(g)>=24?Math.round(price*.1):0;
+const menuBonus=(g,price)=>g.fishBook&&(g.memory||Object.keys(g.fishBook.records).length>=22)&&count(g)>=24?Math.round(price*.1):0;
 const sizeOK=(id,cm)=>valid(id)&&Number.isInteger(cm)&&cm>=list[id].lo&&cm<=list[id].hi;
 // 普通潜水在返航时量鱼。同一趟的临时返航和实际返港必须给出相同数字。
 function measure(g,bag){
@@ -126,7 +126,7 @@ function read(v,g){
    id===30&&!g.heart&&h.suit<3||id===29&&g.day<14||[14,23].includes(id)&&g.day<7)bad();
   h.records[id]={n:r.n,best:r.best};total+=r.n
  }
- if(total!==v.casts||total>(g.bag?6:4)*v.trips||h.reward&&count(p)<8)bad();
+ if(g.memory&&Object.keys(g.memory.atlas).length>=8&&!h.reward||total!==v.casts||total>(g.bag?6:4)*v.trips||h.reward&&count(p)<8)bad();
  if(v.wood!==undefined){
   if(typeof v.wood!=='boolean'||v.wood&&(!crowned(p)||!g.home||!g.room.owned.includes('frame')))bad();
   h.wood=v.wood

@@ -2,8 +2,8 @@
 ((root)=>{
 'use strict';
 const shallow=typeof module!=='undefined'?require('./shallow.js'):root.TideShallow;
-const income={streetGift:'港口小事',tourist:'游客加价',gratitude:'街坊感谢礼',signature:'招牌菜',streetTip:'夜市加赏',pearl:'海王珍珠',freshFish:'深潜鲜货',fishMedal:'图鉴奖金',sale:'隔壁收鱼',meal:'收费菜品',loyal:'熟客小费',rush:'双灶连单',job:'海图委托',daily:'今日差事',pack:'邻桌打包'};
-const spend={neighborGift:'街坊赠礼',workshop:'工作台',spices:'后院香料',deepSuit:'深潜装备',shop:'修一楼灶台',home:'修二楼屋顶',crew:'招募伙计',tank:'备用气瓶',bag:'加宽鱼篓',room:'二楼陈设',fittings:'摊位布置'};
+const income={games:'港湾小赛',seaFind:'海货与巧捕',streetGift:'港口小事',tourist:'游客加价',gratitude:'街坊感谢礼',signature:'招牌菜',streetTip:'夜市加赏',pearl:'海王珍珠',freshFish:'深潜鲜货',fishMedal:'图鉴奖金',sale:'隔壁收鱼',meal:'收费菜品',loyal:'熟客小费',rush:'双灶连单',job:'海图委托',daily:'今日差事',pack:'邻桌打包'};
+const spend={chef:'厨师工钱',neighborGift:'街坊赠礼',workshop:'工作台',spices:'后院香料',deepSuit:'深潜装备',shop:'修一楼灶台',home:'修二楼屋顶',crew:'招募伙计',tank:'备用气瓶',bag:'加宽鱼篓',room:'二楼陈设',fittings:'摊位布置'};
 const labels={...income,...spend},windowSize=7;
 const cargo={sea:'自己捕捞',crew:'伙计送来',fromTank:'鱼缸取出',sold:'面摊卖出',cook:'下厨用鱼',job:'委托交鱼',toTank:'放入鱼缸'};
 const gains=['sea','crew','fromTank'];
@@ -99,7 +99,7 @@ function read(src,g,prices){
   previous=raw.day;
   const row=blank(raw.day);
   for(const k of Object.keys(labels)){
-   if(['streetGift','tourist','neighborGift','gratitude','workshop','spices','signature','streetTip','pearl','fittings','freshFish','fishMedal','deepSuit'].includes(k)&&!Object.hasOwn(raw.money||{},k))continue;
+   if(['games','chef','seaFind','streetGift','tourist','neighborGift','gratitude','workshop','spices','signature','streetTip','pearl','fittings','freshFish','fishMedal','deepSuit'].includes(k)&&!Object.hasOwn(raw.money||{},k))continue;
    if(!integer(raw.money?.[k]))fail();row.money[k]=raw.money[k]
   }
   for(const k of Object.keys(cargo))row.fish[k]=vector(raw.fish?.[k],4);
@@ -124,10 +124,12 @@ function read(src,g,prices){
     sum(history.map(item=>item.gain))>g.revenue)fail();
  return rows
 }
-function matchesLanding(base,next,load,crew){
+function matchesLanding(base,next,load,crew,extra=0){
+ if(extra&&!next.ledger)return false;
  if(!base.ledger&&!next.ledger)return true;
  const check={day:base.day,stock:base.stock.slice(),ledger:base.ledger?JSON.parse(JSON.stringify(base.ledger)):null};
  load.forEach((n,i)=>move(check,'sea',i,n));
+ if(extra)open(check).money.seaFind+=extra;
  if(crew)shallow.cargo(base).forEach((n,i)=>move(check,'crew',i,n));
  if(next.day!==base.day){check.day=next.day;roll(check)}
  return JSON.stringify(check.ledger)===JSON.stringify(next.ledger)

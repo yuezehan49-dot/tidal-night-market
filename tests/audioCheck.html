@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><title>潮汐夜市 · 本地音频核验</title>
+<style>body{background:#113450;color:#fcf3df;font:18px/1.5 sans-serif;padding:3vw}button{padding:.7em 1em;font:inherit;background:#fcd471;color:#173851;border:0}li{margin:.3em}</style>
+<h1>场景播放与切换检查</h1><p>本页音量为 8%，不会写入游戏或浏览器存档。会测试真实解码，并将每首歌曲快进到循环边界。</p>
+<button>开始检查</button><output></output><ol></ol><div id="media" hidden></div>
+<script src="../audioAssets.js"></script><script src="../soundscape.js"></script>
+<script>
+const button=document.querySelector('button'),out=document.querySelector('output');
+button.onclick=async()=>{
+ button.disabled=true;document.querySelector('ol').replaceChildren();out.textContent='检查中';
+ const audio=TideSound.create({mount:document.getElementById('media'),bank:TideAudioAssets,levels:TideAudioMix,adapt:window.TideMarketMix,load:()=>({musicVolume:8,effectsVolume:8})});
+ const wait=async fn=>{
+  const start=performance.now();
+  while(!fn()){
+   if(performance.now()-start>5000)throw Error('等待真实播放超时');
+   await new Promise(r=>requestAnimationFrame(r))
+  }
+ };
+ try{
+  audio.unlock();
+  await wait(()=>!Object.values(audio.samples).includes('loading'));
+  const files=Object.entries(audio.samples),failed=files.filter(([,v])=>v!=='ready');
+  const extra=files.filter(([key])=>key.startsWith('foley')).length;
+  if(files.length-extra!==22||failed.length)throw Error('解码成功 '+(files.length-failed.length)+' / '+files.length+' · '+failed.map(f=>f[0]).join('、'));
+  const fx=document.createElement('li');fx.textContent='音效 '+files.length+' / '+files.length+' 已解码，含两段水下环境声和 '+extra+' 枚实录拟音。';document.querySelector('ol').append(fx);
+  const tracks=['theme','home','harbor','tower','sea','deep','market','festival','boss'].filter(n=>!['theme','tower'].includes(n)||TideAudioAssets[n]);
+  for(const name of tracks){
+   audio.update(name,name==='deep'?60:5);
+   const m=document.getElementById('bgm');
+   if(!m||m.dataset.scene!==name||m.dataset.track!==name||m.dataset.source!=='asset')throw Error(name+' 音轨错配或降级');
+   await wait(()=>m.readyState>=2&&!m.paused&&m.dataset.state==='playing'&&m.currentTime>.12);
+   if(!m.loop||m.error)throw Error(name+' 无法循环');
+   const seconds=m.duration/m.playbackRate;
+   if(name==='theme'&&(m.playbackRate!==1||Math.abs(m.duration-TideAudioMix.theme[1])>.12))throw Error('主题曲时长或原速不符');
+   if(['harbor','market','boss'].includes(name)&&'preservesPitch' in m&&(seconds<59.9||seconds>90.2))throw Error(name+' 时长不符');
+   m.currentTime=m.duration-.25;
+   await wait(()=>m.currentTime<2&&!m.paused&&m.currentTime>.02);
+   await wait(()=>Array.from(document.querySelectorAll('audio')).filter(a=>!a.paused).length===1);
+   const row=document.createElement('li');row.textContent=TideSound.scenes[name]+'　playing · 循环 '+seconds.toFixed(1)+' 秒 · 单轨';document.querySelector('ol').append(row)
+  }
+  // 专用曲在夜市内切换。核对播放器实际出声的轨道、独立音量开关和循环后的对拍。
+  const live=()=>Array.from(document.querySelectorAll('audio')).filter(m=>!m.paused);
+  const playing=(...keys)=>live().length===keys.length&&keys.every(k=>live().some(m=>
+   (m.dataset.layer||m.dataset.track)===k&&m.dataset.state==='playing'&&m.readyState>=2&&m.currentTime>.02));
+  const market=Object.entries(TideSound.cues).filter(([,c])=>TideAudioAssets[c.key]);
+  for(const [phase,{key,title}] of market){
+   const parts=phase==='full'?['marketBeat','marketCrowd'].filter(k=>TideAudioAssets[k]):[];
+   const keys=[key,...parts];
+   audio.update('market',0,phase);
+   await wait(()=>playing(...keys));
+   const m=document.getElementById('bgm'),beat=live().find(a=>a.dataset.layer==='marketBeat');
+   if(m.dataset.cue!==phase||m.dataset.track!==key)throw Error(title+' 未使用专用曲');
+   for(const item of live()){
+    const id=item.dataset.layer||item.dataset.track;
+    if(!item.loop||item.error||item.playbackRate!==1||!Number.isFinite(item.duration)||Math.abs(item.duration-TideAudioMix[id][1])>.12)throw Error(id+' 循环或时长不符');
+    item.currentTime=item.duration-.32
+   }
+   await wait(()=>playing(...keys)&&live().every(a=>!a.seeking&&a.currentTime<2));
+   if(beat){
+    if(Math.abs(m.duration-beat.duration)>.01)throw Error('鼓轨循环长度不符');
+    await wait(()=>{audio.update('market',0,'full');return !beat.seeking&&Math.abs(m.currentTime-beat.currentTime)<=.095})
+   }
+   if(parts.length===2){
+    audio.configure({music:false});await wait(()=>playing('marketCrowd'));
+    audio.configure({music:true,effects:false});await wait(()=>playing(key,'marketBeat'));
+    audio.configure({effects:true});await wait(()=>playing(...keys));
+    audio.hide(true);if(live().length)throw Error('后台叠轨未暂停');
+    audio.hide(false);await wait(()=>playing(...keys))
+   }
+   const row=document.createElement('li');
+   const active=document.getElementById('bgm');
+   if(!active||active.dataset.track!==key||!Number.isFinite(active.duration))throw Error(title+' 恢复后音轨时长异常');
+   row.textContent=title+'专用曲 · 循环 '+active.duration.toFixed(1)+' 秒 · '+(parts.length===2?'鼓轨对拍、人群声、分轨开关与恢复通过':keys.length+' 轨');
+   document.querySelector('ol').append(row)
+  }
+  audio.hide(true);if(!document.getElementById('bgm').paused)throw Error('后台未暂停');
+  audio.hide(false);await wait(()=>!document.getElementById('bgm').paused);
+  audio.configure({music:false});await wait(()=>Array.from(document.querySelectorAll('audio')).every(m=>m.paused));
+  out.textContent=tracks.length+' 首场景曲、'+market.length+' 首晚市专用曲通过 · 切后台与静音通过'
+ }catch(error){out.textContent='失败 · '+error.message}
+ finally{audio.close();button.disabled=false}
+}
+</script></html>

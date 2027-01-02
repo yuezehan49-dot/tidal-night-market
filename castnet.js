@@ -1,6 +1,7 @@
 /* 手抛网。瞄准和收口都使用潜水中的真实坐标。只在网口合拢的一刻返回候选鱼，交由原捕捞方法入篓。 */
 ((host)=>{
 'use strict';
+const Hunt=typeof module!=='undefined'?require('./fishHunt.js'):host.TideHunt;
 const {min,max,hypot,round,PI,sin,cos}=Math;
 const clamp=(v,lo,hi)=>max(lo,min(hi,v));
 const filters=(rank,need)=>[-1,...(need.some(Boolean)?[-2]:[]),...Array.from({length:rank+1},(_,i)=>i)];
@@ -33,7 +34,7 @@ function cycle(h){
 function targets(h,fish){
  const dist=f=>hypot(h.x-f.x,h.y-f.y);
  const possible=fish.filter(f=>!f.caught&&f.id<=h.rank&&(h.filter<0||h.filter===f.id)&&
-  f.y-h.cam>20&&f.y-h.cam<338&&dist(f)<=h.r);
+  f.y-h.cam>20&&f.y-h.cam<338&&dist(f)<=h.r&&(!f.ai||Hunt.available(null,f,true,h.glow)));
  possible.sort((a,b)=>dist(a)-dist(b));
  const result=[],need=h.need.slice();
  for(const f of possible){
@@ -50,7 +51,7 @@ function toss(h){
 function close(h,fish){
  if(h.phase==='flight'){h.queued=true;return null}
  if(h.phase!=='open')return null;
- h.haulFish=targets(h,fish);h.phase='haul';h.age=0;h.eligible=[];h.glow=false;return h.haulFish
+ h.wideCatch=h.glow;h.haulFish=targets(h,fish);h.phase='haul';h.age=0;h.eligible=[];h.glow=false;return h.haulFish
 }
 function step(h,dt,input,fish){
  if(!Number.isFinite(dt)||dt<=0||h.phase==='stowed')return null;

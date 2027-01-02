@@ -1,6 +1,7 @@
 /* 本地存档。正式单文件与源文件各有一组键。临时验收页永远不访问存储。 */
 ((root)=>{
 'use strict';
+const Run=typeof module!=='undefined'?require('./tideRun.js'):root.TideRun;
 const P=typeof module!=='undefined'?require('./model.js'):root.Port;
 const homeward=typeof module!=='undefined'?require('./homeward'):root.TideHomeward;
 const passage=typeof module!=='undefined'?require('./passage.js'):root.TidePassage;
@@ -8,7 +9,24 @@ const fishBook=typeof module!=='undefined'?require('./fishBook.js'):root.TideFis
 const lens=typeof module!=='undefined'?require('./lens.js'):root.TideLens;
 const diveLog=typeof module!=='undefined'?require('./diveLog.js'):root.TideDiveLog;
 const ledger=typeof module!=='undefined'?require('./ledger.js'):root.TideLedger;
-const slots=['one','two','three'],keys=['auto','last','dawn','safety',...slots];
+const slots=['one','two','three'],keys=['auto','last','dawn','safety','origin',...slots];
+// 旧横版与后来的地图版用过同一组本机键。新横版只能预览旧记录，写入永远使用自己的键。
+function edition({offline=false,demo=false,backend,temporary=false}){
+ const type=demo?'demo.':offline?'offline.':'';
+ const key='tide.market.strand.'+type+'save.v1',prior='tide.market.'+type+'save.v1';
+ const settings=key+'.sound';
+ const read=()=>({getItem:name=>backend().getItem(name)});
+ const {load,pending,acceptsTrip}=create({key:prior,backend:read,parse:P.readProgress,temporary});
+ const older=Object.freeze({load,pending,acceptsTrip});
+ const available=()=>{
+  if(temporary)return false;
+  try{
+   const storage=read();
+   return keys.some(k=>storage.getItem(prior+(k==='auto'?'':'.'+k))!=null)
+  }catch{return false}
+ };
+ return {key,settings,older,available}
+}
 function create({key,backend,parse,temporary=false}){
  const memory={},address=id=>key+(id==='auto'?'':'.'+id);
  // 只在正式游戏开始读档时订阅当前两份原文。另一窗口改写任一份时，
@@ -81,6 +99,23 @@ function create({key,backend,parse,temporary=false}){
   if(ok&&(swap||prior.state!=='ok'))write('safety',raw);
   return ok
  }
+ // 通关页独立于日常换档与换日备份。写入失败时不切换主旅程。
+ function beginCycle(current,next){
+  if(temporary||!guarded()||!current?.route||!next?.memory)return false;
+  const old=load();
+  if(old.state!=='ok'||!same(old.value,current))return false;
+  let b,previous,source;
+  try{
+   b=backend();previous=b.getItem(address('origin'));source=JSON.stringify(old.value);
+   if(!write('origin',source))return false;
+   if(auto(next,true))return true;
+   if(b.getItem(address('origin'))===source){
+    if(previous===null)b.removeItem(address('origin'));else b.setItem(address('origin'),previous);
+    delete memory.origin
+   }
+  }catch{}
+  return false
+ }
  function recover(){
   const first=load('auto');
   if(first.state==='ok')return {...first,source:'auto'};
@@ -93,7 +128,7 @@ function create({key,backend,parse,temporary=false}){
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  function legal(a,b,zone){
   if(!['D','B','C'].includes(zone)||zone!=='D'&&!a.endings.includes(zone))return false;
-  if(b.route!==a.route||!same(a.endings,b.endings)||b.coins!==a.coins||b.xp<a.xp||b.clean<a.clean||
+  if(b.route!==a.route||!same(a.memory,b.memory)||!same(a.endings,b.endings)||b.xp<a.xp||b.clean<a.clean||
      b.visits!==a.visits+1||b.day!==a.day+Number(!a.trial&&b.trial)||b.x!==49||
      b.caught.some((n,i)=>n<a.caught[i])||b.stock.some((n,i)=>n<a.stock[i]))return false;
   if(b.passage){
@@ -122,10 +157,12 @@ function create({key,backend,parse,temporary=false}){
   if(load.some((n,i)=>n!==b.coast[zone].caught[i]-a.coast[zone].caught[i]||
     b.stock[i]-a.stock[i]!==n+(basket?basket[i]:0)))return false;
   if(!diveLog.matches(a,b,zone)||!lens.matches(a,b,zone))return false;
-  if(!ledger.matchesLanding(a,b,load,crew)||!fishBook.sameLanding(a,b,load))return false;
+  const extra=Run.delta(a,b,load);
+  if(extra==null||b.coins!==a.coins+extra||b.revenue!==a.revenue+extra)return false;
+  if(!ledger.matchesLanding(a,b,load,crew,extra)||!fishBook.sameLanding(a,b,load))return false;
   if(b.period!==(b.day===a.day?'dusk':'day')||b.coast[zone].trips!==a.coast[zone].trips+1)return false;
   if(['B','C','D'].some(k=>k!==zone&&!same(a.coast[k],b.coast[k])))return false;
-  return ['sold','served','heart','home','shop','crew','revenue','roof','bag','tank','dishes','best','stars','room','street','visitors','bonds','revival','drills','family','gift','soup','regulars','rush','interludes','paper','fittings','escort','portraits'].every(k=>same(a[k],b[k]))&&
+  return ['pastimes','galley','sold','served','heart','home','shop','crew','roof','bag','tank','dishes','best','stars','room','street','visitors','bonds','revival','drills','family','gift','soup','regulars','rush','interludes','paper','fittings','escort','portraits'].every(k=>same(a[k],b[k]))&&
    ['elite','king','letter','buckle','chest','lamp','rescued','trial'].every(k=>!a[k]||b[k])
  }
  function reserve(base,value,zone){
@@ -164,10 +201,10 @@ function create({key,backend,parse,temporary=false}){
   if(temporary||!book?.pages)return [];
   try{
    const b=backend(),free=k=>b.getItem(address(k))===null;
-   const fresh=includeMain&&book.pages.auto&&guarded()&&['auto','last','dawn','safety','return'].every(free);
+   const fresh=includeMain&&book.pages.auto&&guarded()&&['auto','last','dawn','safety','return','origin'].every(free);
    const ids=slots.filter(k=>book.pages[k]&&free(k));
    if(fresh){
-    for(const k of ['last','dawn','safety'])if(book.pages[k])ids.push(k);
+    for(const k of ['last','dawn','safety','origin'])if(book.pages[k])ids.push(k);
     if(book.pages.trip&&acceptsTrip(book.pages.auto,book.pages.trip,book.zone))ids.push('trip');
     ids.push('auto')
    }
@@ -202,7 +239,7 @@ function create({key,backend,parse,temporary=false}){
    return false
   }
  }
- return {load,slot,auto,recover,reserve,pending,forget,acceptsTrip,vacant,restore,watch,status}
+ return {load,slot,auto,beginCycle,recover,reserve,pending,forget,acceptsTrip,vacant,restore,watch,status}
 }
 // 同一天出海前后、两条归宿可能余额相同。选档时直接辨认时段、鱼数和经验。
 function describe(v){
@@ -210,7 +247,7 @@ function describe(v){
  const story=homeward.label(v.afterDive)||passage.position(v,P)||P.routes[v.route]||P.chapterNames[P.chapter(v)];
  return '第 '+v.day+' 天 '+when+' · '+story+' · '+v.coins+' 枚 · '+P.total(v.stock)+' 尾 · '+v.xp+' XP'
 }
-const api={create,slots,describe};
+const api={create,slots,describe,edition};
 if(typeof module!=='undefined')module.exports=api;else root.TideArchives=api
 })(globalThis);
 

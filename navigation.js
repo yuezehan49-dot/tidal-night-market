@@ -57,6 +57,7 @@ function points(g,s){
   }
  }
  active.push(...visits(g,s));
+ if(s.run)for(const o of s.run.nodes)if(!o.done)active.push(o);
  const lamp=g.route&&Friend.locate(s);if(lamp)active.push(lamp);
  return active
 }
@@ -126,12 +127,14 @@ function plot(c,s,a,survey,active){
   if(!(i%2)){for(let j=39;j<292;j+=8)r(j,y,5,1,'#c0fbf94a')}
   r(30,y,5,2,'#cafbeb');c.fillStyle='#d7ffef';c.fillText((i*5)+'m',3,round(y))
  }
+ if(s.run)root.TideRunArt?.plot(c,s.run,marker);
  for(const f of survey.fish){
   const p=marker(f);r(p.x-2,p.y-1,5,3,['#9ef1fc','#ffae6d','#e89fc8','#fff066'][f.id]);r(p.x-4,p.y-2,1,5,'#91c8cc')
  }
  for(const it of survey.waste){
   const {x,y}=marker(it);r(x-3,y-3,6,6,'#cf9788');r(x-2,y-2,4,4,'#533958')
  }
+ if(s.run)root.TideRunArt?.pins(c,s.run,marker);
  const me=marker({x:s.x,y:s.worldY});
  if(active){
   const to=marker(active);

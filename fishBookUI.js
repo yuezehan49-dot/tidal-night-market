@@ -1,7 +1,7 @@
 /* 图鉴按层列出八个位置，未捕获只给剪影、时段与编号。鲜货与常用鱼篓分开结算。 */
 ((root)=>{
 'use strict';
-function open(g,{panel,player,action,actLine,icon,hint,back,waters,sfx,relaxed,steady,save,notify,prep,fromPrep=false,waitUntil,readOnly=false,start='book',depth=0,target=-1}){
+function open(g,{panel,overview,player,action,actLine,icon,hint,back,waters,sfx,relaxed,steady,save,notify,prep,fromPrep=false,waitUntil,readOnly=false,start='book',depth=0,target=-1}){
  const B=TideFishBook,D=TideDeepCatch,A=TideDeepArt,F=g.fishBook,items=B.list;
  const form=(id,shadow=false)=>'<canvas width="120" height="76" aria-hidden="true" data-fish="'+id+'" data-shadow="'+Number(shadow)+'"></canvas>';
  const known=id=>B.record(g,id).n>0;
@@ -153,7 +153,7 @@ function open(g,{panel,player,action,actLine,icon,hint,back,waters,sfx,relaxed,s
   const rows=B.milestones(g).map((m,j)=>'<div class="dp-list '+(m.unlocked?'dp-open':'dp-locked')+'">'+
     '<strong>'+m.need+'</strong><div><b>'+m.title+'</b><small>'+['奖金 80 枚，鲜箱保鲜从 20 个时段延至 23 个时段','海风浮标徽章 · 稀有鱼出没率提高 10 个百分点','镀金鱼鳞挂饰 · 晚市菜品底价 +10%','二楼可领星海皇冠相框 · 稀有鱼纪录镀金边'][j]+'</small></div>'+
     (j===0&&m.unlocked&&!F.reward&&!readOnly?action('领取 80 枚',()=>{if(B.claim(g)){Port.log(g,'浅滩识鱼人 · 奖金 +80 枚');sfx('good');save();medals()}}):'<span>'+(m.unlocked?'已获得':'差 '+(m.need-n)+' 种')+'</span>')+'</div>').join('');
-  display('收藏奖励　'+n+' / 32','book',rows+actLine(action('回图鉴',go,'teal')),go)
+  display('收藏奖励　'+n+' / 32','book',rows+actLine(action('图鉴总览',()=>overview(medals),'gold'),action('回图鉴',go,'teal')),go)
  }
  function boxes(page=0,exit=null){
   if(readOnly)return;
@@ -189,7 +189,10 @@ function open(g,{panel,player,action,actLine,icon,hint,back,waters,sfx,relaxed,s
     PageUp:()=>boxes(page-1,exit),PageDown:()=>boxes(page+1,exit),...(n?{KeyF:pick}:{}),...(menu?{KeyR:()=>prep(again)}:{})
    })
  }
- if(!readOnly&&(start==='trail'||TideFishTrail.valid(start)))find(start);else if(start==='trade'&&!readOnly)trading(()=>boxes(),target);else if(start==='supply'&&!readOnly)supply(target);else if(start==='medals')medals();else if(start==='gear'&&!readOnly)gear();else if(start==='box'&&!readOnly)boxes();else if(B.valid(target)){depth=items[target].layer;detail(target)}else index(depth)
+ if(!readOnly&&start==='track'&&B.valid(target)){
+  depth=items[target].layer;
+  if(D.preview(g,depth).here.includes(target))launch(target);else detail(target)
+ }else if(!readOnly&&(start==='trail'||TideFishTrail.valid(start)))find(start);else if(start==='trade'&&!readOnly)trading(()=>boxes(),target);else if(start==='supply'&&!readOnly)supply(target);else if(start==='medals')medals();else if(start==='gear'&&!readOnly)gear();else if(start==='box'&&!readOnly)boxes();else if(B.valid(target)){depth=items[target].layer;detail(target)}else index(depth)
 }
 root.TideFishBookUI={open}
 })(globalThis);

@@ -1,3 +1,4 @@
+/* 由 tools/compile_interludes.py 从剧情/扩展/章节过渡小剧场.md 提取。 */
 (function(root){
 'use strict';
 const rows=[

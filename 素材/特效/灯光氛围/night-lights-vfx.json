@@ -1,0 +1,184 @@
+{
+  "version": "P1-2-v1",
+  "style": "夜市暖光美学（红金灯笼 + 霓虹木牌 + 加法辉光 + 升腾白汽 + 炭火火星 + 湿板倒影）",
+  "propsSheet": {
+    "file": "night-lights-props-sheet.png",
+    "size": [
+      768,
+      384
+    ],
+    "cellSize": [
+      192,
+      192
+    ]
+  },
+  "props": [
+    {
+      "id": "lantern-red",
+      "name": "红金纸灯笼",
+      "file": "props/01-lantern-red.png",
+      "sheetRect": [
+        0,
+        0,
+        192,
+        192
+      ],
+      "glowColor": "#FF8C3B",
+      "recommendedHalo": 1
+    },
+    {
+      "id": "lantern-trio",
+      "name": "三联喜庆灯笼架",
+      "file": "props/02-lantern-trio.png",
+      "sheetRect": [
+        192,
+        0,
+        192,
+        192
+      ],
+      "glowColor": "#FF6A38",
+      "recommendedHalo": 1
+    },
+    {
+      "id": "fish-oil-lamp",
+      "name": "铜铸鱼形暖灯",
+      "file": "props/03-fish-oil-lamp.png",
+      "sheetRect": [
+        384,
+        0,
+        192,
+        192
+      ],
+      "glowColor": "#FFD056",
+      "recommendedHalo": 0
+    },
+    {
+      "id": "sign-fish-wood",
+      "name": "灯串鲜鱼木招牌",
+      "file": "props/04-sign-fish-wood.png",
+      "sheetRect": [
+        576,
+        0,
+        192,
+        192
+      ],
+      "glowColor": "#FFC84A",
+      "recommendedHalo": 0
+    },
+    {
+      "id": "sign-noodle-neon",
+      "name": "霓虹热面挂牌",
+      "file": "props/05-sign-noodle-neon.png",
+      "sheetRect": [
+        0,
+        192,
+        192,
+        192
+      ],
+      "glowColor": "#5EF2E8",
+      "recommendedHalo": 3
+    },
+    {
+      "id": "festoon-bulbs",
+      "name": "五灯暖光串灯",
+      "file": "props/06-festoon-bulbs.png",
+      "sheetRect": [
+        192,
+        192,
+        192,
+        192
+      ],
+      "glowColor": "#FFDC78",
+      "recommendedHalo": 0
+    },
+    {
+      "id": "wok-brazier",
+      "name": "炭火爆油铁锅灶",
+      "file": "props/07-wok-brazier.png",
+      "sheetRect": [
+        384,
+        192,
+        192,
+        192
+      ],
+      "glowColor": "#FF7824",
+      "recommendedHalo": 2
+    },
+    {
+      "id": "umbrella-lamp",
+      "name": "暖光油纸伞灯",
+      "file": "props/08-umbrella-lamp.png",
+      "sheetRect": [
+        576,
+        192,
+        192,
+        192
+      ],
+      "glowColor": "#FFB84D",
+      "recommendedHalo": 0
+    }
+  ],
+  "vfxSheets": {
+    "lanternHalos": {
+      "file": "fx-lantern-halos.png",
+      "size": [
+        512,
+        128
+      ],
+      "cellSize": [
+        128,
+        128
+      ],
+      "count": 4,
+      "blend": "lighter",
+      "variants": [
+        "gold",
+        "crimson",
+        "ember",
+        "harbor_cyan"
+      ]
+    },
+    "steamPlumes": {
+      "file": "fx-steam-plumes.png",
+      "size": [
+        512,
+        128
+      ],
+      "frameSize": [
+        64,
+        128
+      ],
+      "frames": 8,
+      "fps": 7,
+      "blend": "source-over"
+    },
+    "wokEmbers": {
+      "file": "fx-wok-embers.png",
+      "size": [
+        512,
+        128
+      ],
+      "frameSize": [
+        64,
+        128
+      ],
+      "frames": 8,
+      "fps": 9,
+      "blend": "lighter"
+    },
+    "wetPlankReflections": {
+      "file": "fx-wet-plank-reflections.png",
+      "size": [
+        640,
+        120
+      ],
+      "frameSize": [
+        640,
+        30
+      ],
+      "frames": 4,
+      "fps": 5,
+      "blend": "lighter"
+    }
+  }
+}

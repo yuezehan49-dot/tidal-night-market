@@ -3,7 +3,7 @@
 'use strict';
 function open(g,ops,start='people'){
  const {action:a,actLine:bar,icon,hint,panel,back,player,save,sfx,say,tell,visit,rest,night,steady}=ops;
- const F=TideBonds,A=TideBondArt,N=TideNeighbors,B=TideFishBook;
+ const hours=TideDockHours,F=TideBonds,A=TideBondArt,N=TideNeighbors,B=TideFishBook;
  const face=(i,cls='')=>'<canvas class="bf-face '+cls+'" width="62" height="54" data-face="'+i+'" aria-hidden="true"></canvas>';
  const item=(k,stage=3)=>'<canvas width="64" height="64" class="bf-relic" data-relic="'+k+'" data-phase="'+stage+'" aria-hidden="true"></canvas>';
  const badge=i=>i===7?'案情':i===11?'回忆':'好感';
@@ -33,51 +33,65 @@ function open(g,ops,start='people'){
    return false
   }})
  }
+ function itinerary(skip=-1,leave=people){
+  const list=hours.visits(g).filter(i=>i!==skip);
+  return list.length?[a(skip<0?'待问候 '+list.length:'去问候下位',()=>person(list[0],leave),'teal')]:[]
+ }
+ function progress(q){
+  return q.gap?'距 '+(q.lv+1)+' 级还差 '+q.gap+' 点':q.secret?'已解锁小秘密':'好感已满，完成支线解锁小秘密'
+ }
+ function result(q){
+  return (q.levelUp?'升到 '+q.lv+' 级':'好感 '+q.lv+' 级')+' · '+
+    (q.unlocked?'交往达标，下一步「'+q.goal.label+'」':progress(q))
+ }
  function people(){
   const ready=F.available(g);
   const cards=F.people.map(({i,line,code})=>{
-   const seen=F.met(g,i),lit=ready.includes(line);
+   const seen=F.known(g,i),lit=ready.includes(line);
    return a(face(seen?i:-1)+'<span><b>'+(seen?nick(i):code+'　?')+(lit?' !':'')+'</b>'+bars(i)+'</span>',()=>person(i,people),'bf-card '+(lit?'gold':seen?'blue':'bf-unknown'))
   }).join('');
   show('街坊图鉴　·　第 '+g.day+' 天','book','<div class="bf-grid">'+cards+'</div>'+
-    bar(a('返回',back,'blue'),a('街坊闲聊',()=>visit('chat',people),'teal'),a(ready.length?'可推进 '+ready.length+' 条支线':'看支线条件',stories)),back,0)
+    bar(a('返回',back,'blue'),...itinerary(),a('今天见谁',()=>ops.hours(people),'teal'),a(ready.length?'可推进 '+ready.length+' 条支线':'看支线条件',stories)),back,0)
  }
  function person(i,leave=people){
   const p=F.people[i],k=p.line,v=b.people[i],again=()=>person(i,leave),opts=F.gifts(g,i),q=k&&F.goal(g,k);
   if(!F.met(g,i)){
+   const old=F.known(g,i);
    const go=i===10?'loft':i===5?'ship':i===0?'chef':'story';
-   show(p.code+'　·　还未见面','book',row(face(-1),'相识线索',p.hint)+bar(a('返回',leave,'blue'),a(({loft:'去老屋',ship:'去船坞',chef:'去隔壁',story:'看旅程'})[go],()=>visit(go,again))),leave);return
+   show(p.code+(old?' · '+p.name:'　·　还未见面'),'book',row(face(old?i:-1),old?'潮汐记忆 · '+p.role:'相识线索',old?p.summary+'　·　本轮相识　'+p.hint:p.hint)+bar(a('返回',leave,'blue'),a(({loft:'去老屋',ship:'去船坞',chef:'去隔壁',story:'看旅程'})[go],()=>visit(go,again))),leave);return
   }
-  const known=F.level(g,i)===5&&(!k||b[k].done);
+  const relation=F.relation(g,i),known=relation?relation.secret:F.level(g,i)===5&&(!k||b[k].done);
   let desc=p.summary;
   if(i===4&&!b.keeper.done||i===7&&!g.heart||i===8&&!g.heart||i===10&&!b.cat.done)desc=desc.split(/，|、/)[0]+'。';
   if(i===9)desc=desc.replace('三年','十年');
   if(i===7&&!g.heart)desc='清运合同由他经手。';
   if(i===2&&!g.family)desc=desc.split('，')[0]+'。';
   const detail='<div class="bf-top">'+face(i,'bf-big')+'<section><h3>'+p.name+'　·　'+level(i)+'</h3><small>'+p.role+'</small><p>'+desc+'</p></section></div>';
-  const note=known?hint('小秘密　'+p.note):hint(opts.length?'每天可问候一次、赠礼一次。好感满级'+(k?'且支线完成':'')+'后能看到小秘密。':i===7?'案情随案件推进，不能送礼。':'随着主线推进，老屋里的回忆会陆续打开。');
-  const gifts=opts.length?bar(a(v.seen===g.day?'今日已问候':'问候',()=>greet(i,again),'teal',v.seen===g.day),
+  const note=known?hint('小秘密　'+p.note):hint(relation?progress(relation)+'　·　每天问候 +1，赠礼 +2，各一次。':i===7?'案情随案件推进，不能送礼。':'随着主线推进，老屋里的回忆会陆续打开。');
+  const hoursToday=hours.info(g,i);
+  const gifts=hoursToday&&!hoursToday.now?row(icon('anchor'),hoursToday.hint,hoursToday.future,a('今天见谁',()=>ops.hours(again),'teal')):opts.length?bar(a(v.seen===g.day?'今日已问候':'问候',()=>greet(i,again),'teal',v.seen===g.day),
    a(v.gave===g.day?'今日已送礼':'选礼物',()=>offer(i,again),'teal',v.gave===g.day)):'';
   const secret=q?row(item(k),title(k),q.label+'　·　'+q.detail,a(q.type==='done'?'回顾支线':'看支线',()=>quest(k,again))):'';
-  show(p.code+'　·　'+nick(i),'book',detail+note+secret+gifts+bar(a('返回',leave,'blue'),a('上一位',()=>person((i+11)%12,leave),'blue'),a('下一位',()=>person((i+1)%12,leave),'blue')),leave)
+  show(p.code+'　·　'+nick(i),'book',detail+note+secret+gifts+bar(a('返回',leave,'blue'),a('上一位',()=>person((i+11)%12,leave),'blue'),...itinerary(i,leave),a('下一位',()=>person((i+1)%12,leave),'blue')),leave)
  }
  function greet(i,again){
-  const q=F.greeting(g,i),day=g.day;
+  const q=F.greeting(g,i),day=g.day,next=F.preview(g,i,'greet');
+  const resume=()=>{again();if(next&&(next.unlocked||next.levelUp))tell(result(next))};
   if(q){
    ops.choice({who:q.who,text:q.text,aria:q.who+'的问候',back:again,
     options:q.options.map(({label},index)=>({label,run:()=>{
-     const response=F.answer(g,i,day,index);
+     const response=hours.access(g,i,day,()=>F.answer(g,i,day,index));
      if(!response){again();return}
      save('今天向'+nick(i)+'打了招呼','tap');
-     ops.voice(response,again)
+     ops.voice(response,resume)
     }}))});
    return
   }
   const choices=N.sayings(g,i),line=choices.length?N.voice(g,i,choices[b.people[i].visits%choices.length]):null;
-  if(!F.greet(g,i)){again();return}
+  if(!hours.access(g,i,day,()=>F.greet(g,i))){again();return}
   save('今天向'+nick(i)+'打了招呼','tap');
-  if(!line){again();tell('已向'+nick(i)+'问好');return}
-  ops.voice(line,again)
+  if(!line){resume();return}
+  ops.voice(line,resume)
  }
  function offer(i,leave){
   const opts=F.gifts(g,i);
@@ -99,24 +113,26 @@ function open(g,ops,start='people'){
     bar(a('返回',back,'blue'),a('上一页',()=>fresh(i,leave,n-1),'teal',n===0),a('下一页',()=>fresh(i,leave,n+1),'teal',n===pages-1)),back)
  }
  function confirmGift(i,j,x,leave,back=()=>offer(i,leave)){
+  const day=g.day,next=F.preview(g,i,'gift');
+  if(!next){leave();return}
   show('确认赠礼','bag','<div class="bf-top">'+face(i,'bf-big')+'<section><h3>'+nick(i)+'　·　'+x.name+'</h3><p>'+x.note+'</p><small>'+(x.item?'从鲜箱取走这尾鱼，不获得售鱼款。':'今天只送这一份。')+'</small></section></div>'+
-   bar(a('换一份',back,'blue'),a('送给'+nick(i),()=>{
-    if(!F.give(g,i,j,x.item)){back();tell('这份礼物已不可用');return}
-    save('送给'+nick(i)+'一份'+x.name,'good');leave();tell(nick(i)+'收下了'+x.name+'　·　'+level(i))
+   hint('赠礼 +2　·　'+result(next))+bar(a('换一份',back,'blue'),a('送给'+nick(i),()=>{
+    if(!hours.access(g,i,day,()=>F.give(g,i,j,x.item))){back();tell('这份礼物已不可用');return}
+    save('送给'+nick(i)+'一份'+x.name,'good');leave();tell(next.unlocked||next.levelUp?result(next):nick(i)+'收下了'+x.name+'　·　'+level(i))
    })),back)
  }
  function stories(){
   const ready=F.available(g);
   const cards=F.keys.map(k=>{
-   const j=F.jobs[k],q=F.goal(g,k),v=b[k],n=F.met(g,j.id),hot=ready.includes(k);
+   const j=F.jobs[k],q=F.goal(g,k),v=b[k],n=F.known(g,j.id)||v.done,hot=ready.includes(k);
    return a(face(n?j.id:-1)+'<span><b>'+(n?j.name:F.people[j.id].code)+'　'+v.step+' / 3</b><small>'+(n?q.label:F.people[j.id].hint)+'</small></span>',()=>quest(k,stories),'bf-story '+(hot?'gold':v.done?'teal':'blue'))
   });
-  cards.push(a(icon('lamp')+'<span><b>信物与回放</b><small>纪念墙　'+storyCount()+'</small></span>',wall,'bf-story blue'));
+  cards.push(a(icon('lamp')+'<span><b>信物与回放</b><small>纪念墙　'+F.tokens(g).length+' / 5</small></span>',wall,'bf-story blue'));
   show('人物支线　·　'+(N.weather(g)||'晴')+'　'+B.light(g),'book','<div class="bf-stories">'+cards.join('')+'</div>'+
    bar(a('返回',back,'blue'),a('复兴计划',()=>visit('plan',stories),'teal'),a('街坊手记',()=>visit('chat',stories),'blue')),back,1)
  }
  function quest(k,leave=stories){
-  const j=F.jobs[k],v=b[k],q=F.goal(g,k),script=F.scripts[k],again=()=>quest(k,leave),met=F.met(g,j.id);
+  const j=F.jobs[k],v=b[k],q=F.goal(g,k),script=F.scripts[k],again=()=>quest(k,leave),met=F.met(g,j.id)||v.done;
   const desc=F.briefing(g,k);
   const top=row(face(met?j.id:-1),met?j.name+'　'+title(k):F.people[j.id].code+'　·　等待相识',desc);
   const list=script.acts.map((act,i)=>a('<b>第 '+(i+1)+' 幕　'+(v.step>i?'回看':v.step===i?'当前':'待开启')+'</b><small>'+(i<=v.step&&met?act.name:'…')+'</small>',()=>play(k,i,again,false),v.step>i?'teal':v.step===i?'blue':'',i>=v.step)).join('');
@@ -217,16 +233,17 @@ function open(g,ops,start='people'){
     bar(a('返回',again,'blue'),a('节庆',()=>visit('celebrate',again))),again)
  }
  function wall(){
-  const medals=F.medals(g),open=medals[2].open;
+  const medals=F.medals(g),tokens=F.tokens(g),open=tokens.length>=3;
   const cards=F.keys.map(k=>{
-   const v=b[k],j=F.jobs[k];
-   return a(item(k)+'<small>'+(v.done?j.name:'待收集')+'</small>',()=>quest(k,wall),'bf-token '+(v.done?'gold':'blue bf-muted'))
+   const j=F.jobs[k],has=tokens.includes(k);
+   return a(item(k)+'<small>'+(has?j.name:'待收集')+'</small>',()=>quest(k,wall),'bf-token '+(has?'gold':'blue bf-muted'))
   }).join('');
   const rows=medals.map((q,i)=>row(icon(['lamp','heart','book'][i]),q.title+'　·　'+(q.open?'已点亮':q.prog+' / '+q.need),q.reward)).join('');
   show('街坊纪念墙','lamp','<div class="bf-pins">'+cards+'</div>'+rows+bar(a('返回',back,'blue'),a('看支线',stories,'teal'),
     ...(open?[a('回二楼',()=>visit('loft',wall))]:[])),back,2)
  }
- if(start==='repair'&&F.goal(g,'keeper').type==='repair')repair(back);
+ if(Number.isInteger(start)&&F.people[start])person(start,back);
+ else if(start==='repair'&&F.goal(g,'keeper').type==='repair')repair(back);
  else if(F.keys.includes(start))quest(start,back);
  else ({people,stories,wall}[start]||people)()
 }

@@ -1,3 +1,4 @@
+/* tools/compile_episodes.py 根据编剧提供的分支稿生成。 */
 ((root)=>{
 const data={
   "early": [

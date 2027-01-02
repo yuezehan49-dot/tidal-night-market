@@ -1,0 +1,297 @@
+/* 海域手记与本趟海图 */
+button.mission.compact-air{cursor:pointer;pointer-events:auto;text-align:left;font:inherit}
+#soundings .drift-link{width:100%;min-height:3.3cqw;font-size:1.55cqw;margin:.4cqw 0 .6cqw;padding:.3cqw}
+.dr-report,.dr-plan,.dr-grid h3,.dr-nodes .action{display:flex;align-items:center;justify-content:space-between;gap:.4cqw}
+.dr-report{font-size:1.72cqw;margin:.15cqw 0 1cqw;color:#744131}
+.dr-report b{color:#11685b}
+.dr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw}
+.dr-grid section{display:flex;flex-direction:column;padding:1cqw 1.15cqw;border-radius:.9cqw;color:#ffeac2;background:linear-gradient(#216571,#103844);box-shadow:inset 0 0 0 .24cqw #12394a}
+.dr-grid section:nth-child(2){background:linear-gradient(#255780,#182d52)}
+.dr-grid section:nth-child(3){background:linear-gradient(#414375,#232445)}
+.dr-grid .here{outline:.28cqw solid #d37835;outline-offset:.11cqw}
+.dr-grid h3{font-weight:normal;font-size:2.1cqw;margin:0;color:#fff2c5}
+.dr-grid small,.dr-grid h3 small{font-size:1.4cqw;color:#d1f5ef}
+.dr-grid section p,.dr-grid .dr-drop,.dr-grid .dr-plan{color:#ffdea1;font-size:1.46cqw;line-height:1.22;margin:.53cqw 0}
+.dr-nodes{display:grid;gap:.35cqw;margin:.25cqw 0 .55cqw}
+.dr-grid .action{min-height:3.65cqw;font-size:1.55cqw;padding:.38cqw .83cqw .54cqw;width:100%}
+.dr-nodes .action:disabled{opacity:.69}
+.dr-nodes b{font-size:1.42cqw;font-weight:normal}
+.dr-plan{border-top:1px dashed #fff5cc55;padding-top:.72cqw}
+.dr-plan b{color:#fff6df;font-weight:normal;font-size:1.64cqw}
+.dr-grid .dr-drop{display:flex;min-height:3.55cqw;align-items:center;justify-content:center;margin:.7cqw 0 0;color:#a2eee2}
+.dr-grid+.hint{font-size:1.44cqw;line-height:1.35;margin:.8cqw 0}
+#game .sheet.wide:has(.dr-grid),#game .sheet.wide:has(#soundings){width:81cqw;max-height:53.5cqw}
+#game .sheet:has(.dr-grid) .body{padding:1cqw 1.45cqw}
+#game .dr-grid section{padding:.83cqw 1.07cqw}
+#game .dr-grid .action{min-height:3.4cqw}
+#game .dr-grid+.hint{margin:.55cqw 0;line-height:1.23}
+#game .dr-grid~.actions{margin:.55cqw 0 0}
+#game .sonarStatus span{white-space:nowrap}
+#game .sonarStatus{gap:.35cqw}
+#game #guide.hunt-ready{background:#063f44f0;color:#a7ffcc;box-shadow:0 0 0 .14cqw #6af1bc}
+.dr-toolbar{display:flex;gap:.55cqw}
+#soundings .dr-toolbar .drift-link{flex:1;white-space:nowrap;font-size:1.47cqw}
+#soundings .dr-toolbar .drift-link.teal{flex:1.8}
+.ht-grid b,.ht-badges span,.ht-found{display:flex;align-items:center;gap:.54cqw}
+.ht-grid b{font-size:1.92cqw;color:#fff3b7;font-weight:normal}
+.ht-grid b .ic{width:3.8cqw;height:3.8cqw}
+.ht-grid section p{color:#ffe495;line-height:1.38;min-height:4.25cqw;font-size:1.55cqw}
+.ht-grid section small{font-size:1.5cqw;line-height:1.45}
+.ht-badges{display:flex;justify-content:space-between;align-items:center;padding:.4cqw .8cqw;border-bottom:.18cqw dashed #ad7546;font-size:1.65cqw}
+.ht-badges .ic{width:3.4cqw;height:3.4cqw}
+.ht-found{margin-top:.84cqw;justify-content:center;color:#216352}
+#game .ht-found .action{min-height:4.12cqw;padding:.41cqw 1.01cqw;font-size:1.5cqw}
+#deep-swim:has([data-swim="equip"]) .dp-readout{width:49cqw}
+#deep-swim:has([data-swim="equip"]) .dp-foot{gap:.66cqw}
+#deep-swim:has([data-swim="equip"]) .dp-foot button{padding:.34cqw .65cqw}
+#deep-swim:has([data-swim="equip"]) .dp-foot button[data-swim="next"]{width:10cqw}
+#deep-swim .dp-foot button[data-swim="equip"]{width:10cqw}
+#deep-swim:has([data-swim="equip"]) .dp-foot button[data-swim="cast"]{width:14.4cqw}
+#deep-swim .dp-shade section{width:73cqw;font-size:1.66cqw;line-height:1.38}
+#deep-swim .dp-shade section p{margin:.7cqw 0}
+/* 掌勺分工 */
+.cf-guest,.cf-pick h3,.cf-pick p,.cf-cook{display:flex;align-items:center;gap:1cqw}
+.cf-guest{padding-bottom:.85cqw;color:#523829}
+.cf-guest .ic,.cf-pick h3 .ic{width:4.1cqw;height:4.1cqw}
+.cf-guest b,.cf-guest small,.cf-pick small{display:block;font-weight:normal}
+.cf-guest b{font-size:2.04cqw}
+.cf-guest small,.cf-pick small{font-size:1.55cqw}
+.cf-pick{display:grid;grid-template-columns:1fr 1fr;gap:.93cqw}
+.cf-pick section{background:#124252;padding:1.28cqw;border:.25cqw solid #0f3647;color:#bef7ef;box-shadow:inset 0 .26cqw #31606b}
+.cf-pick section+section{background:#543445;box-shadow:inset 0 .26cqw #80454c;color:#ffe3b1;border-color:#432538}
+.cf-pick section h3,.cf-pick section p{margin:0 0 .6cqw;color:#fff3ca;font-size:2.02cqw;font-weight:normal}
+.cf-pick section p{justify-content:space-between;margin:.4cqw 0 .85cqw}
+.cf-pick p strong{font-weight:normal}
+.cf-pick p span{color:#ffd575}
+.cf-pick section .action{display:block;margin-top:1.15cqw;width:100%;font-size:1.86cqw}
+.cf-cook{flex-direction:column;text-align:center;padding:.7cqw}
+.cf-cook .ic{width:8.2cqw;height:8.2cqw}
+.cf-cook b{color:#6e4228;font-size:2.06cqw}
+.cf-line{background:#113b4b;border:.24cqw solid #3e2029;width:77%;height:1.86cqw;padding:.12cqw}
+.cf-line i{display:block;height:100%;background:#4ac990;box-shadow:inset 0 .25cqw #91f3b5}
+#game .menu-grid .ss-dish em.cf-level{display:inline-block;font-size:1.17cqw;color:#0f604e;background:#b2efd1;margin-left:.4cqw;padding:.05cqw .3cqw;line-height:1.34}
+.cf-cost{padding:.56cqw .9cqw;text-align:center;background:#ffddac;color:#623320;font-size:1.54cqw}
+
+/* 只有已熟练的冷灶才显示分工。分工键独立于调味键，避免上菜后下一桌误触。 */
+.rs-take{position:absolute;left:2.5cqw;bottom:14.22cqw;display:grid;grid-template-columns:13.1cqw 16cqw;gap:.9cqw}
+.rs-take[hidden]{display:none!important}
+.rs-take .action{padding-inline:.4cqw;min-height:5.4cqw;gap:.55cqw;white-space:nowrap;font-size:1.68cqw}
+.rs-take .action:disabled,.rs-auto .rs-buttons .action{opacity:1;filter:none;color:#d8e5de;background:#244450;border-color:#63858c;box-shadow:inset 0 -.39cqw #173545,0 0 0 .2cqw #162338}
+.rs-auto .rs-meter>div{background:repeating-linear-gradient(110deg,#34847c 0 1.3cqw,#45ab8d 1.3cqw 2.6cqw)}
+.rs-auto .rs-meter em{color:#a4fada}
+#game.touch-hints .rs-take .key{display:none}
+#game.touch-hints .rs-take .action{font-size:1.9cqw;min-height:5.9cqw}
+
+
+/* 港湾小赛沿用原面板、字体和画布。两种玩法的拾取键和底栏始终固定。 */
+#game .sheet:has(.pg-wrap){width:79cqw;max-height:53cqw}
+#game .sheet:has(.pg-wrap) .body{padding:.98cqw 1.36cqw 1.29cqw}
+.pg-wrap{color:#503140;text-align:center;font-size:1.75cqw;font-variant-numeric:tabular-nums}
+.pg-wrap :is(b,strong,i){font-style:normal;font-weight:400}
+.pg-wrap button{touch-action:manipulation}
+.pg-stats,.pg-head,.pg-tiers,.pg-rounds,.pg-options,.pg-ctl,.pg-score{display:flex;align-items:center;gap:.82cqw}
+.pg-head,.pg-stats{justify-content:space-between;background:#17384d;padding:.61cqw 1.25cqw;color:#fff5c5;min-height:3.9cqw}
+.pg-head strong,.pg-stats b{color:#a5f7d1;font-size:1.93cqw}
+.pg-head b{font-size:1.96cqw;color:#ffdc83;min-width:10cqw;text-align:right}
+.pg-stats{margin-bottom:.85cqw;background:#f7d39b;border:.19cqw solid #ce9258;color:#673c31}
+.pg-stats b{color:#0c604f}
+.pg-scene{position:relative;border:.32cqw solid #102539;background:#17293a}
+.pg-scene>canvas{display:block;width:100%;image-rendering:pixelated}
+.pg-cover{display:grid;place-items:center;position:absolute;inset:0;background:#113348f5;color:#fff1ce;z-index:2;font-size:2.34cqw}
+.pg-cover[hidden]{display:none}
+.pg-wrap p.pg-rule{font-size:1.77cqw;line-height:1.52;margin:.85cqw 0}
+.pg-tip{font-size:1.62cqw;margin:.85cqw 0 .15cqw;color:#704832}
+.pg-tiers>span,.pg-rounds>span{flex:1;padding:.64cqw .46cqw;background:#f5d7a0;box-shadow:inset 0 -.32cqw #d19353;font-size:1.61cqw}
+.pg-tiers b{color:#893424}
+.pg-tiers .won,.pg-tiers .won b{color:#d5ffda;background:#1d665e;box-shadow:none}
+.pg-time{height:1.02cqw;background:#143145;border-inline:.3cqw solid #143145}
+.pg-time i{display:block;width:100%;height:100%;background:#61ebc2;transform-origin:left}
+.pg-low .pg-time i{background:#ff885e}
+.pg-low .pg-head b{color:#ffaf85}
+.pg-options,.pg-ctl{gap:1.03cqw;margin-top:.68cqw}
+.pg-opt{position:relative;flex:1;min-height:5.8cqw;padding:.42cqw .12cqw .62cqw;background:#1b695f;color:#ffefc3;border:.21cqw solid #143a46;box-shadow:inset 0 -.44cqw #113d4c,inset 0 .25cqw #54b4a4;display:flex;align-items:center;justify-content:center;gap:.54cqw;cursor:pointer;font:inherit;font-size:1.79cqw;white-space:nowrap}
+.pg-opt:focus-visible{outline:.35cqw solid #e5612f;outline-offset:.2cqw}
+.pg-opt:active:not(:disabled){color:#fff19e;background:#14534a}
+.pg-opt[data-type="pearl"]{background:#ffcb50;box-shadow:inset 0 -.44cqw #ba5b36,inset 0 .25cqw #ffec8c;color:#4c2732}
+.pg-opt[data-type="crab"]{background:#9b3730;box-shadow:inset 0 -.44cqw #5d2438,inset 0 .25cqw #ee7757;color:#fff2ca}
+.pg-opt:disabled{background:#305066;color:#d4e4e1;box-shadow:inset 0 -.47cqw #1b3444;cursor:default;opacity:1}
+.pg-opt .keys-only{font-size:1.5cqw;padding:.29cqw .4cqw;border:.15cqw solid currentColor}
+.pg-shore .pg-opt::after{content:"";position:absolute;inset:-8.4cqw 0 0}
+.pg-hint{margin-top:.72cqw;font-size:1.87cqw;min-height:2.81cqw;line-height:1.5;color:#213c47}
+.pg-hint.pg-warn{color:#98302a}
+.pg-ctl>.action{flex:1;font-size:2.02cqw;min-height:5.25cqw}
+.pg-ctl>.pg-main{flex:1.54}
+.pg-ctl>.pg-main:disabled{opacity:1;background:#bb906a;color:#462c28;box-shadow:inset 0 -.42cqw #815348;border-color:#915930}
+.pg-order{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1.12cqw}
+.pg-order>span{position:relative;display:grid;justify-items:center;place-content:center;gap:.15cqw;width:7.91cqw;height:9.5cqw;font-size:2.54cqw;background:#fff2bd;border:.3cqw solid #a95c3a;outline:.23cqw solid #271c32;color:#66301f;box-shadow:inset 0 -.58cqw #e6b365,0 .56cqw #251d31}
+.pg-order>span.next{outline:.37cqw solid #b2ffd0;color:#e4ffbc;background:#176a67;border-color:#205052;box-shadow:inset 0 -.58cqw #133648}
+.pg-order>span.ok{background:#bbf7ca;box-shadow:inset 0 -.58cqw #65ab88}
+.pg-order>span.bad{background:#ffbc95;box-shadow:inset 0 -.58cqw #d06c49}
+.pg-order b{font-size:1.76cqw;line-height:1.1}
+.pg-order i{position:absolute;top:-1cqw;right:-.82cqw;background:#116553;color:white;border:.17cqw solid #162537;font-size:1.65cqw;padding:.17cqw .48cqw}
+.pg-order .bad i{background:#a13035}
+.pg-order .ic{width:5.1cqw;height:5.1cqw}
+.pg-opt .ic{width:4.85cqw;height:4.85cqw}
+.pg-score{justify-content:center;background:#17394b;color:#b3fad2;margin-bottom:1cqw;padding:1.08cqw 0;gap:1.74cqw;font-size:2.09cqw}
+.pg-score strong{font-size:3.97cqw;color:#ffe190}
+.pg-score .ic{width:5.8cqw;height:5.8cqw}
+.pg-rounds{margin-bottom:1.3cqw}
+.pg-rounds b{display:block;color:#0e6954;font-size:2.28cqw;margin-top:.42cqw}
+#game.touch-hints .pg-opt{font-size:1.99cqw}
+#game.touch-hints :is(.pg-opt,.pg-ctl>.action){min-height:6.18cqw}
+
+
+/* 横屏留给指腹的范围。按键的上下边缘不挤占相邻菜品。 */
+#game.touch-hints .sheet:has(.cf-pick){width:68cqw;max-height:53cqw}
+#game.touch-hints .sheet:is(:has(.cf-pick),:has(.cf-cook)) .action{min-height:5.84cqw;font-size:2.02cqw}
+#game.touch-hints .sheet:has(.cf-pick) .hint,
+#game.touch-hints .cf-guest small,#game.touch-hints .cf-pick small{font-size:1.76cqw}
+#game.touch-hints .ss-columns .recipe .action:not(.ss-dish){min-height:5.25cqw;min-width:5.98cqw}
+#game.touch-hints .menu-grid .ss-dish em.cf-level{font-size:1.43cqw}
+
+
+/* 让沿岸图、三个地标和两项小赛在同一屏可见。 */
+#game .sheet:has(.sw-guide){max-height:53.4cqw}
+#game .sheet:has(.sw-guide) .body{padding-block:.86cqw 1.06cqw}
+#game.touch-hints .sw-guide .actions .action{min-height:5.22cqw}
+
+
+#game .ht-grid section b{white-space:nowrap}
+#game .ht-grid section b .action{width:auto;min-width:7.8cqw;flex:none;margin-left:auto;font-size:1.52cqw;line-height:1.15;min-height:4.25cqw;padding:.46cqw 1.06cqw .73cqw}
+#game .ht-grid section.here b .action:disabled{color:#312639;background:#ffca58;filter:none;opacity:1;border-color:#ffd779;box-shadow:inset 0 -.32cqw #dd8946}
+#game .ht-grid section:focus-visible{outline:.29cqw solid #ed973c;outline-offset:.22cqw}
+#game.touch-hints .ht-grid section b .action,#game.touch-hints .ht-found .action{min-height:5.12cqw}
+
+
+/* 触屏的手记把横向空位让给按钮和说明。保留三列，缩短同列间距以容纳完整的下潜索。 */
+#game.touch-hints .sheet.wide:has(.dr-grid){width:93cqw;max-height:54.4cqw}
+#game.touch-hints .sheet:has(.dr-grid) .body{padding:.54cqw 1.1cqw .69cqw}
+#game.touch-hints .dr-report{margin:.06cqw .35cqw .52cqw}
+#game.touch-hints .dr-grid:not(.ht-grid) section{padding:.6cqw 1.04cqw}
+#game.touch-hints .dr-grid:not(.ht-grid) h3{line-height:1.24}
+#game.touch-hints .dr-grid:not(.ht-grid) p{margin:.29cqw 0;font-size:1.6cqw}
+#game.touch-hints .dr-grid .dr-nodes{gap:.46cqw;margin:.23cqw 0 .4cqw}
+#game.touch-hints .dr-grid .dr-plan{margin:.2cqw 0 .09cqw;padding-top:.36cqw}
+#game.touch-hints .dr-grid .dr-drop{min-height:0;margin:.38cqw 0 0;flex:1}
+#game.touch-hints .dr-grid .action{min-height:5.05cqw;font-size:1.83cqw;padding-inline:1.17cqw}
+#game.touch-hints .dr-grid .action b{font-size:1.65cqw}
+#game.touch-hints .dr-grid:not(.ht-grid) small{font-size:1.49cqw;line-height:1.16}
+#game.touch-hints .dr-grid+.hint{margin:.36cqw .22cqw;font-size:1.53cqw}
+#game.touch-hints .dr-grid~.actions{padding:0 .16cqw .33cqw;margin-top:.38cqw}
+#game.touch-hints .dr-grid~.actions .action,#game.touch-hints .pg-wrap .actions .action{min-height:5.25cqw}
+#game.touch-hints .ht-found .action{min-height:5.56cqw;font-size:1.68cqw}
+#game.touch-hints .ht-grid section b .action{font-size:1.64cqw;min-width:9.38cqw}
+#game.touch-hints .sheet:has(.dr-grid,.pg-wrap,.ss-board,.cf-pick,.cf-cook,.queue-line,.tn-card,#soundings,.rc-board) .close{position:relative;width:4.3cqw;height:3.1cqw}
+#game.touch-hints .sheet:has(.dr-grid,.pg-wrap,.ss-board,.cf-pick,.cf-cook,.queue-line,.tn-card,#soundings,.rc-board) .close:after{content:"";position:absolute;inset:-1.03cqw -.63cqw}
+#game.touch-hints .sheet:has(.dr-grid,.pg-wrap,.ss-board,.cf-pick,.cf-cook,.queue-line,.tn-card,#soundings,.rc-board) .close .svg{width:1.93cqw}
+#game.touch-hints .sheet.wide:has(.ss-board,.queue-line){max-height:54.5cqw}
+#game.touch-hints .ss-board .pantry .action,#game.touch-hints .ss-board>.actions .action,
+#game.touch-hints .ss-columns aside .action{min-height:5.18cqw}
+#game.touch-hints .sheet:has(.queue-line) .body{padding:.75cqw 1.4cqw .99cqw}
+#game.touch-hints .sheet:has(.queue-line) .body .action{min-height:4.88cqw}
+#game.touch-hints .tn-card .actions .action{min-height:5.25cqw}
+#game.touch-hints .rs-board .action{min-width:7.7cqw;min-height:5.36cqw}
+#game.touch-hints .rs-back .action{min-height:5.92cqw}
+#game.touch-hints .sheet .pg-options button,#game.touch-hints .rs-side button{touch-action:none}
+
+/* 通往海域手记和渔具的潜点图同样要方便手指点选。 */
+#game.touch-hints .sheet.wide:has(#soundings){width:94cqw;max-height:54.6cqw}
+#game.touch-hints .sheet:has(#soundings) .body{padding:.65cqw 1.2cqw .75cqw}
+#game.touch-hints #soundings{grid-template-columns:34.5cqw 1fr}
+#game.touch-hints #soundings .mapKey button,#game.touch-hints #soundings .sonarStatus button{min-height:4.14cqw;min-width:6.5cqw;font-size:1.6cqw}
+#game.touch-hints #soundings .dr-toolbar .drift-link{min-height:5.17cqw;font-size:1.72cqw;margin:.1cqw 0 .45cqw}
+#game.touch-hints #soundings .sonarList{gap:.36cqw}
+#game.touch-hints #soundings .sonarList .sonarline{min-height:4.05cqw}
+#game.touch-hints #soundings .shoals{margin-top:.46cqw}
+#game.touch-hints #soundings .shoals button{min-height:3.92cqw;font-size:1.59cqw}
+#game.touch-hints #soundings+.sonarFoot{margin-top:.5cqw;padding-top:.48cqw}
+#game.touch-hints .sonarFoot .action{min-height:5.05cqw;min-width:10.6cqw}
+/* 流水图自身也是尺寸容器，用 em 让表头和全页按钮等高。 */
+#game.touch-hints .ss-board .ss-today{max-height:3.36em}
+#game.touch-hints #hud:has(#airfill) :is(.corner>button,.compact-air,#seagoal){min-height:5.1cqw}
+
+/* 海图中的目标和玩法用编号相连，触屏在右侧也能选中挨得很近的点。 */
+#game .sheet.wide:has(.rc-board){width:94cqw;max-height:54.9cqw}
+#game .sheet:has(.rc-board) .body{padding:.68cqw 1.03cqw .78cqw}
+.rc-board{display:grid;grid-template-columns:34.7cqw minmax(0,1fr);gap:1cqw;color:#ecffef}
+#hud .run-chart-key{position:absolute;left:20.4cqw;top:1.65cqw;min-height:4.95cqw;min-width:7.8cqw;justify-content:center;background:#154d60f7;border-color:#80e6cc;color:#dbfff7;gap:.55cqw;font-size:1.77cqw}
+#game.compact-hud #hud .run-chart-key{left:25.6cqw;top:2.08cqw;min-height:5.1cqw}
+#hud.descending .run-chart-key{visibility:hidden}
+.rc-board>div:first-child{display:flex;flex-direction:column;background:#0c2944;border:.21cqw solid #10263b}
+.rc-top,.rc-chart>div,.rc-row>div:first-child,.rc-preview>div{display:flex;align-items:center;justify-content:space-between}
+.rc-top{font-size:1.49cqw;min-height:3.5cqw;color:#c5ffeb;padding:0 .6cqw}
+.rc-top span+span{color:#ffdd82}
+.rc-chart{display:flex;flex-direction:column;flex:1}
+.rc-chart canvas{display:block;width:100%;cursor:crosshair;image-rendering:pixelated;touch-action:manipulation}
+.rc-chart>div{flex:1;min-height:2.65cqw;font-size:1.46cqw;padding:0 .94cqw;color:#aff8fa}
+.rc-chart>div span:nth-child(2){color:#ffda75}
+.rc-right{display:grid;grid-template-rows:repeat(3,1fr) auto;gap:.54cqw}
+.rc-row{padding:.32cqw .68cqw .6cqw;background:#115658;border:.18cqw solid #0e3641;display:grid;align-content:space-between}
+.rc-row.rc-band1{background:#194365}
+.rc-row.rc-band2{background:#302e60}
+.rc-row>div:first-child{font-size:1.56cqw;line-height:1.25;min-height:2.41cqw;color:#bfffea}
+.rc-row b{font-size:1.91cqw;font-weight:400;color:#fff0bc}
+.rc-row b em{font-size:1.45cqw;font-style:normal}
+.rc-row .rc-boost{color:#ffdf82}
+.rc-pins{display:grid;grid-template-columns:1fr 1fr 1.18fr .93fr;gap:.57cqw;padding-top:.32cqw}
+#game .rc-pins .action{padding:.29cqw .18cqw .5cqw;min-height:5.57cqw;flex-direction:column;gap:.05cqw;font-size:1.56cqw;line-height:1.23}
+.rc-pins .action strong,.rc-pins .action small{font-weight:normal;font-size:1.64cqw}
+.rc-pins .action small{font-size:1.42cqw}
+#game .rc-pins .action[aria-pressed=true]{color:#3f271f;background:#ffdb84;border-color:#ffad40;box-shadow:inset 0 -.34cqw #df863c,0 0 0 .12cqw #fff2b4}
+#game .rc-pins .action:disabled{opacity:.63}
+.rc-anchor{display:flex;align-items:center;justify-content:center;border:.15cqw dashed #e3f9ff66;font-size:1.49cqw}
+.rc-preview{display:grid;background:#ffe1a0;color:#56402d;border:.16cqw solid #c48841;align-content:center;min-height:6.12cqw;padding:0 .96cqw;font-size:1.62cqw;line-height:1.46}
+.rc-preview strong{font-size:1.81cqw;font-weight:400;color:#0e5457}
+.rc-preview.rc-low{background:#ffd2ae;border-color:#bd542d}
+.rc-preview.rc-low strong{color:#9c312d}
+.rc-help{font-size:1.56cqw;line-height:1.34;color:#6f4029;margin:.36cqw 0 .12cqw}
+#game .rc-help+.actions{margin:.24cqw 0 .29cqw;padding:0 .14cqw;flex-wrap:nowrap}
+#game .rc-help+.actions .action{min-height:5.06cqw;padding-inline:.6cqw;font-size:1.81cqw}
+#game .rc-help+.actions .rc-sail{flex:1.55}
+
+/* 单灶分工比较同一份原料。第三格和第八格是两次晋升。 */
+#game .sheet:has(.cf-pick){width:68cqw;max-height:53.6cqw}
+#game .sheet:has(.cf-pick) .body{padding:1cqw 1.65cqw 1.28cqw}
+#game .cf-guest{padding-bottom:.7cqw}
+#game .cf-pick section{padding:.87cqw 1.3cqw 1.05cqw}
+.cf-pick h3 .keys-only{margin-left:auto;color:#cdebe4;font-size:1.42cqw;border:.14cqw solid #99b0b3;padding:.15cqw .5cqw}
+.cf-pick .cf-net{color:#fff6d6;font-size:2.42cqw;line-height:1.26}
+#game .cf-pick p{margin:.35cqw 0 .42cqw}
+#game .cf-pick section .action{margin-top:.72cqw;min-height:5.31cqw;padding:.42cqw .4cqw .65cqw}
+.cf-rank{background:#f7d89d;border:.16cqw solid #c89457;padding:.65cqw 1.23cqw;margin-top:.76cqw;font-size:1.6cqw;color:#5a3441}
+.cf-rank div{display:flex;justify-content:space-between;align-items:center}
+.cf-rank b{font-weight:400;font-size:1.75cqw;color:#1c5157}
+.cf-rank i{display:flex;gap:.37cqw;margin-top:.48cqw}
+.cf-rank em{flex:1;height:.82cqw;background:#c8935e}
+.cf-rank em:nth-child(3){margin-right:.64cqw}
+.cf-rank em.cf-full{background:#168881}
+.cf-note{margin-top:.52cqw;font-size:1.59cqw;line-height:1.27;color:#71452c}
+#game .cf-note+.actions{margin-top:.69cqw;margin-bottom:.12cqw}
+
+/* 两灶分别授权，随时停续单，不占用起锅和调味的位置。 */
+.rs-take{grid-template-columns:14.1cqw 15.45cqw 13.65cqw}
+.rs-take .action[hidden]{display:none!important}
+.rs-take .rs-repeat{grid-column:3}
+.rs-take .rs-repeat[aria-pressed=true]{background:#ffd16a;color:#51272a;box-shadow:inset 0 -.41cqw #d68741,0 0 0 .21cqw #14233b}
+.rs-take .rs-repeat[aria-pressed=true] .key{color:inherit;border-color:currentColor}
+
+
+/* 锁定目标后显示动作读秒，避免平时在所有鱼上方堆文字。 */
+#game #hud:has(#airfill) #guide[data-beat]{min-width:21.6cqw;max-width:30.8cqw;padding:.48cqw .62cqw .85cqw;font-size:1.58cqw;line-height:1.32;text-align:center;color:#fff1c2;background:#0b263df2;white-space:normal;text-wrap:balance;--beat:#ffdc7f}
+#game #hud #guide[data-beat][data-phase=ready]{--beat:#86ffbe;background:#093d44f5;color:#c0ffe0}
+#game #hud #guide[data-beat][data-phase=counter]{--beat:#ffae77;background:#532935f5}
+#game #hud #guide[data-beat]::before{content:attr(data-beat);font-size:1.66cqw;color:var(--beat);display:block;white-space:nowrap}
+#game #hud #guide[data-beat]::after{content:"";position:absolute;inset:auto 0 0;height:.52cqw;background:linear-gradient(to right,var(--beat) var(--hunt-fill),#376076 var(--hunt-fill))}
+#game .ht-found .action{display:grid;justify-items:center;gap:.16cqw;flex:1;max-width:25.3cqw;line-height:1.27;min-height:6.26cqw;white-space:nowrap;padding-inline:.35cqw}
+#game .ht-found .action b{font-weight:400;font-size:1.76cqw}
+#game .ht-found .action small{font-size:1.49cqw;color:#19505b}
+#game .ht-found .action:disabled small{color:inherit}
+#game .rc-help+.actions .rc-hunt{color:#ffe794;background:#154d60;border-color:#ffdc7f}
+#game .rc-help+.actions .rc-hunt:hover{background:#226978}
+#game.touch-hints .sheet:has(.double-row) .action{min-height:5.14cqw}
+
+#game .rc-help+.actions .rc-order{display:flex;flex-direction:column;gap:.07cqw;flex:1.24;padding:.16cqw .24cqw .34cqw;line-height:1.19}
+.rc-order small{font-size:1.38cqw}
+.rc-order b{font-size:1.63cqw;font-weight:400}
+#game .rc-help+.actions .rc-order:disabled{background:#b1dace;color:#164750;filter:none;opacity:1}
+

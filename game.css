@@ -51,6 +51,10 @@ button:active:not(:disabled){translate:0 .22cqw}
 .corner{position:absolute;top:1.9cqw;right:1.9cqw;display:flex;gap:1.1cqw;align-items:center}
 .tool{width:3.94cqw;height:3.78cqw;display:flex;align-items:center;justify-content:center}
 .tool .ic{width:2.66cqw;height:2.66cqw}
+.title-song{position:absolute;bottom:1.36cqw;right:1.65cqw;display:flex;gap:.53cqw;align-items:center;padding:.32cqw .82cqw .42cqw;background:#102841ed;border:.14cqw solid #83c9bd;box-shadow:0 .14cqw 0 .13cqw #13253d;font-size:1.63cqw;line-height:1.35;color:#fff0c7}
+.title-song svg{width:1.92cqw;height:1.92cqw;fill:#ffce68}
+.title-song span{margin-left:.15cqw;color:#aee3da}
+#game.touch-hints .title-song{min-height:4.65cqw;padding-inline:1cqw;font-size:1.93cqw}
 .titlefoot{position:absolute;bottom:1.25cqw;left:1.6cqw;color:#def5e6;font-size:1.29cqw;text-shadow:0 .16cqw #092c43}
 .titlehint{position:absolute;left:17cqw;width:20.6cqw;top:49cqw;color:#fff8cd;text-shadow:.12cqw .16cqw #172841;text-align:center;font-size:1.44cqw}
 #message{position:absolute;z-index:39;left:50%;top:11cqw;transform:translateX(-50%);padding:.75cqw 1.28cqw;color:#fff2bb;background:#0b2335ef;box-shadow:0 .2cqw #1d203b,inset 0 0 0 .14cqw #76b4a7;opacity:0;transition:opacity .15s;white-space:nowrap;pointer-events:none}

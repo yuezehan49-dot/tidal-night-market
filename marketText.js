@@ -1,3 +1,4 @@
+/* 从剧情扩展稿提取，见 tools/compile_market_events.py。 */
 (function(root){
 "use strict";
 const data={

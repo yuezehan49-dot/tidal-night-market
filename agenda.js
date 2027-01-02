@@ -40,7 +40,8 @@ function list(g,P){
  const now=[...select(['mail','ready']),...guests.filter(it=>it.stage==='due'),...select(['taken']),...shifts.filter(it=>it.stage==='open')];
  if(g.rush?.queue){
   const seats=g.rush.queue,used=g.stock.map(()=>0);
-  let price=0;for(const {dish,fish} of seats){used[fish]++;price+=P.menuPrice(g,dish)}
+  let price=0;const served=Array(6).fill(0);
+  for(const [i,{dish,fish}] of seats.entries()){used[fish]++;price+=P.menuPrice(g,dish,served[dish]++,i)}
   const missing=P.total(used.map((n,i)=>Math.max(0,n-g.stock[i])));
   const shared=P.total(C.spent(g,seats,'rush'));
   now.push({kind:'supper',id:'rush',stage:'planned',icon:'dish'+seats[0].dish,

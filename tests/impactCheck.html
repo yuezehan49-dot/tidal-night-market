@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮汐夜市 · 四声盲听</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ffefd2;background:#112e45;font:17px/1.6 system-ui,sans-serif}
+main{width:min(100% - 32px,600px);margin:5vh auto;padding:clamp(14px,5vw,32px);background:#193b53;border-top:5px solid #ffc565}
+header,footer{color:#b5e2df;font-size:15px}h1{font-size:clamp(24px,4.4vw,32px);line-height:1.3;margin:.65em 0}
+button{font:inherit;line-height:1.2;padding:12px 18px;margin:6px 6px 6px 0;border:1px solid #94d8c6;background:#163144;color:inherit;min-height:48px;cursor:pointer}
+button:disabled{opacity:.46;cursor:default}button.primary{background:#ffca70;color:#193149;border-color:#ffca70}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}footer{margin-top:20px;border-top:1px solid #45818b;padding-top:12px}
+#msg{min-height:2em;margin:8px 0;color:#ffda94}table{width:100%;margin:12px 0;border-collapse:collapse}
+td,th{text-align:left;padding:6px;border-bottom:1px solid #55818b}
+</style>
+<main>
+<header>潮汐夜市　/　音效盲听</header>
+<h1 id="title">准备好耳机或扬声器</h1>
+<section id="stage"></section><p id="msg" role="status"></p>
+<footer>四段声音按随机顺序播放，可重听。每人只答一轮。<br>匿名记录只保留在当前页面，刷新或关闭会清空。请主持人在结束前导出。</footer>
+</main>
+<script src="../audioAssets.js"></script><script src="../soundscape.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names={cook:'起锅',hit:'命中',coin:'金币',net:'收网'},ids=Object.keys(names);
+const records=[],audio=TideSound.create({bank:TideAudioAssets,levels:TideAudioMix,load:()=>({music:false,ocean:false,effectsVolume:70})});
+const screen=(text,content)=>{$('title').textContent=text;$('stage').innerHTML=content;$('msg').textContent=''};
+function control(label,fn,primary=false){
+ const b=document.createElement('button');b.textContent=label;b.onclick=fn;
+ if(primary)b.className='primary';
+ $('stage').append(b);return b
+}
+function queue(){
+ const list=[...ids];
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+ return list
+}
+function waitFor(test,ok,bad){
+ const end=performance.now()+8000;
+ function check(){
+  if(test())ok();
+  else if(performance.now()>end)bad();
+  else requestAnimationFrame(check)
+ }
+ check()
+}
+function standby(){
+ if(records.length===10)return summary();
+ screen('第 '+(records.length+1)+' 位听众','请独立判断每一段声音是否有打击感。<br>若听不到声音，请主持人先检查设备。<br>');
+ const start=control('开始盲听',()=>{
+  start.disabled=true;audio.unlock();$('msg').textContent='正在准备本地音效…';
+  waitFor(()=>audio.status.context==='running'&&ids.every(k=>audio.samples[k]==='ready'),()=>round(queue(),{}),()=>{
+   start.disabled=false;$('msg').textContent='声音未能解锁或解码，请检查设备后重试。本轮未计入。'
+  })
+ },true);
+ if(records.length)control('主持人导出记录',download)
+}
+function round(order,votes){
+ const i=Object.keys(votes).length,k=order[i];
+ if(!k){
+  screen('整组听感','听完四段声音后，你觉得这一组有打击感吗？<br>');
+  const submit=overall=>{records.push({order,votes,overall});standby()};
+  control('有打击感',()=>submit(true));control('偏弱',()=>submit(false));return
+ }
+ screen('声音 '+(i+1)+' / 4','');
+ const play=control('播放',()=>{
+  audio.unlock();
+  if(audio.status.context!=='running'){ $('msg').textContent='请再次点播放，确认设备有声音。';return }
+  play.disabled=yes.disabled=no.disabled=true;audio.sfx(k);$('msg').textContent='正在播放…';
+  const until=performance.now()+1000*(TideAudioMix[k][1]+.22);
+  waitFor(()=>performance.now()>=until,()=>{
+   play.disabled=yes.disabled=no.disabled=false;play.textContent='重听';$('msg').textContent='请选择这一段的听感。'
+  },standby)
+ },true);
+ const choose=v=>{votes[k]=v;round(order,votes)};
+ const yes=control('有打击感',()=>choose(true)),no=control('偏弱',()=>choose(false));
+ yes.disabled=no.disabled=true
+}
+function summary(){
+ const n=records.filter(r=>r.overall).length;
+ screen('盲听完成 · 10 人','整组有打击感 '+n+' / 10，'+(n>=8?'达到':'未达到')+' 8 人目标。'+
+ '<table><tr><th>音效</th><th>有打击感</th></tr>'+ids.map(k=>'<tr><td>'+names[k]+'</td><td>'+records.filter(r=>r.votes[k]).length+' / 10</td></tr>').join('')+'</table>');
+ control('导出匿名记录',download,true)
+}
+function download(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({names,records},null,2)],{type:'application/json'}));
+ a.download='潮汐夜市-四声盲听-'+records.length+'人.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+document.addEventListener('visibilitychange',()=>audio.hide(document.hidden));
+standby()
+</script></html>

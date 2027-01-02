@@ -1,0 +1,78 @@
+.mix-level{display:grid;grid-template-columns:7cqw 1fr 8cqw auto;gap:1.35cqw;align-items:center;min-height:8cqw;border-bottom:.18cqw dashed #c99259}
+.mix-level input{width:100%;accent-color:#106764;touch-action:pan-y;height:5.5cqw;min-width:0}
+.mix-level output{text-align:right;color:#195566;font-variant-numeric:tabular-nums}
+.mix-level input:focus-visible{outline:.32cqw solid #99532d;outline-offset:.23cqw}
+/* 新人卡和抽屉共享今日进度。 */
+#game.compact-hud .fh-task.mission{display:block;width:39.5cqw;max-width:39.5cqw;padding:.9cqw 1.18cqw;line-height:1.25;box-shadow:0 .48cqw #061629b0}
+.fh-line,.fh-steps{display:flex;justify-content:space-between;align-items:center;gap:.42cqw}
+.fh-line,.fh-line b{font-size:1.34cqw;font-weight:400;letter-spacing:0;color:#fbd789}
+.fh-line .key{font-size:1.25cqw;padding:.13cqw .38cqw}
+.fh-steps{font-size:1.52cqw;color:#9fe9db;line-height:1.47;margin:.32cqw 0;padding:.35cqw 0;border-top:.13cqw solid #356070;border-bottom:.13cqw solid #356070}
+.fh-steps .checked,.dr-today button.done{text-decoration:line-through;color:#9ab4b4}
+.fh-goal{display:block;font-size:1.78cqw;color:#ffefc9;white-space:normal}
+#game .fh-first .action{min-width:16cqw;min-height:5.55cqw;gap:.6cqw;font-size:2.05cqw}
+.dr-today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.62cqw;padding:.81cqw;background:#153853}
+.dr-today b{grid-column:1/-1;font-size:1.68cqw;color:#ffd579}
+#game .dr-today button{font-size:1.5cqw;padding:.52cqw 0;min-height:4.7cqw;white-space:normal}
+#game .dr-today button.done{opacity:1;background:#153853}
+#game .dr-today button.later{opacity:1;color:#c1d5d8;background:#153853;box-shadow:none;border-color:#42677b}
+#game .hud-drawer footer button.action{padding-inline:.56cqw}
+#game .compact-dock button[hidden],#game .compact-corner button[hidden]{display:none}
+.buzz-simple .buzz-head,#game .buzz-simple .buzz-dish{grid-template-columns:6cqw 34cqw auto 13cqw}
+.buzz-bottom{display:flex;gap:1cqw;margin-top:.8cqw;align-items:center;justify-content:space-between}
+#game .buzz-bottom button.action{min-height:4.7cqw;font-size:1.84cqw;flex:none;padding:.7cqw 1.35cqw}
+#game .buzz-bottom .buzz-tip{margin:0;font-size:1.57cqw}
+#game.compact-hud:not(.in-room) #hud:has(.fh-task) .place{max-width:26cqw}
+#game .drawer-body>.dr-today{flex:none}
+
+/* 计时带用文字和长度同时提示，覆盖在灶台背景上，保留两侧操作区。 */
+.guest-clock:not([hidden]){position:absolute;display:flex;align-items:center;gap:.7cqw;padding:.48cqw .9cqw;color:#fff6cc;background:#112b44ef;pointer-events:none;line-height:1.1;font-size:1.74cqw;white-space:nowrap}
+.guest-clock i{height:.65cqw;width:9cqw;transform-origin:left center;background:#85f1c6}
+.guest-clock.urgent{background:#852c21;color:#fff}
+.guest-clock.urgent i{background:#ffb55e}
+.kt-stage .guest-clock{right:1cqw;top:.8cqw}
+.rs-side .guest-clock{top:6.24cqw;left:2.5cqw}
+.sl-wait{padding:.4cqw .9cqw;background:#ffedb7;color:#834528;text-align:center;font-size:1.88cqw}
+
+.dr-today b,#tonight>header{display:flex;align-items:center;justify-content:space-between}
+#game .dr-today b button{padding:.5cqw 1.25cqw;min-height:3.8cqw;font-size:1.74cqw}
+#tonight{font-size:1.85cqw;color:#1e3748;line-height:1.18}
+#tonight>header,#tonight>.tn-order,#tonight>.tn-gear{padding:.55cqw 1.2cqw}
+#tonight>header{background:#153853;color:#ffefbd}
+#tonight>.tn-gear{background:#f5dfac}
+#tonight>.tn-order{color:#854324}
+#tonight article{display:grid;grid-template-columns:7.9cqw 1.23fr 1fr 10.4cqw 13.2cqw;align-items:center;border-top:.18cqw solid #cda175;min-height:6.34cqw;gap:.32cqw}
+#tonight article:first-of-type{background:#ffedb1}
+#tonight canvas{width:8.2cqw;image-rendering:pixelated}
+#tonight b,#tonight strong{font-weight:400;white-space:nowrap}
+#tonight article b{font-size:1.77cqw}
+#tonight>header span{border-left:.12cqw solid #658190;padding-left:1.02cqw}
+#tonight article strong{color:#873b12}
+#tonight small{display:block;font-size:1.55cqw;color:#486163}
+#game #tonight .action{min-height:4.9cqw;font-size:1.83cqw;padding:.38cqw .85cqw}
+#game #tonight .actions{margin-top:.56cqw}
+
+.milestone-counts{font-size:2.08cqw;padding:.8cqw 1.2cqw;background:#163857;color:#ffeda0;text-align:center}
+.milestone-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.56cqw;margin:.8cqw 0}
+.milestone-list>div{display:flex;align-items:center;justify-content:space-between;gap:.25cqw;background:#f3e2c2;color:#6c5947;min-height:4.85cqw;font-size:1.87cqw;padding:.65cqw}
+.milestone-list b{font-weight:400}
+.milestone-list .earned{background:#d4ebcd;color:#135550}
+
+.dock-hours article{display:grid;grid-template-columns:7.4cqw 1.12fr 1fr 12cqw;gap:.5cqw;align-items:center;border-bottom:.15cqw solid #cda978;padding:.48cqw .15cqw}
+.dock-hours article b{font-size:1.85cqw;font-weight:400;color:#163b55}
+.dock-hours article small{display:block;font-size:1.54cqw;color:#74452b;line-height:1.2}
+.dock-hours canvas{width:7.35cqw;image-rendering:pixelated}
+#game .dock-hours .action{min-height:4.65cqw;font-size:1.8cqw;padding:.4cqw}
+
+#game .haul-rule{grid-template-columns:repeat(6,minmax(0,1fr));gap:.52cqw}
+#game .haul-rule .ic{height:3.04cqw;width:3.04cqw}
+#game .haul-rule .action{padding-inline:.15cqw}
+#game .haul-rule small{font-size:1.35cqw}
+
+#game .titlemenu{width:26cqw;left:14cqw;top:30cqw;gap:1.16cqw}
+.title-support{display:flex;gap:.7cqw}
+#game .title-support .action{flex:1;padding-inline:.15cqw;font-size:1.91cqw;letter-spacing:0;white-space:nowrap}
+#game .title-support .action .ic{width:2.07cqw;height:2.07cqw}
+
+.cycle-choice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6cqw;margin:.76cqw 0}
+#game .cycle-choice .action{padding-inline:.3cqw;white-space:normal;font-size:1.78cqw}

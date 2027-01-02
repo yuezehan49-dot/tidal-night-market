@@ -1,10 +1,12 @@
 /* 港口互动的画面书签。仅允许章内已能到达的位置，字段中不包含脚本或待执行的奖励。 */
 (function(root){
 'use strict';
+const Chef=typeof module!=='undefined'?require('./sousChef.js'):root.TideChef;
 const interludes=typeof module!=='undefined'?require('./interludes.js'):root.TideInterludes;
 const neighbors=typeof module!=='undefined'?require('./neighbors.js'):root.TideNeighbors;
 const acts=typeof module!=='undefined'?require('./acts.js'):root.TideActs;
 const coast=typeof module!=='undefined'?require('./coast.js'):root.TideCoast;
+const patience=typeof module!=='undefined'?require('./patience'):root.TidePatience;
 const stove=typeof module!=='undefined'?require('./stovetop.js'):root.TideStovetop;
 const single=typeof module!=='undefined'?require('./singleOrder.js'):root.TideSingleOrder;
 const shifts=typeof module!=='undefined'?require('./rushResume.js'):root.TideRushResume;
@@ -127,6 +129,14 @@ function read(p,g,fish,P){
   if(g.pendingLine||page||!Object.hasOwn(p,'practice')||!Object.hasOwn(p,'order'))fail();
   mark.order=single.read(p.order,g,P)
  }else if(Object.hasOwn(p,'order'))fail();
+ if(Object.hasOwn(p,'assist')){
+  if(area!=='kitchen'||Object.hasOwn(p,'waitMs')||p.practice?.part!=='cut'||p.practice.chops!==0)fail();
+  mark.assist=Chef.bookmark(g,mark.order,p.assist)
+ }
+ if(Object.hasOwn(p,'waitMs')){
+  if(area!=='kitchen'||!patience.active(g,mark.order)||!Number.isInteger(p.waitMs)||p.waitMs<0||p.waitMs>patience.limit(g)*1000)fail();
+  mark.waitMs=p.waitMs
+ }
  if(Object.hasOwn(p,'practice')){
   if(step!=='board'&&area!=='kitchen'||page!==0)fail();
   mark.practice=stove.readPractice(p.practice)
@@ -180,7 +190,7 @@ function shortName(mark){
  if(mark?.step==='lunchPick')return '船工饭盒 · '+(mark.lunch.choice===-1?'选鱼':'已选鱼');
  if(mark?.step==='onWatch')return voyage.label(mark.sail);
  if(mark?.step==='doubleStove')return shifts.label(mark.shift);
- if(mark?.step==='singleStove')return single.name(mark.order)+' · '+stove.practiceName(mark.practice);
+ if(mark?.step==='singleStove')return single.name(mark.order)+' · '+(mark.assist?(mark.assist.mode==='hire'?'厨师掌勺':'自动做'):stove.practiceName(mark.practice));
  if(mark?.step==='board')return mark.practice?'偷师 · '+stove.practiceName(mark.practice):'偷师 · 跟着划三刀';
  if(mark?.step==='lesson'||mark?.step==='learned')return '老摊主教煎鱼';
  const id=mark?.side?.id;

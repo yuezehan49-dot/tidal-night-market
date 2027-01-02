@@ -29,20 +29,31 @@ function presses(){
  }
  return {down,cancel,click}
 }
-function bind(root,source=host){
- let finger=!!(source.matchMedia('(pointer:coarse)').matches||source.navigator.maxTouchPoints);
+// 窗口变窄只改变排版。优先看主指针，防止带触点的笔记本默认出现摇杆。
+function preferred({fine,coarse,hover,points}){
+ if(fine)return false;
+ return !!(coarse||(!hover&&points>0))
+}
+function bind(root,source=host,onChange=null){
+ const queries=['(pointer:coarse)','(pointer:fine)','(hover:hover)'].map(q=>source.matchMedia(q));
+ const hardware=()=>preferred({coarse:queries[0].matches,fine:queries[1].matches,hover:queries[2].matches,
+  points:source.navigator?.maxTouchPoints||0});
+ let primary=hardware(),finger=primary,shown=finger;
+
  let held=null,timer=null;
  const sync=()=>{
   if(timer!==null)source.clearTimeout(timer);
-  timer=null;held=null;root.classList.toggle('touch-hints',finger)
+  timer=null;held=null;root.classList.toggle('touch-hints',finger);
+  if(shown!==finger){shown=finger;onChange?.(shown)}
  };
  function input(e){
-  const now=detect(finger,e);
+  const mouse=e.pointerType==='mouse'&&e.isTrusted&&!e.sourceCapabilities?.firesTouchEvents;
+  const now=mouse?false:detect(finger,e);
   if(finger===now)return;
   finger=now;
   // 键盘转触屏时，先记住当前输入。让浏览器确定这次点击的目标后再放大控件，
   // 否则按下和松手之间的重排会让原按钮从指下滑走。
-  if(now&&root.contains(e.target)&&e.target.closest?.('button,[role="button"],a,input,select,textarea')){
+  if(e.type==='pointerdown'&&root.contains(e.target)&&e.target.closest?.('button,[role="button"],a,input,select,textarea')){
    held=e.pointerId??0;return
   }
   sync()
@@ -54,6 +65,17 @@ function bind(root,source=host){
   if(timer===null)timer=source.setTimeout(sync,420)
  }
  sync();
+ function changed(){
+  const next=hardware();
+  if(next===primary)return;
+  primary=next;finger=next;
+  if(held===null)sync()
+ }
+ for(const m of queries){
+  if(m.addEventListener)m.addEventListener('change',changed);
+  else m.addListener?.(changed)
+ }
+ for(const name of ['resize','orientationchange','pageshow'])source.addEventListener(name,changed);
  source.addEventListener('pointerdown',input,true);source.addEventListener('keydown',input,true);
  source.addEventListener('pointerup',release,true);source.addEventListener('pointercancel',release,true);
  source.addEventListener('click',e=>{
@@ -132,6 +154,6 @@ function heading(text,compact=false){
    .replace('按 Q 切回潮汐之心','点渔具切回潮汐之心').replace('Q 切换渔具','点渔具切换')
    .replace('R 返港','点返港').replace('M 潜点图','点潜点图').replace('潜点图 M','潜点图').replace(/　F$/,'　点此前往')
 }
-const api={detect,bind,firstCatch,dive,heading,task,notice,presses};
+const api={detect,preferred,bind,firstCatch,dive,heading,task,notice,presses};
 if(typeof module!=='undefined')module.exports=api;else host.TidePlayHints=api
 })(globalThis);

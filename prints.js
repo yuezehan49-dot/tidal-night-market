@@ -24,7 +24,7 @@ function collection(g,P){
  ];
  const groups=[plates.map((id,i)=>[id,P.chapterNames[i],i<=n,'抵达'+P.labels[i]]),scenes,people];
  return groups.map((rows,t)=>rows.map(([id,title,open,hint],i)=>({
-  id,title:open?title:'尚未收录',open:!!open,hint,t,i,tag:t===0?P.labels[i]:titles[t]
+  id,title:open||g.memory?.prints.includes(id)?title:'尚未收录',open:!!(open||g.memory?.prints.includes(id)),hint,t,i,tag:t===0?P.labels[i]:titles[t]
  })))
 }
 function find(g,P,id){

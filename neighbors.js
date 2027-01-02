@@ -1,6 +1,7 @@
 /* 不阻塞主线的街坊剧场。正式经历和通关回看分开，条件及收益由存档状态决定。 */
 ((root)=>{
 'use strict';
+const nightEvents=typeof module!=='undefined'?require('./nightEvents'):root.TideNight;
 const ledger=typeof module!=='undefined'?require('./ledger.js'):root.TideLedger;
 const {plays,chatter}=typeof module!=='undefined'?require('./shorts.js'):root.TideShorts;
 const ids=Object.keys(plays);
@@ -153,7 +154,7 @@ const neighbors=[
 ];
 function weather(g){
  if(g.heart&&!g.route)return '';
- if(g.day%5===1&&g.period!=='day'||g.day%7===0)return '小雨';
+ if(nightEvents.rain(g)||g.day%5===1&&g.period!=='day'||g.day%7===0)return '小雨';
  if(g.day%4===0||g.lit&&g.day%4===3&&g.period!=='day')return '海雾';
  return ''
 }

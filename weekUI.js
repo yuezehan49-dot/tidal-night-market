@@ -2,7 +2,7 @@
 window.TideWeekUI=(()=>{
 'use strict';
 const W=TideWeek,B=TideFishBook,A=TideDeepArt;
-function open(g,{back,action,panel,icon,overlay,go,rest,player,waters,steady,refresh},state={}){
+function open(g,{back,business,action,panel,icon,overlay,go,rest,player,waters,steady,refresh},state={}){
  const sheets=W.forecast(g);
  if(state.day!==g.day)Object.assign(state,{day:g.day,index:0,pos:0,target:''});
  let clock=2.4,paint=null,wait=0;
@@ -56,11 +56,13 @@ function open(g,{back,action,panel,icon,overlay,go,rest,player,waters,steady,ref
     action(text+'<em>'+(pick?'✓ 已选':o.label)+'</em>',act(o.id),'dawn-card'+(pick?' chosen':''))
   }).join('');
   const tag=d.candy?d.candy:d.atRisk&&d.season?d.atRisk+' 尾鱼过夜后恢复原价。':d.capacity&&d.crew?'阿涛这趟带回 '+d.crew+' 尾鱼。':'';
-  const tip=later?'按当前安排预估，未计入手动收获和买卖。后天起只可预览。':
+  const info=d.market;
+  const tip=info&&!selected?TideCoast.tags.D+' '+Port.fish[info.fish]+' +3 · 散客 '+info.seats+' 桌'+(tomorrow?' · 可排明晚主打':later?' · 预估':' · 今晚') :later?'按当前安排预估，未计入手动收获和买卖。后天起只可预览。':
    selected?'明早先去 · '+selected.title+(sheets[0].farewells?'。今天还有街坊故事。':'。再点一次可取消。'):
    tomorrow?'选一件事，再确认过夜。起床消息会先送达。':
    '点卡片现在去办。选明天可安排起床去处。';
-  const foot='<div class="week-foot"><span>'+(selected?'':tag)+tip+'</span>'+
+  const foot='<div class="week-foot"><span>'+(selected||info?'':tag)+tip+'</span>'+
+   (info&&business&&!later?action(tomorrow?'安排明晚':'潮汐日历',()=>business(again,i),'teal tc-open'):'')+
    (selected?action('睡醒'+selected.label,()=>rest(selected.id,again),'gold week-rest'):later?action('看明天',()=>jump(1),'teal'):'')+action('返回',back,'blue')+'</div>';
   const title='七日潮历　·　第 '+d.day+' 天';
   panel(title,'book','<div class="week-panel"><div class="week-days">'+ribbon+'</div><div class="week-grid">'+tank+

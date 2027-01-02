@@ -6,6 +6,39 @@ const backdrop=new Image();backdrop.src='art/loft.jpg';
 function background(c,view){
  if(backdrop.naturalWidth)c.drawImage(backdrop,0,0,640,360);else view.r(0,0,640,360,'#543832')
 }
+// 一楼切面右侧原来是水面。把脚下固定的横向步行线接到楼梯和门，不改变房间热点。
+function porch(view){
+ const {r}=view,edge='#302434',shadow='#553835',rim='#d69b5c';
+ for(const x of [447,533,619]){
+  if(x!==619)for(let i=0;i<86;i+=2){
+   const y=257+round(12*sin(i*Math.PI/86));
+   r(x+i,y,2,3,edge);r(x+i,y,2,1,'#deb472')
+  }
+  r(x-6,250,12,51,edge);r(x-4,254,8,40,'#714637');r(x-4,254,2,40,rim);
+  r(x-7,249,14,6,edge);r(x-5,250,10,2,'#e8b670');
+  for(const y of [257,260])r(x-6,y,12,2,'#d7aa6b')
+ }
+ for(const x of [28,89,431,515,597]){
+  r(x-8,310,16,48,edge);r(x-6,318,12,37,'#634139');r(x-5,324,2,27,'#8d6241');
+  for(let i=0;i<22;i++){
+   r(x+5+i,338-i,6,6,edge);r(x+6+i,338-i,4,3,'#77503b')
+  }
+ }
+ r(7,284,626,35,edge);r(9,310,622,6,shadow);r(9,309,622,2,'#ab6c45');
+ for(let j=0;j<3;j++){
+  const y=286+j*8;
+  r(9,y,622,7,['#88563c','#a16c45','#986242'][j]);r(9,y,622,1,rim);
+  for(let x=11+27*j;x<628;x+=81){
+   r(x,y,2,7,shadow);r(x+4,y+2,2,2,edge);
+   if(x<556){r(x+13,y+4,20+j*4,1,'#643d316e');r(x+48,y+2,14-j*2,1,'#efb6688a')}
+  }
+ }
+}
+function walker(c,view,t,actor){
+ const {r}=view,x=round(actor.x),y=298;
+ r(x-18,y-1,36,4,'#27172d99');r(x-12,y-2,24,3,'#21132e66');
+ Art.person(c,'hero',x,y,actor.dir,actor.walking?actor.stride:t,actor.walking?'walk':'idle',1.77)
+}
 function draw(c,view,g,t,focus,activity,framed=null,actor=true){
  const {r,light,star}=view,L=TideLoft,R=g.room,has=k=>L.owned(g,k);
  const cream='#faedbb',brown='#5b2d30',ink='#281b30',yellow='#ffbd4b',white='#fffbe3';
@@ -40,11 +73,11 @@ function draw(c,view,g,t,focus,activity,framed=null,actor=true){
  // 屋角柔和压暗与木地板高光纹理，增强室内纵深层次
  r(0,0,640,18,'#1b122830');r(0,336,640,24,'#1b12282a');
  for(let i=0;i<6;i++)r(84+i*88,266+(i%2)*14,44,1,night?'#ffb96024':'#fff0ba2e');
- if(TideBonds.done(g)>=3){
+ if(TideBonds.tokens(g).length>=3){
   r(252,60,124,28,ink);r(254,62,120,24,brown);r(255,64,118,20,'#183a49');
   TideBonds.keys.forEach((k,i)=>{
    const x=268+i*23;
-   if(g.bonds[k].done)TideBondArt.relic(c,k,x,74,t,.65);
+   if(g.bonds[k].done||g.memory?.wall.includes(k))TideBondArt.relic(c,k,x,74,t,.65);
    else{r(x-3,71,7,7,ink);r(x-2,72,4,4,'#8b6555')}
   })
  }
@@ -142,6 +175,7 @@ function draw(c,view,g,t,focus,activity,framed=null,actor=true){
  }
  if(!actor){c.restore();return}
  if(has('cat'))cat(c,view,t,78,248,activity);
+ if(typeof actor==='object'){walker(c,view,t,actor);c.restore();return}
  const x=focus==='rug'?284:319,y=283;
  r(x-21,y-1,42,4,'#29172177');Art.person(c,'hero',x,y,['cat','green','frame'].includes(focus)?-1:1,t,'idle',1.74);
  c.restore()
@@ -309,6 +343,6 @@ function catStory(c,view,g,q,t){
   }
  }
 }
-return {draw,cat,background,scene}
+return {draw,cat,background,scene,walker,porch}
 })();
 

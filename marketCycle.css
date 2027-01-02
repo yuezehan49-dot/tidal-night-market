@@ -1,0 +1,108 @@
+/* 横版潮历沿用原菜单字号、底色与按键。 */
+#game .sheet:has(.tc-board){width:87cqw;max-height:53.8cqw}
+#game .sheet:has(.tc-board) .body{padding:1.03cqw 1.45cqw 1.28cqw}
+.tc-board{display:grid;gap:1.08cqw;font-size:1.82cqw;line-height:1.24;color:#25374b}
+.tc-board strong,.tc-board b{font-weight:400}
+.tc-board .action,.week-foot .action.tc-open,.dawn-foot .action.tc-open{font-size:1.78cqw;min-height:4.44cqw;white-space:nowrap;padding:.52cqw 1.05cqw .75cqw;line-height:1.14}
+.tc-tabs,.tc-controls,.tc-count,.tc-rates,.tc-end,.tc-sea>div{display:flex;align-items:center;gap:.94cqw}
+.tc-tabs span{margin-left:auto;color:#805038;font-size:1.7cqw}
+.tc-tabs .tc-day{min-width:17.3cqw}
+.tc-sea{display:grid;grid-template-columns:1.29fr 1fr 1fr;align-items:stretch;border:.22cqw solid #3e2b34;gap:.2cqw;color:#ffebaa;background:#51778a}
+.tc-sea>div{padding:.85cqw .86cqw;background:#18374b}
+.tc-sea .ic{width:4.02cqw;height:4.02cqw;margin:0;flex:none}
+.tc-board small{display:block;font-size:1.58cqw;line-height:1.23}
+.tc-sea small{color:#b2ece2;margin-top:.25cqw;white-space:nowrap}
+.tc-sea strong{font-size:2cqw;white-space:nowrap}
+.tc-menu{display:grid;grid-template-columns:repeat(6,1fr);gap:.8cqw}
+.tc-menu .tc-plate{flex-direction:column;position:relative;gap:.16cqw;min-height:7.76cqw;font-size:1.7cqw;padding-inline:.16cqw}
+.tc-plate .ic{width:4cqw;height:4cqw;margin:0}
+.tc-plate small{position:absolute;right:0;top:0;background:#873820;color:#fff7c6;font-size:1.34cqw;padding:.09cqw .25cqw}
+.tc-board .picked{outline:.19cqw solid #ffd771;outline-offset:-.43cqw}
+.tc-rates{flex:1}
+.tc-rates .action{display:grid;flex:1;gap:.1cqw;justify-items:center;min-height:5.46cqw}
+.tc-count{margin-left:1cqw;gap:.72cqw}
+.tc-count .action{min-width:5.35cqw;font-size:2.17cqw;min-height:5.06cqw}
+.tc-count output{min-width:5.2cqw;text-align:center}
+.tc-stock{background:#f6d899;border:.2cqw solid #c89051;padding:.6cqw .86cqw}
+.tc-stock .short{color:#a02912}
+.tc-stock b{color:#005c52}
+.tc-stock small{margin-top:.17cqw;color:#73452e}
+.tc-end{justify-content:flex-end}
+.tc-end .action{min-width:13.05cqw}
+.tc-end .action:first-child{margin-right:auto}
+.tc-board .picked:disabled{opacity:.87;filter:none}
+.week-foot .action.tc-open,.dawn-foot .action.tc-open{min-height:3.8cqw;font-size:1.61cqw;white-space:nowrap}
+.tc-hook{display:flex;justify-content:space-between;align-items:center;gap:.58cqw;font-size:1.62cqw;margin:.58cqw 0;padding:.4cqw .6cqw;background:#17394f;color:#ffedb7}
+.tc-hook .action{font-size:1.65cqw;min-height:3.7cqw;padding:.36cqw .81cqw .6cqw}
+@container (max-width:720px){
+ .tc-board small{font-size:1.68cqw}
+ .tc-board .tc-plate small{font-size:1.41cqw}
+ .tc-sea>div{gap:.5cqw;padding-inline:.54cqw}
+ .tc-board .action{min-height:5.2cqw}
+ .tc-board .tc-plate{min-height:7.8cqw}
+}
+.tc-fire{display:flex;align-items:center;justify-content:space-between;gap:1cqw;font-size:1.66cqw;color:#65392c;padding:.51cqw 0}
+.tc-fire .action{font-size:1.54cqw;min-height:3.75cqw;padding:.46cqw .84cqw .64cqw}
+#game .sheet.wide:has(.tc-fire){width:88cqw;max-height:53.3cqw}
+#game .body:has(.tc-fire)>.actions{margin-top:.35cqw;padding-bottom:.34cqw}
+#game .body:has(.tc-fire)>.actions .action{min-height:4.8cqw;font-size:1.86cqw;white-space:nowrap}
+#game .body:has(.tc-fire)>.row{padding-block:.48cqw}
+#game .body:has(.tc-fire) .double-row>div{font-size:1.83cqw;padding-block:.4cqw}
+#game .body:has(.tc-fire) .double-row small{font-size:1.61cqw}
+#game .body:has(.tc-fire) .queue-line .action{font-size:1.58cqw;min-height:3.97cqw}
+.ss-columns .tc-hook{font-size:1.55cqw;margin:-.33cqw -.73cqw .46cqw;padding:.35cqw .6cqw .56cqw}
+.ss-columns .tc-hook .action{min-height:3.63cqw;font-size:1.54cqw;white-space:nowrap;padding:.31cqw .5cqw .54cqw}
+
+#game .sheet:has(.tn-card){width:70.8cqw}
+.tn-source{background:#143850;color:#ffecb8;display:flex;align-items:center;justify-content:center;gap:1cqw;padding:1.05cqw}
+.tn-source .ic{width:4.4cqw;height:4.4cqw}
+.tn-options{display:grid;grid-template-columns:1fr 1fr;gap:1.3cqw;margin:1.32cqw 0}
+.tn-options .tn-option{display:flex;flex-direction:column;gap:.65cqw;min-height:11cqw;line-height:1.25}
+.tn-option strong{font-size:2.32cqw;font-weight:400}
+.tn-option span,.tn-option small{font-size:1.87cqw}
+.tn-card p{font-size:1.73cqw;line-height:1.4;text-align:center}
+.tn-card .actions{margin-top:.4cqw}
+.tn-card .actions .action{flex:0 0 14cqw;font-size:1.76cqw;min-height:4.35cqw}
+
+/* 比价和试排取同一张散客菜单。窄屏仍把三档同时留在一行。 */
+#game .sheet:has(.tc-board){width:92.6cqw;max-height:53.9cqw}
+#game .sheet:has(.tc-board) .body{padding:.82cqw 1.28cqw 1.08cqw}
+.tc-board{gap:.72cqw}
+.tc-board .tc-sea>div{padding-block:.53cqw}
+.tc-board .tc-stock{display:flex;align-items:center;justify-content:space-between;gap:.52cqw;padding:.43cqw .78cqw}
+.tc-stock strong{font-size:1.79cqw}
+.tc-stock small{line-height:1.19}
+.tc-stock .tc-detail-link{min-width:11.5cqw;min-height:5.28cqw}
+.tc-board .tc-menu .tc-plate{min-height:7.46cqw}
+.tc-controls{align-items:stretch}
+.tc-board .tc-rates{align-items:stretch}
+.tc-board .tc-rates .tc-rate{align-content:center;gap:.26cqw;min-height:9.68cqw;padding:.51cqw .22cqw .64cqw}
+.tc-rate b{font-size:2.07cqw;font-weight:400}
+.tc-rate small{font-size:1.61cqw}
+.tc-rate small:last-child{color:#ffde8d}
+.tc-rate.picked small:last-child{color:#094858}
+.tc-adjust{display:grid;align-content:center;gap:.67cqw;min-width:23.2cqw}
+.tc-adjust .tc-count{margin:0;justify-content:space-between}
+.tc-fast{display:flex;gap:.76cqw}
+.tc-board .tc-fast .action{flex:1;min-height:5.03cqw;padding:.36cqw .5cqw .58cqw;font-size:1.69cqw}
+.tc-board .tc-fast .action:disabled{background:#e5c991;color:#6d4934;border-color:#916038;filter:none;opacity:1;box-shadow:inset 0 -.24cqw #ceaa6d}
+.tc-board .tc-end .action,.tc-board .tc-tabs .action{min-height:4.97cqw}
+.tc-brief,.tc-columns h3,.tc-columns li,.tc-columns li span{display:flex;align-items:center;justify-content:space-between}
+.tc-brief{padding:.68cqw 1.25cqw;background:#164d5c;color:#fff4c6;font-size:1.87cqw;border:.18cqw solid #102743}
+.tc-brief span{color:#98ffda}
+.tc-columns{display:grid;grid-template-columns:1fr 1fr;gap:1cqw}
+.tc-columns section{background:#f1d79e;border:.2cqw solid #ae7551}
+.tc-columns h3{font-size:2.04cqw;font-weight:400;line-height:1.35;margin:0;padding:.5cqw 1cqw;background:#173450;color:#ffdf95}
+.tc-columns h3 b{color:#a3ffe1}
+.tc-columns ol{margin:0;padding:0;list-style:none}
+.tc-columns li{padding:.12cqw 1.06cqw .12cqw .59cqw;min-height:3.79cqw;font-size:1.74cqw;box-shadow:0 -.1cqw #b67b529e inset}
+.tc-columns li span{justify-content:flex-start;min-width:18cqw;gap:.45cqw}
+.tc-columns li span+span{min-width:9cqw}
+.tc-columns .ic{width:3.17cqw;height:3.17cqw;margin:0}
+.tc-columns li b{min-width:7.6cqw;text-align:right;color:#663922}
+.tc-columns li.tc-main{background:#aaf0d9;color:#093e46}
+.tc-columns li.tc-main b{color:#085b52}
+.tc-empty{padding:4cqw 2cqw;text-align:center;line-height:1.65}
+.tc-detail .tc-legend{font-size:1.63cqw;color:#77412d;line-height:1.35}
+.tc-detail .tc-end{margin-top:.4cqw}
+

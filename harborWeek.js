@@ -2,6 +2,7 @@
 ((root)=>{
 'use strict';
 const node=typeof module!=='undefined';
+const cycle=node?require('./marketCycle'):root.TideMarketCycle;
 const P=node?require('./model'):root.Port;
 const Y=node?require('./revival'):root.TideRevival;
 const V=node?require('./visitors'):root.TideVisitors;
@@ -58,7 +59,7 @@ function forecast(g){
  return dates.map((date,i)=>{
   const messages=i?P.sleep(copy):[];
   const weather=B.periods.map(period=>N.weather({...copy,period})||'晴');
-  return {...watch(copy),date,day:copy.day,period:copy.period,weather,
+  return {...watch(copy),date,day:copy.day,period:copy.period,weather,market:cycle.active(copy)?cycle.forecast(copy):null,
    fish:fishing(copy),coins:copy.coins,stock:P.total(copy.stock),candy:messages.find(s=>s.includes('喜糖'))||'',
    goal:P.objective(copy)[1],farewells:N.farewell(copy,'rest').length,eligible:Y.eligible(copy),
    box:copy.fishBook.box.length,basket:P.capacity(copy),bag:copy.sold<2?'小铁桶':'鱼篓'}

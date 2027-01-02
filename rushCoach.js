@@ -48,20 +48,21 @@ function analyze(state){
   const hot=!m&&stove?.stage==='hot';
   const opened=m?m.opened*pace:hot?stove.opened*pace:null;
   const at=m?m.at*pace:null,elapsed=opened===null?0:(at??time*pace)-opened;
-  const full=order.seconds*pace,from=full*R.greenAt,to=full*R.greenEnd;
+  const assist=m?m.assist:stove?.assist;
+  const full=(assist?.seconds||order.seconds)*pace,from=full*R.greenAt,to=full*R.greenEnd;
   const heat=m?.heat??stove?.heat??0;
-  const early=!!m&&heat<R.greenAt,late=!!m&&heat>R.greenEnd;
-  const mark=early?'早了 '+off(from-elapsed):late?'晚了 '+off(elapsed-to):m?'正好':hot?'已关火':k<0?'还在排队':'未开火';
+  const early=!!m&&!assist&&heat<R.greenAt,late=!!m&&!assist&&heat>R.greenEnd;
+  const mark=m?.wait?.reason==='burnt'?'糊锅':m?.wait?.reason==='late'?'耐心耗尽':assist?assist.name+(m?'上桌':'已停') :early?'早了 '+off(from-elapsed):late?'晚了 '+off(elapsed-to):m?'正好':hot?'已关火':k<0?'还在排队':'未开火';
   const side=k<0?'候桌':sides[k],flavor=taste(order.fav);
   const heatMsg=opened===null?'尚未开火':m?'第 '+(index+1)+' 份出菜，烧了 '+sec(elapsed)+' 秒':'收摊时已烧 '+sec(elapsed)+' 秒';
   const change=k>=0&&!m?.matched&&(m?.taste??stove.taste)!==order.fav;
   const flavorMsg=m?.matched?'口味对了':k<0?'等有空灶':change?'按 '+season[k]+' 换成'+flavor:'已调好味';
   // 屏幕建议向内取整，让正好照着两端起锅也能进绿区。
   const min=Math.ceil(from*100-1e-7)/100,max=Math.floor(to*100+1e-7)/100;
-  const timing=k<0?'先出菜的灶接下一桌':fire[k]+' 开火，过 '+sec(min)+' 至 '+sec(max)+' 秒再按 '+fire[k];
+  const timing=assist?assist.name+' · '+sec(full)+' 秒'+(assist.fee?' · 工钱 '+assist.fee+' 枚':' · 免费'):k<0?'先出菜的灶接下一桌':fire[k]+' 开火，过 '+sec(min)+' 至 '+sec(max)+' 秒再按 '+fire[k];
   const link=m?pairNote(bills,index,pace,orders.length):'这桌未上菜';
-  return {order,index,k,at,opened,elapsed,full,from,to,heat,early,late,mark,hot,side,flavor,
-    heatMsg,flavorMsg,timing,link,change,min,max,stars:m?.quality||0,good:!!m?.good,matched:m?.matched,paired:!!m?.paired}
+  return {...(assist?{assist}:{}),order,index,k,at,opened,elapsed,full,from,to,heat,early,late,mark,hot,side,flavor,
+    heatMsg,flavorMsg,timing,link,change,min,max,stars:m?R.rating(m):0,good:!!m?.good,matched:m?.matched,paired:!!m?.paired}
  });
  return {rows,length:time*pace,pace,pairs:state.pairs,count:bills.length,trial:state.trial,perfect:bills.filter(m=>m.good).length}
 }
@@ -69,11 +70,13 @@ function frame(row,t){
  if(row.opened===null||t<row.opened-1e-8)return {progress:0,label:row.opened===null?row.mark:'等开火',stage:'waiting'};
  if(row.at!==null&&t>=row.at-1e-8)return {progress:row.heat,label:row.mark,stage:'done'};
  const elapsed=Math.min(t-row.opened,row.elapsed);
+ if(row.assist)return {progress:elapsed/row.full,label:row.assist.name+' · '+sec(row.full-elapsed)+' 秒',stage:'warm'};
  const stage=elapsed<row.from?'warm':elapsed<=row.to?'ready':'late';
  const label=stage==='warm'?sec(row.from-elapsed)+' 秒入绿':stage==='ready'?'起锅 '+sec(row.to-elapsed):'已过火';
  return {progress:Math.min(1,Math.max(0,elapsed/row.full)),label,stage}
 }
 function cues(row,touch=false){
+ if(row.assist)return {flavor:row.flavorMsg,timing:row.timing,fire:row.assist.name};
  const flavor=touch&&row.change?'点调味换成'+row.flavor:row.flavorMsg;
  const timing=touch&&row.k>=0?row.side+'开火，过 '+sec(row.min)+' 至 '+sec(row.max)+' 秒起锅':row.timing;
  const label=row.k<0?'':(touch?row.side:fire[row.k])+' 起锅';

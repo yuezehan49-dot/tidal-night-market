@@ -33,6 +33,8 @@ function met(g,i){
  return valid(i)&&!![g.sold,g.shop||g.home,g.served,g.family,g.soup,g.crew,g.roof||g.served>=6||g.said.includes('2.1-折饭'),
    g.traced||g.heart,g.king,g.letter,g.room.owned.includes('cat'),true][i]
 }
+const known=(g,i)=>met(g,i)||!!g.memory?.people.includes(i);
+const tokens=g=>keys.filter(k=>g.bonds[k].done||g.memory?.wall.includes(k));
 const count=g=>people.filter(p=>met(g,p.i)).length;
 const points=p=>p.visits+2*p.gifts+p.extras;
 function level(g,i){
@@ -42,6 +44,27 @@ function level(g,i){
  if(i===7)return !g.heart?1:line.done?5:2+line.step;
  if(line?.done)return 5;
  return Math.min(5,1+Math.floor(points(r)/2))
+}
+// 档案与送礼预览共用实际支线判定。案情和回忆不纳入每日人情。
+function relation(g,i){
+ if(!met(g,i)||!offers[i])return null;
+ const p=g.bonds.people[i],lv=level(g,i),score=points(p),line=people[i].line;
+ return {i,lv,score,gap:lv===5?0:lv*2-score,canGreet:p.seen!==g.day,canGive:p.gave!==g.day,
+  goal:line?goal(g,line):null,secret:lv===5&&(!line||g.bonds[line].done)}
+}
+function preview(g,i,kind){
+ const q=relation(g,i);
+ if(!q||!(kind==='gift'?q.canGive:kind==='greet'&&q.canGreet))return null;
+ const group=g.bonds.people.slice(),p=group[i]={...group[i]};
+ if(kind==='gift'){p.gifts++;p.gave=g.day}else{p.visits++;p.seen=g.day}
+ const next=relation({...g,bonds:{...g.bonds,people:group}},i);
+ return {...next,unlocked:q.goal?.type==='visit'&&next.goal.type!=='visit',levelUp:next.lv>q.lv,newSecret:!q.secret&&next.secret}
+}
+// 优先能通过交往解锁的街坊，然后是差一点升级的。只在打开图鉴时计算。
+function visits(g){
+ const rank=q=>q.goal?.type==='visit'?0:q.gap===1?1:q.gap?2:3;
+ return people.map(({i})=>relation(g,i)).filter(q=>q?.canGreet)
+  .sort((a,b)=>rank(a)-rank(b)||a.i-b.i).map(q=>q.i)
 }
 // 先选回复再记问候，离开选择页不会用掉今天的机会。
 function greeting(g,i){
@@ -142,6 +165,7 @@ function goal(g,k){
 function briefing(g,k){
  if(!active(k))return '';
  const v=g.bonds[k],j=jobs[k];
+ if(g.memory?.branch===k)return '潮汐记忆 · 三幕已完成，可重看';
  if(v.done)return '第 '+v.day+' 天办妥'+(j.note===scripts[k].title?' · 三幕都可以回看':' · '+j.note);
  if(v.step)return '上一幕 · '+scripts[k].acts[v.step-1].name;
  if(!met(g,j.id))return hints[j.id];
@@ -191,14 +215,18 @@ function read(v,g){
  }
  for(const k of keys){
   const q=v[k],j=jobs[k];
+  if(g.memory?.branch===k){
+   if(!q||q.step!==3||q.done!==true||q.day!==0||q.fixed!==false||q.found!==0)bad();
+   Object.assign(b[k],{step:3,done:true});continue
+  }
   if(!q||!valid(q.step)||q.step>3||!date(q.found)||!date(q.day)||!!q.step!==!!q.day||
     q.step&&!met(g,j.id)||q.done!==(q.step===3)||typeof q.fixed!=='boolean'||q.fixed&&(!q.found||k!=='keeper')||
     q.found&&(!q.step||q.step===1&&q.found<q.day||j.depth!==undefined&&!B.open(g,j.depth))||q.step>=2&&(!q.found||q.found>q.day||k==='keeper'&&!q.fixed)||
     k==='case'&&q.step&&(!g.heart||q.day<=v.defeat)||k==='cat'&&q.step&&g.room.petCount<3)bad();
   b[k]={step:q.step,found:q.found,fixed:q.fixed,done:q.done,day:q.day}
  }
- if(b.king.step&&g.clean<10&&points(b.people[8])<2||b.turtle.step&&post(g)<2&&points(b.people[9])<2||
-   b.keeper.step&&b.people[4].visits+g.regulars[4].visits<3&&points(b.people[4])<2)bad();
+ if(g.memory?.branch!=='king'&&b.king.step&&g.clean<10&&points(b.people[8])<2||g.memory?.branch!=='turtle'&&b.turtle.step&&post(g)<2&&points(b.people[9])<2||
+   g.memory?.branch!=='keeper'&&b.keeper.step&&b.people[4].visits+g.regulars[4].visits<3&&points(b.people[4])<2)bad();
  if(g.revival.made[5]&&!b.keeper.done||g.revival.level>=4&&keys.filter(k=>b[k].step).length<2)bad();
  const hist=g.ledger||[],given=g.revival.given;
  const fishGifts=[2,8,10].reduce((s,i)=>s+b.people[i].gifts,0);
@@ -210,6 +238,6 @@ function read(v,g){
   hist.reduce((s,r)=>s+r.money.gratitude,0)>(b.case.done?180:0))bad();
  return b
 }
-const api={keys,jobs,people,scripts,portraits,fresh,done,met,count,level,greet,greeting,answer,presents,gifts,give,medals,post,goal,briefing,advance,found,fix,available,tipChance,bonus,read};
+const api={known,tokens,keys,jobs,people,scripts,portraits,fresh,done,met,count,level,relation,preview,visits,greet,greeting,answer,presents,gifts,give,medals,post,goal,briefing,advance,found,fix,available,tipChance,bonus,read};
 if(node)module.exports=api;else root.TideBonds=api
 })(globalThis);

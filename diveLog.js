@@ -2,21 +2,21 @@
    地图上的旧位置只用于导航，不生成鱼群或任务物品。 */
 ((host)=>{
 'use strict';
-const keys=['银鳞鱼','晚霞鲷','月光鱿','金灯鱼','回收废物','存入照片','宝箱图纸','旧鱼灯','解救刺豚','解救巨鱼','首发潮波','海王的消息','奶奶的信','锈红网扣','委托进展','损失氧气'];
+const keys=['银鳞鱼','晚霞鲷','月光鱿','金灯鱼','回收废物','存入照片','宝箱图纸','旧鱼灯','解救刺豚','解救巨鱼','首发潮波','海王的消息','奶奶的信','锈红网扣','委托进展','损失氧气','气泡泉补氧','海货采集'];
 const quest={6:'chest',7:'lamp',8:'elite',9:'rescued',10:'heart',11:'king',12:'letter',13:'buckle'};
-const cap=[16,16,16,16,12,9,1,1,1,1,1,1,1,1,6,100];
+const cap=[16,16,16,16,12,9,1,1,1,1,1,1,1,1,6,157,3,9];
 const zones=['D','B','C'],labels=['back','pier','full','oxygen','pending','live'];
 const number=(v,max,min=0)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const depth=y=>Math.round((y-60)/21);
 const damage=(s,seconds)=>Math.max(0,Math.round(100-(100*seconds/s.airTime)-s.oxygen));
-const time=s=>Math.min(14400,Math.round(s*100));
+const time=s=>Math.min(22500,Math.round(s*100));
 const sample=(s,t)=>[t,Math.round(s.x),Math.round(s.worldY),Math.ceil(s.oxygen*10)];
 function counters(s,seconds){
  const clues=s.clues||[];
  return [...s.bag,s.trash,s.photoSlots?.filter(Boolean).length||0,
    +!!s.chest,+!!s.found,+!!s.elite,+!!s.boss,+!!s.pulses,
    +clues.includes('king'),+clues.includes('letter'),+clues.includes('buckle'),s.cargo?.length||0,
-   damage(s,seconds)]
+   s.run?(s.run.damage||0):damage(s,seconds),s.run?.springs||0,s.run?.earned.samples.reduce((a,b)=>a+b,0)||0]
 }
 function start(s,day){
  s.diveLog={day,points:[sample(s,0)],events:[],counts:counters(s,0),time:0,max:4};
@@ -25,7 +25,7 @@ function start(s,day){
 function watch(s,seconds){
  const d=s.diveLog;
  if(!d)return;
- const t=d.time=Math.max(d.time,time(seconds),seconds>0?1:0);
+ const t=d.time=Math.max(d.time,time(seconds),seconds>0||s.run?.usedLine?1:0);
  const last=d.points.at(-1),changes=[];
  const counts=counters(s,seconds);
  for(let k=0;k<counts.length;k++){
@@ -33,7 +33,7 @@ function watch(s,seconds){
   if(n>0){changes.push([k,n]);d.counts[k]=counts[k]}
  }
  const lower=s.depth>d.max;
- if(t-last[0]<34&&!changes.length&&!lower)return;
+ if(t-last[0]<(s.run?42:34)&&!changes.length&&!lower)return;
  d.max=Math.max(d.max,s.depth);
  const p=sample(s,t);
  if(last[0]===t)Object.assign(last,p);
@@ -78,10 +78,12 @@ function read(input,g){
     !Array.isArray(r.points)||r.points.length<1||r.points.length>660||
     !Array.isArray(r.events)||r.events.length>150)fail();
   let t=-1,oxygen=1000;
-  const points=r.points.map(p=>{
+  const springs=new Map();
+  for(const e of r.events)if(Array.isArray(e)&&e[1]===16&&number(e[2],3,1))springs.set(e[0],e[2]);
+  const points=r.points.map((p,index)=>{
    if(!Array.isArray(p)||p.length!==4)fail();
    const [at,x,y,o]=p;
-   if(!number(at,14400,t+1)||!number(x,612,28)||!number(y,1056,62)||!number(o,oxygen)||
+   if(!number(at,springs.size?22500:14400,t+1)||!number(x,612,28)||!number(y,1056,62)||!number(o,Math.min(1000,oxygen+190*(springs.get(index)||0)))||
      depth(y)>log.maxDepth+1||t<0&&(at||x!==286||y!==144||o!==1000))fail();
    t=at;oxygen=o;
    return p.slice()
@@ -98,7 +100,7 @@ function read(input,g){
   const counts=collect(events);
   if(counts.some((v,i)=>v>cap[i]||i<4&&v>log.caught[i])||
     counts.slice(0,4).reduce((a,b)=>a+b,0)>16||counts[4]>g.clean||counts[5]>g.photos.length||
-    counts[15]>100-Math.floor(oxygen/10))fail();
+    counts[15]>100+19*counts[16]-Math.floor(oxygen/10))fail();
   out[zone]={day:r.day,reason:r.reason,points,events}
  }
  return out

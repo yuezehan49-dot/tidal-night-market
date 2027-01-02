@@ -63,11 +63,11 @@ function forecast(g,P,id){
  const dish=i&&menu[i]?i:id===4&&menu[5]?5:id===1&&menu[4]?4:0;
  return {day:g.day+1,dish,fish:i}
 }
-function serve(g,P,id,dish,used,quality,taste,orderDay=0){
+function serve(g,P,id,dish,used,quality,taste,orderDay=0,burnt=false){
  if(!valid(id))return null;
  const c=g.regulars[id],guest=patrons[id],first=!g.served,request=get(g,id);
  if(orderDay&&(!request?.due||!request.stocked||orderDay!==request.day||request.dish!==dish||request.fish!==used))return null;
- const plate=P.serve(g,dish,used,quality,taste,guest.fav);
+ const plate=P.serve(g,dish,used,quality,taste,guest.fav,false,false,burnt);
  if(!plate)return null;
  c.visits++;c.lastDish=dish;c.lastDay=g.day;
  if(plate.matched)c.liked++;

@@ -1,0 +1,121 @@
+{
+  "version": "P0-2-v1",
+  "style": "剪影 + 高饱和灯光氛围（像素艺术对齐 2x 网格，零杂乱贴图）",
+  "panorama": {
+    "file": "underwater-depth-panorama.png",
+    "size": [
+      640,
+      1120
+    ],
+    "deepArtOffsetsY": [
+      10,
+      312,
+      607,
+      751
+    ],
+    "viewport": [
+      640,
+      360
+    ]
+  },
+  "layers": [
+    {
+      "id": "intertidal",
+      "depth": "0-15m",
+      "file": "layer-0-intertidal.png",
+      "palette": [
+        "#30E8E0",
+        "#0C74AE",
+        "#07102A",
+        "#FF7C4E"
+      ]
+    },
+    {
+      "id": "reef",
+      "depth": "16-31m",
+      "file": "layer-1-reef.png",
+      "palette": [
+        "#1074AE",
+        "#0A4692",
+        "#07102A",
+        "#37FFE8"
+      ]
+    },
+    {
+      "id": "shipwreck",
+      "depth": "32-48m",
+      "file": "layer-2-shipwreck.png",
+      "palette": [
+        "#0E266C",
+        "#0E1448",
+        "#07102A",
+        "#FFC440"
+      ]
+    },
+    {
+      "id": "trench",
+      "depth": "48-100m",
+      "file": "layer-3-trench.png",
+      "palette": [
+        "#0E1448",
+        "#060922",
+        "#2AF8FF",
+        "#FF40C4"
+      ]
+    }
+  ],
+  "overlays": {
+    "godrays": {
+      "file": "fx-godrays.png",
+      "size": [
+        640,
+        360
+      ],
+      "blend": "lighter",
+      "alphaByLayer": [
+        0.75,
+        0.55,
+        0.28,
+        0.08
+      ]
+    },
+    "caustics": {
+      "file": "fx-water-caustics.png",
+      "size": [
+        640,
+        560
+      ],
+      "frameSize": [
+        640,
+        140
+      ],
+      "frames": 4,
+      "fps": 5,
+      "blend": "lighter"
+    },
+    "silhouettes": {
+      "file": "fx-reef-silhouettes.png",
+      "size": [
+        1280,
+        360
+      ],
+      "tileX": true,
+      "parallaxX": 0.45
+    },
+    "bubbles": {
+      "file": "fx-bubbles-sheet.png",
+      "size": [
+        256,
+        64
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "rows": [
+        "bubbles_8",
+        "biolum_sparkles_8"
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮汐夜市 · 晚市混音台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e2031;color:#fce9bb;font:16px/1.55 system-ui,sans-serif}
+main{margin:4vh auto;padding:16px;max-width:860px}
+h1{font-size:1.8rem;letter-spacing:.08em;margin:.4rem 0}p{color:#c2dcd8;font-size:.92rem}
+header,nav,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #416378}
+.tag{font-size:13px;letter-spacing:.27em;color:#8bdccc}
+button,a{font:inherit;color:#f1ebcf;background:#193c51;border:1px solid #759298;padding:.53em 1em;cursor:pointer;text-decoration:none}
+button:hover,a:hover{background:#285671}
+button[aria-pressed=true]{color:#1d2b3c;background:#f2c269;border-color:#ffe2a3}
+section,aside{padding:14px 20px;background:#18334a;margin:18px 0;border-left:3px solid #83d8c2}
+#layers{font-variant-numeric:tabular-nums;color:#b7e8de;font-size:.9rem}
+label{display:grid;grid-template-columns:105px 1fr 67px;align-items:center;gap:1em;margin:.7em 0}
+input{width:100%;accent-color:#efbe64;min-height:24px}
+output{text-align:right;color:#9eeada;font-variant-numeric:tabular-nums}
+textarea{width:100%;border:1px solid #49778a;background:#0f2637;color:#f6d4a1;padding:10px;font:14px/1.6 monospace;resize:vertical}
+details{margin:18px 0}summary{cursor:pointer;margin-bottom:10px}
+@media(max-width:520px){label{grid-template-columns:76px 1fr 58px;gap:5px}section,aside{padding:12px}button,a{padding:.5em .7em}}
+</style>
+<main>
+<header><div><div class="tag">潮汐夜市　 /　 音乐验收</div><h1>晚市混音台</h1></div><a href="../分章验收.html#tune=score">进双灶试玩　›</a></header>
+<p>点任一段开始试听。这里使用正式版播放器，试听音量为 8%，不改游戏设置和存档。</p>
+<nav><button data-cue="open">开摊</button><button data-cue="full">客满</button><button data-cue="close">打烊</button><button id="mute">停止</button></nav>
+<aside><strong id="state" role="status">尚未播放</strong><div id="layers"></div></aside>
+<section id="sliders"></section>
+<footer><button id="revert">恢复清单设置</button><button id="reset">恢复引擎默认</button></footer>
+<details><summary>查看可写入 audio-next.json 的混音参数</summary><textarea id="copy" rows="10" readonly aria-label="混音参数"></textarea></details>
+<div id="tracks" hidden></div>
+</main>
+<script src="../audioAssets.js"></script><script src="../soundscape.js"></script>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const bank=window.TideAudioAssets;
+const mixer=TideSound.create({bank,levels:window.TideAudioMix,adapt:window.TideMarketMix,mount:get('tracks'),load:()=>({musicVolume:8,effectsVolume:8,ocean:false})});
+const preset=mixer.score;
+const names={fade:'渐变时长',open:'开摊',full:'客满',close:'打烊',beat:'客满鼓轨',crowd:'人群声'};
+let on=false;
+for(const [id,label] of Object.entries(names)){
+ const el=document.createElement('label'),fade=id==='fade';
+ el.innerHTML=label+'<input type="range" id="'+id+'" min="'+(fade?8:0)+'" max="'+(fade?500:100)+'" step="1"><output for="'+id+'"></output>';
+ get('sliders').appendChild(el);
+ get(id).oninput=()=>set({...mixer.score,[id]:+get(id).value/100})
+}
+function set(config){
+ const p=mixer.setScore(config);
+ for(const k of Object.keys(names)){
+  get(k).value=Math.round(p[k]*100);
+  get(k).nextElementSibling.value=k==='fade'?p[k].toFixed(2)+' 秒':Math.round(p[k]*100)+'%'
+ }
+ get('copy').value=JSON.stringify({marketMix:p},null,2)
+}
+function view(){
+ const {cue,track,state,layers,source,context}=mixer.status;
+ const desc=TideSound.cues[cue];
+ get('state').textContent=!on?'尚未播放':desc.title+'　·　'+(state==='playing'&&context==='running'?(source==='asset'?track==='theme'?'《潮灯海风》':track===desc.key?'专用曲':'原曲代播':'环境声'):'等待播放')+(track==='theme'?'':'　'+track);
+ for(const b of document.querySelectorAll('[data-cue]'))b.setAttribute('aria-pressed',!!on&&cue===b.dataset.cue);
+ const label=(id,name)=>name+' '+(layers.includes(id)?'已启用':bank[id]?'待命':'待交付');
+ get('layers').textContent=label('marketBeat','鼓轨')+'　 /　'+label('marketCrowd','人群声')
+}
+for(const b of document.querySelectorAll('[data-cue]')){
+ b.onclick=()=>{on=true;mixer.update('market',0,b.dataset.cue);mixer.configure({music:true,effects:true});mixer.unlock();view()}
+}
+get('mute').onclick=()=>{on=false;mixer.configure({music:false,effects:false});view()};
+get('revert').onclick=()=>set(preset);get('reset').onclick=()=>set(TideSound.tune());
+get('copy').onclick=()=>get('copy').select();
+document.addEventListener('visibilitychange',()=>mixer.hide(document.hidden));
+window.addEventListener('pagehide',()=>mixer.hide(true));
+window.addEventListener('pageshow',()=>mixer.hide(document.hidden));
+set(preset);view();setInterval(view,300)
+</script></html>

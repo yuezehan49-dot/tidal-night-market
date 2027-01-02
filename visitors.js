@@ -60,7 +60,7 @@ function plan(g,P,wave=0,ids=null,swap=[]){
  }
  const ready=!!orders.length&&!any&&!sum(needed);
  return {wave,total,ready,cards,held,extra,orders,left,needed,any,pending,stubs,offer:sum(orders.map(o=>o.fee)),
-  price:sum(orders.map(o=>P.menuPrice(g,o.dish))),ticket:{day:g.day,wave,ids:ids.slice(),swap:swap.slice()}}
+  price:sum(orders.map((o,i)=>P.menuPrice(g,o.dish,orders.slice(0,i).filter(b=>b.dish===o.dish).length,i))),ticket:{day:g.day,wave,ids:ids.slice(),swap:swap.slice()}}
 }
 function recommend(g,P,wave=0){
  const base=plan(g,P,wave);if(!base)return null;

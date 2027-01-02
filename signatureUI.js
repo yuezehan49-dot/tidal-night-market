@@ -54,7 +54,7 @@ function open(g,{a,bar,icon,hint,show,save,tell,detail,ingredients,visit,leave,f
   const {i,d,item}=row,note=Y.access(g,i),again=()=>inspect(k);
   const fish=item?picture(item)+'<b>'+B.list[item.id].name+'　'+item.cm+' cm</b>':icon('net')+'<b>缺一尾鲜鱼</b>';
   const terms=d.need.map(j=>S.crops[j].short+(row.held.includes(j)?' ✓':' 缺 1')).join('　');
-  const q=item&&Y.quote(g,i,item),price=q?'菜价 '+q.base+' 至 '+(q.base+20)+' 枚':'从鱼群图鉴找一种适用鲜鱼。';
+  const q=item&&Y.quote(g,i,item),price=q?'菜价 '+q.base+' 至 '+(q.base+(q.flat?8:20))+' 枚':'从鱼群图鉴找一种适用鲜鱼。';
   const move=()=>{if(S.first(g,k))finish('移到最前 · '+d.name,menu,'stamp')};
   const cancel=()=>{if(S.remove(g,k))finish('已撤下 · '+d.name,menu,'tap')};
   const need=row.missing.length>0;
